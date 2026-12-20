@@ -91,7 +91,7 @@
         <svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 8.5a4.8 4.8 0 0 1 0 9.5z"/></svg>
         <span class="name">Weather</span><span class="hint">London</span></button>
       <button class="tile settings" onclick="openApp('com.android.settings','Settings',null,'com.android.settings/.Settings')">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1-2.1"/></svg>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg>
         <span class="name">Settings</span><span class="hint">Wi-Fi, display</span></button>
     </main>
   </section>
@@ -123,9 +123,9 @@
 <div id="toast"></div>
 
 <script>
-  // ---- CONFIG ----
+  // ---- CONFIG (optional; the page also lets you enter these on screen / via ?cid=) ----
   const CONFIG = { CLIENT_ID: "", LOCK_APP_PACKAGE: "" };
-  // ----------------
+  // ------------------------------------------------------------------------------------
 
   const $ = id => document.getElementById(id);
   const LS = k => localStorage.getItem(k);
@@ -135,392 +135,151 @@
   const cid = () => CONFIG.CLIENT_ID || LS("cid") || "";
   const REDIRECT = location.origin + location.pathname;
 
-  function toast(m) {
-    const t = $("toast");
-    t.textContent = m;
-    t.classList.add("on");
-    clearTimeout(toast.h);
-    toast.h = setTimeout(() => t.classList.remove("on"), 2800);
-  }
+  function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 2800); }
 
   /* ---------- launching apps / sleep ---------- */
   function openApp(pkg, label, web, comp) {
     window.location.href = "intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;" +
       (comp ? "component=" + comp : "package=" + pkg) + ";end";
-    setTimeout(() => {
-      if (!document.hidden) web ? (location.href = web) : toast(label + " couldn't open");
-    }, 1200);
+    setTimeout(() => { if (!document.hidden) web ? (location.href = web) : toast(label + " couldn't open"); }, 1200);
   }
-
   function sleepScreen() {
     if (CONFIG.LOCK_APP_PACKAGE) return openApp(CONFIG.LOCK_APP_PACKAGE, "Lock app");
     $("blackout").classList.add("on");
   }
-
-  function wake() {
-    $("blackout").classList.remove("on");
-  }
+  function wake() { $("blackout").classList.remove("on"); }
 
   /* ---------- clock + pager ---------- */
   function tick() {
     const d = new Date();
     $("time").textContent = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-    $("date").textContent = d.toLocaleDateString("en-GB", {
-      weekday: "long", day: "numeric", month: "long"
-    });
+    $("date").textContent = d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
   }
-
-  tick();
-  setInterval(tick, 10000);
-
+  tick(); setInterval(tick, 10000);
   const pager = $("pager");
   const goPage = i => pager.scrollTo({ left: i * innerWidth, behavior: "smooth" });
-
   pager.addEventListener("scroll", () => {
     const i = Math.round(pager.scrollLeft / innerWidth);
     [...$("dots").children].forEach((d, n) => d.classList.toggle("on", n === i));
   });
 
-  /* ---------- Spotify authentication (PKCE) ---------- */
-  const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)))
-    .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-
+  /* ---------- Spotify auth (PKCE) ---------- */
+  const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   async function login() {
-    if (!cid()) {
-      toast("Please enter your Spotify Client ID first.");
-      return;
-    }
-
     const v = b64(crypto.getRandomValues(new Uint8Array(48)));
     SS("ver", v);
-
-    const ch = b64(await crypto.subtle.digest(
-      "SHA-256",
-      new TextEncoder().encode(v)
-    ));
-
-    location.href = "https://accounts.spotify.com/authorize?" +
-      new URLSearchParams({
-        response_type: "code",
-        client_id: cid(),
-        redirect_uri: REDIRECT,
-        scope: "user-read-playback-state user-modify-playback-state",
-        code_challenge_method: "S256",
-        code_challenge: ch
-      });
+    const ch = b64(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v)));
+    location.href = "https://accounts.spotify.com/authorize?" + new URLSearchParams({
+      response_type: "code", client_id: cid(), redirect_uri: REDIRECT,
+      scope: "user-read-playback-state user-modify-playback-state",
+      code_challenge_method: "S256", code_challenge: ch });
   }
-
   async function tokenReq(p) {
-    const r = await fetch("https://accounts.spotify.com/api/token", {
-      method: "POST",
+    const r = await fetch("https://accounts.spotify.com/api/token", { method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({ client_id: cid(), ...p })
-    });
-
-    const raw = await r.text();
-    let d = null;
-
-    try {
-      d = raw ? JSON.parse(raw) : null;
-    } catch (_) {
-      throw new Error("Spotify authentication returned an invalid response.");
-    }
-
-    if (!r.ok) {
-      const message = d && d.error_description
-        ? d.error_description
-        : "Spotify login failed (HTTP " + r.status + ").";
-      throw new Error(message);
-    }
-
-    if (!d || !d.access_token) {
-      throw new Error("Spotify did not return an access token.");
-    }
-
-    SS("at", d.access_token);
-    SS("exp", Date.now() + d.expires_in * 1000 - 30000);
-
+      body: new URLSearchParams({ client_id: cid(), ...p }) });
+    if (!r.ok) throw new Error("Spotify login failed");
+    const d = await r.json();
+    SS("at", d.access_token); SS("exp", Date.now() + d.expires_in * 1000 - 30000);
     if (d.refresh_token) SS("rt", d.refresh_token);
   }
-
   async function token() {
     if (!LS("rt")) return null;
-
     if (Date.now() > +LS("exp")) {
-      try {
-        await tokenReq({
-          grant_type: "refresh_token",
-          refresh_token: LS("rt")
-        });
-      } catch (e) {
-        SS("rt", null);
-        SS("at", null);
-        renderSetup();
-        throw new Error("Spotify session expired. Please reconnect your account.");
-      }
+      try { await tokenReq({ grant_type: "refresh_token", refresh_token: LS("rt") }); }
+      catch (e) { SS("rt", null); renderSetup(); return null; }
     }
-
     return LS("at");
   }
-
-  /* ---------- Spotify API ---------- */
   async function api(method, path) {
     const t = await token();
-
-    if (!t) {
-      throw new Error("Not connected to Spotify. Reconnect your account.");
-    }
-
-    let r;
-
-    try {
-      r = await fetch("https://api.spotify.com/v1" + path, {
-        method,
-        headers: {
-          Authorization: "Bearer " + t,
-          Accept: "application/json"
-        }
-      });
-    } catch (e) {
-      throw new Error("Could not reach Spotify. Check your internet connection.");
-    }
-
-    // Spotify returns HTTP 204 when playback commands succeed.
+    if (!t) throw new Error("Not connected to Spotify");
+    const r = await fetch("https://api.spotify.com/v1" + path, { method, headers: { Authorization: "Bearer " + t } });
     if (r.status === 204) return null;
-
-    // Read the response once and parse safely.
-    const raw = await r.text();
-    let data = null;
-
-    if (raw) {
-      try {
-        data = JSON.parse(raw);
-      } catch (_) {
-        const preview = raw.replace(/\s+/g, " ").slice(0, 140);
-        throw new Error(
-          "Spotify returned an unexpected response (HTTP " +
-          r.status + "). Response: " + preview
-        );
-      }
-    }
-
-    if (!r.ok) {
-      const detail = data && data.error &&
-        (data.error.message || data.error_description || data.error);
-
-      if (r.status === 401) {
-        throw new Error("Spotify login has expired. Please reconnect Spotify.");
-      }
-
-      if (r.status === 403) {
-        throw new Error(detail || "Spotify denied this command. Check your Premium account and playback permissions.");
-      }
-
-      if (r.status === 404) {
-        throw new Error(detail || "No active Spotify device. Open Spotify on the Echo and start playback once.");
-      }
-
-      if (r.status === 429) {
-        throw new Error("Spotify is rate limiting requests. Wait a moment and try again.");
-      }
-
-      throw new Error(detail || "Spotify returned HTTP " + r.status + ".");
-    }
-
-    return data;
+    if (r.status === 403) throw new Error("Spotify refused this (Premium or app access)");
+    if (r.status === 404) throw new Error("No active Spotify device. Open Spotify on the Echo and press play once");
+    if (r.status === 429) throw new Error("Spotify is rate limiting, try again shortly");
+    if (!r.ok) throw new Error("Spotify error " + r.status);
+    const s = await r.text();
+    try { return s ? JSON.parse(s) : null; } catch (e) { return null; }
   }
 
   /* ---------- setup screen ---------- */
   function renderSetup() {
-    const box = $("setup");
-    const ready = cid() && LS("rt");
-
-    $("player").hidden = !ready;
-    $("setup").hidden = !!ready;
+    const box = $("setup"), ready = cid() && LS("rt");
+    $("player").hidden = !ready; $("setup").hidden = !!ready;
     $("player").style.display = ready ? "contents" : "none";
-
     if (ready) return;
-
     if (!cid()) {
-      box.innerHTML =
-        '<h2>Connect Spotify</h2>' +
+      box.innerHTML = '<h2>Connect Spotify</h2>' +
         '<p>1. In the Spotify developer dashboard, create an app and add this exact Redirect URI:</p>' +
         '<code>' + REDIRECT + '</code>' +
         '<p>2. Paste the app\'s Client ID here:</p>' +
         '<input id="cidIn" placeholder="Client ID" autocomplete="off">' +
         '<button class="primary" onclick="saveCid()">Save Client ID</button>';
     } else {
-      box.innerHTML =
-        '<h2>Connect Spotify</h2>' +
-        '<p>Log in with your Premium account to show and control playback.</p>' +
+      box.innerHTML = '<h2>Connect Spotify</h2><p>Log in with your Premium account to show and control playback.</p>' +
         '<button class="primary" onclick="login()">Connect Spotify</button>';
     }
   }
-
-  function saveCid() {
-    const v = $("cidIn").value.trim();
-    if (v) {
-      SS("cid", v);
-      renderSetup();
-    }
-  }
+  function saveCid() { const v = $("cidIn").value.trim(); if (v) { SS("cid", v); renderSetup(); } }
 
   /* ---------- now playing ---------- */
-  let base = { ms: 0, at: 0, playing: false, dur: 0 };
-  let volHold = 0;
-  let playing = false;
-
-  const fmt = ms => {
-    const s = Math.max(0, Math.floor(ms / 1000));
-    return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
-  };
+  let base = { ms: 0, at: 0, playing: false, dur: 0 }, volHold = 0, playing = false;
+  const fmt = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
 
   function render(d) {
     const it = d && d.item;
-
     playing = !!(d && d.is_playing);
-
-    $("icPlay").style.display = playing ? "none" : "";
-    $("icPause").style.display = playing ? "" : "none";
-
-    if (!it) {
-      $("title").textContent = "Nothing playing";
-      $("artist").textContent = "Start Spotify on this device";
-      $("art").style.backgroundImage = "";
-      base = { ms: 0, at: Date.now(), playing: false, dur: 0 };
-      return;
-    }
-
+    $("icPlay").style.display = playing ? "none" : ""; $("icPause").style.display = playing ? "" : "none";
+    if (!it) { $("title").textContent = "Nothing playing"; $("artist").textContent = "Start Spotify on this device"; $("art").style.backgroundImage = ""; base = { ms: 0, at: Date.now(), playing: false, dur: 0 }; return; }
     $("title").textContent = it.name;
-
-    $("artist").textContent =
-      (it.artists || [{ name: it.show && it.show.name || "" }])
-      .map(a => a.name).join(", ");
-
+    $("artist").textContent = (it.artists || [{ name: it.show && it.show.name || "" }]).map(a => a.name).join(", ");
     const imgs = (it.album && it.album.images) || it.images || [];
-
-    $("art").style.backgroundImage =
-      imgs[0] ? 'url("' + imgs[0].url + '")' : "";
-
-    base = {
-      ms: d.progress_ms || 0,
-      at: Date.now(),
-      playing,
-      dur: it.duration_ms
-    };
-
+    $("art").style.backgroundImage = imgs[0] ? 'url("' + imgs[0].url + '")' : "";
+    base = { ms: d.progress_ms || 0, at: Date.now(), playing, dur: it.duration_ms };
     $("dur").textContent = fmt(it.duration_ms);
-
     const v = d.device && d.device.volume_percent;
-
-    $("volume").disabled =
-      !!(d.device && d.device.supports_volume === false);
-
-    if (v != null && Date.now() > volHold) {
-      $("volume").value = v;
-      $("volv").textContent = v;
-    }
+    $("volume").disabled = !!(d.device && d.device.supports_volume === false);
+    if (v != null && Date.now() > volHold) { $("volume").value = v; $("volv").textContent = v; }
   }
-
-  /* ---------- progress bar ---------- */
   setInterval(() => {
-    const ms = base.playing
-      ? Math.min(base.dur, base.ms + Date.now() - base.at)
-      : base.ms;
-
+    const ms = base.playing ? Math.min(base.dur, base.ms + Date.now() - base.at) : base.ms;
     $("pos").textContent = fmt(ms);
-
-    $("bar").firstElementChild.style.width =
-      base.dur ? (100 * ms / base.dur) + "%" : "0";
+    $("bar").firstElementChild.style.width = base.dur ? (100 * ms / base.dur) + "%" : "0";
   }, 500);
 
-  /* ---------- Spotify polling ---------- */
   async function poll() {
     if (!LS("rt") || document.hidden) return;
-
-    try {
-      render(await api("GET", "/me/player"));
-    } catch (e) {
-      if (!/Not connected/.test(e.message)) {
-        toast(e.message);
-      }
-    }
+    try { render(await api("GET", "/me/player")); } catch (e) { if (!/Not connected/.test(e.message)) toast(e.message); }
   }
-
-  /* ---------- playback controls ---------- */
   async function act(a) {
     try {
-      if (a === "prev") {
-        await api("POST", "/me/player/previous");
-      }
-
-      if (a === "next") {
-        await api("POST", "/me/player/next");
-      }
-
-      if (a === "toggle") {
-        const was = playing;
-
-        await api(
-          "PUT",
-          "/me/player/" + (was ? "pause" : "play")
-        );
-      }
-
+      if (a === "prev") await api("POST", "/me/player/previous");
+      if (a === "next") await api("POST", "/me/player/next");
+      if (a === "toggle") { const was = playing; render({ is_playing: !was, item: null }); await api("PUT", "/me/player/" + (was ? "pause" : "play")); }
       setTimeout(poll, 500);
-
-    } catch (e) {
-      toast(e.message || "Spotify command failed. Please try again.");
-      setTimeout(poll, 900);
-    }
+    } catch (e) { toast(e.message); poll(); }
   }
-
-  /* ---------- volume ---------- */
   let vt;
-
   $("volume").addEventListener("input", e => {
-    $("volv").textContent = e.target.value;
-    volHold = Date.now() + 2500;
-
+    $("volv").textContent = e.target.value; volHold = Date.now() + 2500;
     clearTimeout(vt);
-
-    vt = setTimeout(() => {
-      api(
-        "PUT",
-        "/me/player/volume?volume_percent=" + e.target.value
-      ).catch(x => toast(x.message));
-    }, 250);
+    vt = setTimeout(() => api("PUT", "/me/player/volume?volume_percent=" + e.target.value).catch(x => toast(x.message)), 250);
   });
-
   setInterval(poll, 3000);
 
   /* ---------- startup ---------- */
   (async () => {
     const code = q.get("code");
-
     if (code) {
-      try {
-        await tokenReq({
-          grant_type: "authorization_code",
-          code,
-          redirect_uri: REDIRECT,
-          code_verifier: LS("ver")
-        });
-      } catch (e) {
-        toast(e.message);
-      }
-
+      try { await tokenReq({ grant_type: "authorization_code", code, redirect_uri: REDIRECT, code_verifier: LS("ver") }); }
+      catch (e) { toast(e.message); }
       history.replaceState({}, "", location.pathname);
-
-      setTimeout(() => {
-        pager.scrollTo({ left: innerWidth });
-      }, 50);
+      setTimeout(() => pager.scrollTo({ left: innerWidth }), 50);
     }
-
-    renderSetup();
-    poll();
+    renderSetup(); poll();
   })();
-
 </script>
 </body>
 </html>
