@@ -2,8 +2,16 @@ name: Sync WSP iCloud calendar
 
 on:
   workflow_dispatch:
+
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/sync-wsp-calendar.yml"
+      - "scripts/**"
+      - "events.json"
+
   schedule:
-    # 15-minute cadence, offset from the start of the hour to reduce queue delays.
     - cron: "7,22,37,52 * * * *"
 
 permissions:
