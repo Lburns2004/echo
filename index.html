@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -21,76 +22,35 @@
   #dots i { width:1.1vh; height:1.1vh; border-radius:50%; background:#fff4; }
   #dots i.on { background:#fffd; }
 
-  header { display:flex; align-items:flex-end; justify-content:space-between; padding:0 1vw .5vh; }
-  .clock-group { display:flex; align-items:center; gap:1.5vw; min-width:0; }
-
-  #time {
-    display:block; background:transparent; padding:0; text-align:left;
-    font-size:clamp(64px, 9vh, 120px); font-weight:250; letter-spacing:-.065em;
-    line-height:.9; font-variant-numeric:tabular-nums; color:#f6f9fc;
-    text-shadow:0 4px 24px #0005; touch-action:manipulation;
-  }
-
-  #date {
-    font-size:clamp(18px, 3.2vh, 36px); font-weight:400; letter-spacing:.025em;
-    color:#a9bac7; text-align:right; padding-bottom:.45vh;
-  }
-
-  #autoIndicator {
-    display:none; align-items:center; gap:.65vw; align-self:center;
-    padding:.65vh 1vw; border:1px solid #1db95455; border-radius:999px;
-    color:#a7efbf; background:#1db95418; font-size:1.55vh;
-    font-weight:700; letter-spacing:.12em; white-space:nowrap;
-  }
-
-  #autoIndicator.on { display:inline-flex; }
-
-  #autoIndicator::before {
-    content:""; width:.75vh; height:.75vh; border-radius:50%;
-    background:var(--green); box-shadow:0 0 1vh #1db954aa;
-  }
-
+  header { display:flex; align-items:baseline; justify-content:space-between; padding:0 1vw; }
+  #time { font-size:9vh; font-weight:300; letter-spacing:-.02em; line-height:1; }
+  #date { font-size:3.4vh; color:var(--muted); }
   main { flex:1; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(2,1fr);
     gap:2.2vh 1.6vw; min-height:0; }
-
   .tile { border-radius:22px; display:flex; flex-direction:column; align-items:flex-start;
-    justify-content:flex-end; padding:2.6vh 2vw; gap:1.1vh; text-align:left; transition:transform .08s, filter .08s; }
-
+    justify-content:flex-end; padding:3vh 2vw; gap:1.2vh; text-align:left; transition:transform .08s, filter .08s; }
   .tile:active { transform:scale(.97); filter:brightness(1.2); }
-
-  .tile svg { width:clamp(68px, 12.5vh, 124px); height:clamp(68px, 12.5vh, 124px);
-    max-width:100%; fill:none; stroke:currentColor; stroke-width:1.8;
-    stroke-linecap:round; stroke-linejoin:round; margin-bottom:auto;
-    filter:drop-shadow(0 4px 8px #0003); }
-
+  .tile svg { width:9vh; height:9vh; fill:none; stroke:currentColor; stroke-width:1.7;
+    stroke-linecap:round; stroke-linejoin:round; margin-bottom:auto; }
   .tile .name { font-size:4.2vh; font-weight:500; }
   .tile .hint { font-size:2.4vh; opacity:.75; }
-
-  .spotify{background:#14532d}
-  .sleep{background:#1e2a4a}
-  .chatgpt{background:#1f3b36}
-  .youtube{background:#4a1d1d}
-  .weather{background:#2a3f55}
-  .settings{background:#2b2f36}
+  .spotify{background:#14532d} .sleep{background:#1e2a4a} .chatgpt{background:#1f3b36}
+  .youtube{background:#4a1d1d} .weather{background:#2a3f55} .settings{background:#2b2f36}
 
   #np { flex-direction:row; align-items:center; gap:4vw; padding:4vh 4vw 6vh; }
   #art { height:66vh; aspect-ratio:1; border-radius:20px; background:#1b2733 center/cover no-repeat; flex:0 0 auto; }
   #info { flex:1; min-width:0; display:flex; flex-direction:column; gap:2.6vh; }
-
   #title { font-size:5.4vh; font-weight:600; line-height:1.15; overflow:hidden; text-overflow:ellipsis;
     display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
-
   #artist { font-size:3.4vh; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   #bar { height:1vh; border-radius:1vh; background:#fff2; overflow:hidden; }
   #bar i { display:block; height:100%; width:0; background:var(--green); }
   #times { display:flex; justify-content:space-between; font-size:2.4vh; color:var(--muted); margin-top:-1.4vh; }
   #ctrl { display:flex; align-items:center; justify-content:center; gap:4vw; }
-
   .cbtn { width:13vh; height:13vh; border-radius:50%; background:#1b2733; display:grid; place-items:center; }
   .cbtn.big { width:17vh; height:17vh; background:var(--green); color:#04210f; }
   .cbtn svg { width:55%; height:55%; fill:currentColor; }
   .cbtn:active { filter:brightness(1.3); }
-
   #vol { display:flex; align-items:center; gap:1.6vw; font-size:3vh; color:var(--muted); }
   #vol input { flex:1; height:6vh; touch-action:pan-y; accent-color:var(--green); }
 
@@ -98,40 +58,31 @@
   #setup h2 { margin:0; font-size:5vh; font-weight:600; }
   #setup p { margin:0; color:var(--muted); line-height:1.4; }
   #setup code { color:var(--text); word-break:break-all; user-select:text; }
-
   #setup input { font:inherit; padding:1.6vh 1.4vw; border-radius:12px; border:1px solid #fff3; background:#1b2733; color:var(--text); user-select:text; }
-
   .primary { background:var(--green); color:#04210f; padding:2vh 2.4vw; border-radius:14px; font-size:3.2vh; font-weight:600; align-self:flex-start; }
 
   #blackout { position:fixed; inset:0; background:#000; display:none; z-index:10; }
   #blackout.on { display:block; }
-
   #toast { position:fixed; left:50%; bottom:4vh; transform:translateX(-50%); background:#000d; padding:1.2vh 2vw;
     border-radius:12px; font-size:2.4vh; opacity:0; transition:opacity .2s; pointer-events:none; z-index:5; max-width:80vw; }
-
   #toast.on { opacity:1; }
 
   /* WSP calendar */
   #calendar { gap:1.4vh; }
-
   #calendar .cal-top { display:flex; align-items:flex-end; justify-content:space-between; gap:2vw; }
   #calendar .cal-title { font-size:6vh; line-height:1; font-weight:600; }
   #calendar .cal-subtitle { color:var(--muted); font-size:2.3vh; margin-top:.8vh; }
   #calendar .cal-refresh { background:#263544; border-radius:12px; padding:1.4vh 1.8vw; font-size:2.4vh; }
   #calendar .cal-status { color:var(--muted); font-size:2vh; text-align:right; }
-
   #calendar .cal-list { flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column; gap:.7vh; padding-bottom:2vh; }
   #calendar .cal-day { color:#c9d7e0; font-size:2.5vh; font-weight:700; margin:1.3vh 0 .2vh; }
-
   #calendar .cal-event { display:grid; grid-template-columns:minmax(15vw,.32fr) 1fr; align-items:center; gap:1.6vw;
     padding:1.35vh 1.5vw; background:#1b2733; border:1px solid #ffffff12; border-radius:14px; }
-
   #calendar .cal-event-time { color:#b6c6d1; font-size:2.25vh; white-space:nowrap; }
   #calendar .cal-event-title { color:var(--text); font-size:2.75vh; font-weight:600; line-height:1.15; overflow-wrap:anywhere; }
   #calendar .cal-event-location { color:var(--muted); font-size:1.9vh; margin-top:.45vh; overflow-wrap:anywhere; }
   #calendar .cal-empty { color:var(--muted); font-size:2.7vh; padding:2vh 0; }
   #calendar .cal-footer { color:var(--muted); font-size:1.8vh; }
-
   @media (max-width:700px) {
     #calendar .cal-top { align-items:flex-start; }
     #calendar .cal-event { grid-template-columns:1fr; gap:.5vh; }
@@ -139,84 +90,50 @@
   }
 </style>
 </head>
-
 <body>
 
 <div id="pager">
   <section class="page" id="home">
-    <header>
-      <div class="clock-group">
-        <button id="time" type="button" aria-label="Clock. Triple-tap to toggle automatic page rotation.">--:--</button>
-        <span id="autoIndicator" aria-hidden="true">AUTO · 10S</span>
-      </div>
-      <div id="date"></div>
-    </header>
-
+    <header><div id="time">--:--</div><div id="date"></div></header>
     <main>
       <button class="tile spotify" onclick="openApp('com.spotify.music','Spotify',null,'com.spotify.music/.MainActivity')">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7 9.5c3.5-1 7-.7 10 1"/><path d="M7.5 12.5c3-.8 6-.5 8.5 1"/><path d="M8 15.3c2.4-.6 4.6-.4 6.6.7"/></svg>
-        <span class="name">Spotify</span><span class="hint">Swipe left for controls</span>
-      </button>
-
+        <span class="name">Spotify</span><span class="hint">Swipe left for controls</span></button>
       <button class="tile sleep" onclick="sleepScreen()">
         <svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
-        <span class="name">Sleep</span><span class="hint">Touch to wake</span>
-      </button>
-
+        <span class="name">Sleep</span><span class="hint">Touch to wake</span></button>
       <button class="tile chatgpt" onclick="openApp('com.openai.chatgpt','ChatGPT','https://chatgpt.com')">
         <svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>
-        <span class="name">ChatGPT</span><span class="hint">Ask anything</span>
-      </button>
-
+        <span class="name">ChatGPT</span><span class="hint">Ask anything</span></button>
       <button class="tile youtube" onclick="openApp('com.google.android.youtube','YouTube','https://m.youtube.com')">
         <svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z"/></svg>
-        <span class="name">YouTube</span><span class="hint">Videos</span>
-      </button>
-
+        <span class="name">YouTube</span><span class="hint">Videos</span></button>
       <button class="tile weather" onclick="location.href='https://wttr.in/London'">
         <svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 8.5a4.8 4.8 0 0 1 0 9.5z"/></svg>
-        <span class="name">Weather</span><span class="hint">London</span>
-      </button>
-
+        <span class="name">Weather</span><span class="hint">London</span></button>
       <button class="tile settings" onclick="openApp('com.android.settings','Settings',null,'com.android.settings/.Settings')">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l2.1 2.1"/></svg>
-        <span class="name">Settings</span><span class="hint">Wi-Fi, display</span>
-      </button>
+        <span class="name">Settings</span><span class="hint">Wi-Fi, display</span></button>
     </main>
   </section>
 
   <section class="page" id="np">
     <div id="setup" hidden></div>
-
     <div id="player" style="display:contents" hidden>
       <div id="art"></div>
-
       <div id="info">
         <div id="title">Nothing playing</div>
         <div id="artist">Start Spotify on this device</div>
         <div id="bar"><i></i></div>
         <div id="times"><span id="pos">0:00</span><span id="dur">0:00</span></div>
-
         <div id="ctrl">
-          <button class="cbtn" onclick="act('prev')" aria-label="Previous">
-            <svg viewBox="0 0 24 24"><path d="M6 5h2.5v14H6zM20 5v14L9.5 12z"/></svg>
-          </button>
-
+          <button class="cbtn" onclick="act('prev')" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 5h2.5v14H6zM20 5v14L9.5 12z"/></svg></button>
           <button class="cbtn big" onclick="act('toggle')" aria-label="Play or pause">
             <svg id="icPlay" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>
-            <svg id="icPause" viewBox="0 0 24 24" style="display:none"><path d="M6 4.5h4.2v15H6zM13.8 4.5H18v15h-4.2z"/></svg>
-          </button>
-
-          <button class="cbtn" onclick="act('next')" aria-label="Next">
-            <svg viewBox="0 0 24 24"><path d="M15.5 5H18v14h-2.5zM4 5v14l10.5-7z"/></svg>
-          </button>
+            <svg id="icPause" viewBox="0 0 24 24" style="display:none"><path d="M6 4.5h4.2v15H6zM13.8 4.5H18v15h-4.2z"/></svg></button>
+          <button class="cbtn" onclick="act('next')" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M15.5 5H18v14h-2.5zM4 5v14l10.5-7z"/></svg></button>
         </div>
-
-        <div id="vol">
-          <span>Vol</span>
-          <input id="volume" type="range" min="0" max="100" value="50">
-          <span id="volv">50</span>
-        </div>
+        <div id="vol"><span>Vol</span><input id="volume" type="range" min="0" max="100" value="50"><span id="volv">50</span></div>
       </div>
     </div>
   </section>
@@ -227,17 +144,14 @@
         <div class="cal-title">WSP Calendar</div>
         <div class="cal-subtitle" id="calendarRange">Upcoming 30 days</div>
       </div>
-
       <div>
         <button class="cal-refresh" id="calendarRefresh" type="button">Refresh</button>
         <div class="cal-status" id="calendarStatus">Loading calendar…</div>
       </div>
     </div>
-
     <div class="cal-list" id="calendarEvents" aria-live="polite">
       <div class="cal-empty">Loading your WSP events…</div>
     </div>
-
     <div class="cal-footer">Read-only copy · refreshed automatically</div>
   </section>
 </div>
@@ -251,10 +165,8 @@
   const $ = id => document.getElementById(id);
   const LS = k => localStorage.getItem(k);
   const SS = (k, v) => v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v);
-
   const q = new URLSearchParams(location.search);
   if (q.get("cid")) SS("cid", q.get("cid").trim());
-
   const cid = () => CONFIG.CLIENT_ID || LS("cid") || "";
   const REDIRECT = location.origin + location.pathname;
 
@@ -269,7 +181,6 @@
   function openApp(pkg, label, web, comp) {
     window.location.href = "intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;" +
       (comp ? "component=" + comp : "package=" + pkg) + ";end";
-
     setTimeout(() => {
       if (!document.hidden) web ? (location.href = web) : toast(label + " couldn't open");
     }, 1200);
@@ -279,121 +190,34 @@
     if (CONFIG.LOCK_APP_PACKAGE) return openApp(CONFIG.LOCK_APP_PACKAGE, "Lock app");
     $("blackout").classList.add("on");
   }
-
-  function wake() {
-    $("blackout").classList.remove("on");
-  }
+  function wake() { $("blackout").classList.remove("on"); }
 
   function tick() {
     const d = new Date();
-    $("time").textContent = d.toLocaleTimeString("en-GB", {
-      hour: "2-digit",
-      minute: "2-digit"
-    });
-
-    $("date").textContent = d.toLocaleDateString("en-GB", {
-      weekday: "long",
-      day: "numeric",
-      month: "long"
-    });
+    $("time").textContent = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+    $("date").textContent = d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
   }
-
   tick();
   setInterval(tick, 10000);
 
-  /* AUTOMATIC PAGE ROTATION */
-
   const pager = $("pager");
-  let autoMode = false;
-  let autoTimer = null;
-  let clockTapCount = 0;
-  let lastClockTap = 0;
-
-  function currentPageIndex() {
-    return Math.max(0, Math.min(2,
-      Math.round(pager.scrollLeft / (pager.clientWidth || innerWidth))
-    ));
-  }
-
-  function goToPage(index) {
-    const pageWidth = pager.clientWidth || innerWidth;
-    pager.scrollTo({
-      left: index * pageWidth,
-      behavior: "smooth"
-    });
-  }
-
-  function setAutoMode(enabled) {
-    autoMode = enabled;
-    $("autoIndicator").classList.toggle("on", autoMode);
-
-    clearInterval(autoTimer);
-    autoTimer = null;
-
-    if (autoMode) {
-      toast("Auto mode on · switching tabs every 10 seconds");
-
-      autoTimer = setInterval(() => {
-        if (document.hidden) return;
-        goToPage((currentPageIndex() + 1) % 3);
-      }, 10000);
-
-    } else {
-      toast("Auto mode off");
-    }
-  }
-
-  /* Triple-tap the clock to toggle automatic rotation */
-
-  $("time").addEventListener("click", () => {
-    const now = Date.now();
-
-    clockTapCount = now - lastClockTap <= 700
-      ? clockTapCount + 1
-      : 1;
-
-    lastClockTap = now;
-
-    if (clockTapCount >= 3) {
-      clockTapCount = 0;
-      lastClockTap = 0;
-      setAutoMode(!autoMode);
-    }
-  });
-
   pager.addEventListener("scroll", () => {
-    const i = currentPageIndex();
-
-    [...$("dots").children].forEach((d, n) => {
-      d.classList.toggle("on", n === i);
-    });
-
+    const i = Math.round(pager.scrollLeft / innerWidth);
+    [...$("dots").children].forEach((d, n) => d.classList.toggle("on", n === i));
     if (i === 2) loadWspCalendar();
   });
 
-  /* SPOTIFY */
-
   const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)))
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=+$/, "");
+    .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 
   async function login() {
     const v = b64(crypto.getRandomValues(new Uint8Array(48)));
     SS("ver", v);
-
-    const ch = b64(await crypto.subtle.digest(
-      "SHA-256",
-      new TextEncoder().encode(v)
-    ));
-
+    const ch = b64(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v)));
     location.href = "https://accounts.spotify.com/authorize?" + new URLSearchParams({
-      response_type: "code",
-      client_id: cid(),
-      redirect_uri: REDIRECT,
+      response_type: "code", client_id: cid(), redirect_uri: REDIRECT,
       scope: "user-read-playback-state user-modify-playback-state",
-      code_challenge_method: "S256",
-      code_challenge: ch
+      code_challenge_method: "S256", code_challenge: ch
     });
   }
 
@@ -403,82 +227,56 @@
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({ client_id: cid(), ...p })
     });
-
     if (!r.ok) throw new Error("Spotify login failed");
-
     const d = await r.json();
-
     SS("at", d.access_token);
     SS("exp", Date.now() + d.expires_in * 1000 - 30000);
-
     if (d.refresh_token) SS("rt", d.refresh_token);
   }
 
   async function token() {
     if (!LS("rt")) return null;
-
     if (Date.now() > +LS("exp")) {
       try {
-        await tokenReq({
-          grant_type: "refresh_token",
-          refresh_token: LS("rt")
-        });
+        await tokenReq({ grant_type: "refresh_token", refresh_token: LS("rt") });
       } catch (e) {
         SS("rt", null);
         renderSetup();
         return null;
       }
     }
-
     return LS("at");
   }
 
   async function api(method, path) {
     const t = await token();
-
     if (!t) throw new Error("Not connected to Spotify");
-
     const r = await fetch("https://api.spotify.com/v1" + path, {
       method,
-      headers: {
-        Authorization: "Bearer " + t
-      }
+      headers: { Authorization: "Bearer " + t }
     });
-
     if (r.status === 204) return null;
     if (r.status === 403) throw new Error("Spotify refused this (Premium or app access)");
     if (r.status === 404) throw new Error("No active Spotify device. Open Spotify on the Echo and press play once");
     if (r.status === 429) throw new Error("Spotify is rate limiting, try again shortly");
-
     if (!r.ok) throw new Error("Spotify error " + r.status);
-
     const s = await r.text();
-
-    try {
-      return s ? JSON.parse(s) : null;
-    } catch (e) {
-      return null;
-    }
+    try { return s ? JSON.parse(s) : null; } catch (e) { return null; }
   }
 
   function renderSetup() {
-    const box = $("setup");
-    const ready = cid() && LS("rt");
-
+    const box = $("setup"), ready = cid() && LS("rt");
     $("player").hidden = !ready;
     $("setup").hidden = !!ready;
     $("player").style.display = ready ? "contents" : "none";
-
     if (ready) return;
-
     if (!cid()) {
       box.innerHTML = '<h2>Connect Spotify</h2>' +
         '<p>1. In the Spotify developer dashboard, create an app and add this exact Redirect URI:</p>' +
         '<code>' + REDIRECT + '</code>' +
-        '<p>2. Paste the app\\'s Client ID here:</p>' +
+        '<p>2. Paste the app\'s Client ID here:</p>' +
         '<input id="cidIn" placeholder="Client ID" autocomplete="off">' +
         '<button class="primary" onclick="saveCid()">Save Client ID</button>';
-
     } else {
       box.innerHTML = '<h2>Connect Spotify</h2><p>Log in with your Premium account to show and control playback.</p>' +
         '<button class="primary" onclick="login()">Connect Spotify</button>';
@@ -487,22 +285,10 @@
 
   function saveCid() {
     const v = $("cidIn").value.trim();
-    if (v) {
-      SS("cid", v);
-      renderSetup();
-    }
+    if (v) { SS("cid", v); renderSetup(); }
   }
 
-  let base = {
-    ms: 0,
-    at: 0,
-    playing: false,
-    dur: 0
-  };
-
-  let volHold = 0;
-  let playing = false;
-
+  let base = { ms: 0, at: 0, playing: false, dur: 0 }, volHold = 0, playing = false;
   const fmt = ms => {
     const s = Math.max(0, Math.floor(ms / 1000));
     return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
@@ -510,54 +296,24 @@
 
   function render(d) {
     const it = d && d.item;
-
     playing = !!(d && d.is_playing);
-
     $("icPlay").style.display = playing ? "none" : "";
     $("icPause").style.display = playing ? "" : "none";
-
     if (!it) {
       $("title").textContent = "Nothing playing";
       $("artist").textContent = "Start Spotify on this device";
       $("art").style.backgroundImage = "";
-
-      base = {
-        ms: 0,
-        at: Date.now(),
-        playing: false,
-        dur: 0
-      };
-
+      base = { ms: 0, at: Date.now(), playing: false, dur: 0 };
       return;
     }
-
     $("title").textContent = it.name;
-
-    $("artist").textContent = (it.artists || [
-      { name: it.show && it.show.name || "" }
-    ]).map(a => a.name).join(", ");
-
+    $("artist").textContent = (it.artists || [{ name: it.show && it.show.name || "" }]).map(a => a.name).join(", ");
     const imgs = (it.album && it.album.images) || it.images || [];
-
-    $("art").style.backgroundImage = imgs[0]
-      ? 'url("' + imgs[0].url + '")'
-      : "";
-
-    base = {
-      ms: d.progress_ms || 0,
-      at: Date.now(),
-      playing,
-      dur: it.duration_ms
-    };
-
+    $("art").style.backgroundImage = imgs[0] ? 'url("' + imgs[0].url + '")' : "";
+    base = { ms: d.progress_ms || 0, at: Date.now(), playing, dur: it.duration_ms };
     $("dur").textContent = fmt(it.duration_ms);
-
     const v = d.device && d.device.volume_percent;
-
-    $("volume").disabled = !!(
-      d.device && d.device.supports_volume === false
-    );
-
+    $("volume").disabled = !!(d.device && d.device.supports_volume === false);
     if (v != null && Date.now() > volHold) {
       $("volume").value = v;
       $("volv").textContent = v;
@@ -565,20 +321,13 @@
   }
 
   setInterval(() => {
-    const ms = base.playing
-      ? Math.min(base.dur, base.ms + Date.now() - base.at)
-      : base.ms;
-
+    const ms = base.playing ? Math.min(base.dur, base.ms + Date.now() - base.at) : base.ms;
     $("pos").textContent = fmt(ms);
-
-    $("bar").firstElementChild.style.width = base.dur
-      ? (100 * ms / base.dur) + "%"
-      : "0";
+    $("bar").firstElementChild.style.width = base.dur ? (100 * ms / base.dur) + "%" : "0";
   }, 500);
 
   async function poll() {
     if (!LS("rt") || document.hidden) return;
-
     try {
       render(await api("GET", "/me/player"));
     } catch (e) {
@@ -590,20 +339,12 @@
     try {
       if (a === "prev") await api("POST", "/me/player/previous");
       if (a === "next") await api("POST", "/me/player/next");
-
       if (a === "toggle") {
         const was = playing;
-
-        render({
-          is_playing: !was,
-          item: null
-        });
-
+        render({ is_playing: !was, item: null });
         await api("PUT", "/me/player/" + (was ? "pause" : "play"));
       }
-
       setTimeout(poll, 500);
-
     } catch (e) {
       toast(e.message);
       poll();
@@ -611,27 +352,21 @@
   }
 
   let vt;
-
   $("volume").addEventListener("input", e => {
     $("volv").textContent = e.target.value;
     volHold = Date.now() + 2500;
-
     clearTimeout(vt);
-
     vt = setTimeout(() =>
       api("PUT", "/me/player/volume?volume_percent=" + e.target.value)
         .catch(x => toast(x.message)), 250);
   });
-
   setInterval(poll, 3000);
 
-  /* WSP CALENDAR */
-
+  /* WSP calendar */
   const calendarEventsEl = $("calendarEvents");
   const calendarStatusEl = $("calendarStatus");
   const calendarRangeEl = $("calendarRange");
   const calendarRefreshButton = $("calendarRefresh");
-
   let calendarLastLoaded = 0;
   let calendarLoading = false;
 
@@ -640,58 +375,39 @@
       const [year, month, day] = value.split("-").map(Number);
       return new Date(year, month - 1, day);
     }
-
     return new Date(value);
   }
 
   function calendarDayLabel(date) {
     return date.toLocaleDateString("en-GB", {
-      weekday: "long",
-      day: "numeric",
-      month: "long"
+      weekday: "long", day: "numeric", month: "long"
     });
   }
 
   function calendarTimeLabel(start, end, allDay) {
     if (allDay) return "All day";
-
-    const opts = {
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false
-    };
-
+    const opts = { hour: "2-digit", minute: "2-digit", hour12: false };
     return `${start.toLocaleTimeString("en-GB", opts)} – ${end.toLocaleTimeString("en-GB", opts)}`;
   }
 
   function showCalendarMessage(message) {
     calendarEventsEl.replaceChildren();
-
     const el = document.createElement("div");
     el.className = "cal-empty";
     el.textContent = message;
-
     calendarEventsEl.appendChild(el);
   }
 
   function renderWspEvents(payload) {
     const events = Array.isArray(payload.events) ? payload.events : [];
-
     const valid = events.map(event => {
       const start = parseCalendarDate(event.start, !!event.allDay);
       const end = parseCalendarDate(event.end || event.start, !!event.allDay);
-
-      return {
-        ...event,
-        startDate: start,
-        endDate: end
-      };
-
+      return { ...event, startDate: start, endDate: end };
     }).filter(event => !Number.isNaN(event.startDate.getTime()))
       .sort((a, b) => a.startDate - b.startDate);
 
     calendarEventsEl.replaceChildren();
-
     calendarRangeEl.textContent = `Next 30 days · ${valid.length} event${valid.length === 1 ? "" : "s"}`;
 
     if (!valid.length) {
@@ -700,46 +416,32 @@
     }
 
     let currentDay = "";
-
     for (const event of valid) {
       const dayKey = `${event.startDate.getFullYear()}-${event.startDate.getMonth()}-${event.startDate.getDate()}`;
-
       if (dayKey !== currentDay) {
         currentDay = dayKey;
-
         const heading = document.createElement("div");
         heading.className = "cal-day";
         heading.textContent = calendarDayLabel(event.startDate);
-
         calendarEventsEl.appendChild(heading);
       }
 
       const card = document.createElement("article");
       card.className = "cal-event";
-
       const time = document.createElement("div");
       time.className = "cal-event-time";
-      time.textContent = calendarTimeLabel(
-        event.startDate,
-        event.endDate,
-        !!event.allDay
-      );
-
+      time.textContent = calendarTimeLabel(event.startDate, event.endDate, !!event.allDay);
       const details = document.createElement("div");
-
       const title = document.createElement("div");
       title.className = "cal-event-title";
       title.textContent = event.title || "(No title)";
-
       details.appendChild(title);
-
       if (event.location) {
         const location = document.createElement("div");
         location.className = "cal-event-location";
         location.textContent = event.location;
         details.appendChild(location);
       }
-
       card.append(time, details);
       calendarEventsEl.appendChild(card);
     }
@@ -747,47 +449,24 @@
 
   async function loadWspCalendar(force = false) {
     if (calendarLoading) return;
-
-    if (!force && Date.now() - calendarLastLoaded < 4 * 60 * 1000) {
-      return;
-    }
-
+    if (!force && Date.now() - calendarLastLoaded < 4 * 60 * 1000) return;
     calendarLoading = true;
     calendarRefreshButton.disabled = true;
     calendarStatusEl.textContent = "Refreshing…";
-
     try {
-      const response = await fetch(`events.json?t=${Date.now()}`, {
-        cache: "no-store"
-      });
-
-      if (!response.ok) {
-        throw new Error(`Calendar feed file returned ${response.status}`);
-      }
-
+      const response = await fetch(`events.json?t=${Date.now()}`, { cache: "no-store" });
+      if (!response.ok) throw new Error(`Calendar feed file returned ${response.status}`);
       const payload = await response.json();
-
       if (payload.error) throw new Error(payload.error);
-
       renderWspEvents(payload);
-
-      const updated = payload.updatedAt
-        ? new Date(payload.updatedAt)
-        : null;
-
+      const updated = payload.updatedAt ? new Date(payload.updatedAt) : null;
       calendarStatusEl.textContent = updated && !Number.isNaN(updated.getTime())
         ? `Updated ${updated.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`
         : "Waiting for first calendar sync";
-
       calendarLastLoaded = Date.now();
-
     } catch (error) {
       calendarStatusEl.textContent = "Calendar unavailable";
-
-      showCalendarMessage(
-        `${error.message}. Check that the GitHub calendar sync has completed.`
-      );
-
+      showCalendarMessage(`${error.message}. Check that the GitHub calendar sync has completed.`);
     } finally {
       calendarLoading = false;
       calendarRefreshButton.disabled = false;
@@ -795,54 +474,30 @@
   }
 
   calendarRefreshButton.addEventListener("click", () => loadWspCalendar(true));
-
   loadWspCalendar(true);
-
   setInterval(() => {
     const pageIndex = Math.round(pager.scrollLeft / innerWidth);
-
-    if (!document.hidden && pageIndex === 2) {
-      loadWspCalendar();
-    }
+    if (!document.hidden && pageIndex === 2) loadWspCalendar();
   }, 60 * 1000);
-
   document.addEventListener("visibilitychange", () => {
     const pageIndex = Math.round(pager.scrollLeft / innerWidth);
-
-    if (!document.hidden && pageIndex === 2) {
-      loadWspCalendar(true);
-    }
+    if (!document.hidden && pageIndex === 2) loadWspCalendar(true);
   });
-
-  /* INITIAL SETUP */
 
   (async () => {
     const code = q.get("code");
-
     if (code) {
       try {
-        await tokenReq({
-          grant_type: "authorization_code",
-          code,
-          redirect_uri: REDIRECT,
-          code_verifier: LS("ver")
-        });
-
+        await tokenReq({ grant_type: "authorization_code", code, redirect_uri: REDIRECT, code_verifier: LS("ver") });
       } catch (e) {
         toast(e.message);
       }
-
       history.replaceState({}, "", location.pathname);
-
-      setTimeout(() => {
-        pager.scrollTo({ left: innerWidth });
-      }, 50);
+      setTimeout(() => pager.scrollTo({ left: innerWidth }), 50);
     }
-
     renderSetup();
     poll();
   })();
 </script>
-
 </body>
 </html>
