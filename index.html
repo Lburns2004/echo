@@ -77,24 +77,46 @@
   .cycle-actions button { padding:1.2vh 1.7vw; border-radius:12px; font-size:2.2vh; font-weight:700; }
   #cycleCancel { background:var(--panel2); color:var(--text); }
   #cycleConfirm { background:var(--green); color:#05210f; }
-  main { flex:1; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(2,1fr);
+
+  /* Home tiles: layered dashboard panels */
+  main { flex:1; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr));
     gap:1.8vh 1.5vw; min-height:0; }
-  .tile { border-radius:22px; display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-end;
-    padding:2.5vh 2vw; gap:1vh; text-align:left; transition:transform .08s,filter .08s; box-shadow:0 1vh 2vh #00000012; }
-  .tile:active { transform:scale(.97); filter:brightness(1.12); }
-  .tile svg { width:8vh; height:8vh; fill:none; stroke:currentColor; stroke-width:1.7;
-    stroke-linecap:round; stroke-linejoin:round; margin-bottom:auto; }
-  .tile .name { font-size:3.8vh; font-weight:600; }
-  .tile .hint { font-size:2.1vh; opacity:.78; }
-  .spotify{background:#14532d;color:#f2fff6} .sleep{background:#1e2a4a;color:#f1f4ff}
-  .chatgpt{background:#1f3b36;color:#effff8} .youtube{background:#4a1d1d;color:#fff2f2}
-  .weather{background:#2a3f55;color:#f1f8ff} .settings{background:#2b2f36;color:#f5f5f5}
-  body[data-theme="light"] .spotify{background:#c8efd7;color:#123f25}
-  body[data-theme="light"] .sleep{background:#dce5ff;color:#20335e}
-  body[data-theme="light"] .chatgpt{background:#ccece2;color:#174b3d}
-  body[data-theme="light"] .youtube{background:#f7dada;color:#6a2020}
-  body[data-theme="light"] .weather{background:#d9eaf8;color:#204763}
-  body[data-theme="light"] .settings{background:#e0e5ea;color:#303b45}
+  .tile { --tile-accent:#8ee6b5; --tile-glow:#ffffff18; position:relative; isolation:isolate; overflow:hidden;
+    min-width:0; min-height:0; border-radius:24px; display:grid; grid-template-columns:8.5vh minmax(0,1fr) auto;
+    align-items:center; gap:1.35vw; padding:2.2vh 1.6vw; text-align:left; color:#f4fbff;
+    border:1px solid #ffffff28; box-shadow:0 1.2vh 2.5vh #00000022,inset 0 1px 0 #ffffff20;
+    transition:transform .16s ease,filter .16s ease,box-shadow .16s ease; }
+  .tile::before { content:""; position:absolute; z-index:-1; width:19vh; height:19vh; right:-5vh; top:-8vh;
+    border-radius:50%; background:var(--tile-glow); filter:blur(1px); }
+  .tile::after { content:""; position:absolute; z-index:-1; width:25%; height:180%; right:14%; top:-40%;
+    border-left:1px solid #ffffff13; border-right:1px solid #ffffff0b; transform:rotate(25deg); pointer-events:none; }
+  .tile:active { transform:scale(.975); filter:brightness(1.13); box-shadow:0 .4vh 1vh #0002; }
+  .tile:focus-visible { outline:3px solid var(--tile-accent); outline-offset:3px; }
+  .tile-icon-wrap { width:8.5vh; height:8.5vh; flex:0 0 auto; display:grid; place-items:center; border-radius:23px;
+    background:#ffffff18; border:1px solid #ffffff38; box-shadow:inset 0 1px 0 #ffffff30,0 .7vh 1.6vh #00000016; }
+  .tile-icon-wrap svg { width:5.1vh; height:5.1vh; fill:none; stroke:currentColor; stroke-width:1.65;
+    stroke-linecap:round; stroke-linejoin:round; }
+  .tile-copy { display:flex; flex-direction:column; min-width:0; gap:.55vh; }
+  .tile-kicker { color:var(--tile-accent); font-size:1.55vh; line-height:1; font-weight:800; letter-spacing:.16em; text-transform:uppercase; }
+  .tile .name { display:block; font-size:3.8vh; line-height:1.02; font-weight:750; letter-spacing:-.045em; }
+  .tile .hint { display:block; font-size:1.85vh; line-height:1.2; opacity:.82; font-weight:500; margin-top:.25vh; }
+  .tile-arrow { align-self:start; display:grid; place-items:center; width:3.8vh; height:3.8vh; border-radius:50%;
+    color:var(--tile-accent); background:#ffffff15; border:1px solid #ffffff24; font-size:2.25vh; font-weight:700; }
+  .spotify { --tile-accent:#9af0b9; --tile-glow:#3ddb8050; background:linear-gradient(125deg,#14532d 0%,#17633a 54%,#103c2a 100%); }
+  .sleep { --tile-accent:#bdcaff; --tile-glow:#8aa8ff45; background:linear-gradient(125deg,#1e2a4a 0%,#293d68 58%,#172443 100%); }
+  .chatgpt { --tile-accent:#a5edda; --tile-glow:#56d9b445; background:linear-gradient(125deg,#1f3b36 0%,#28594d 58%,#19372f 100%); }
+  .youtube { --tile-accent:#ffc0b9; --tile-glow:#ff777745; background:linear-gradient(125deg,#4a1d1d 0%,#71302d 58%,#421b22 100%); }
+  .weather { --tile-accent:#b8e2ff; --tile-glow:#6fc4ff45; background:linear-gradient(125deg,#2a3f55 0%,#365c78 58%,#20384d 100%); }
+  .settings { --tile-accent:#e2e8ef; --tile-glow:#c1d1df38; background:linear-gradient(125deg,#2b2f36 0%,#414b56 58%,#252d36 100%); }
+  body[data-theme="light"] .tile { border-color:#ffffffb0; box-shadow:0 .9vh 2.3vh #22394a18,inset 0 1px 0 #ffffffcc; }
+  body[data-theme="light"] .tile-icon-wrap { background:#ffffff65; border-color:#ffffffbb; box-shadow:inset 0 1px 0 #ffffff,0 .5vh 1vh #263c4a12; }
+  body[data-theme="light"] .tile-arrow { background:#ffffff75; border-color:#ffffffb5; }
+  body[data-theme="light"] .spotify { color:#123f25; --tile-accent:#16783e; --tile-glow:#ffffffa0; background:linear-gradient(125deg,#c8efd7,#b5e7ca 58%,#d9f5e3); }
+  body[data-theme="light"] .sleep { color:#20335e; --tile-accent:#405d9b; --tile-glow:#ffffffa0; background:linear-gradient(125deg,#dce5ff,#cbd8fb 58%,#e8edff); }
+  body[data-theme="light"] .chatgpt { color:#174b3d; --tile-accent:#23765f; --tile-glow:#ffffffa0; background:linear-gradient(125deg,#ccece2,#b9e5d8 58%,#def5ec); }
+  body[data-theme="light"] .youtube { color:#6a2020; --tile-accent:#a43d35; --tile-glow:#ffffffa0; background:linear-gradient(125deg,#f7dada,#f3c8c6 58%,#fde8e4); }
+  body[data-theme="light"] .weather { color:#204763; --tile-accent:#28658c; --tile-glow:#ffffffa0; background:linear-gradient(125deg,#d9eaf8,#c9e2f4 58%,#e8f5ff); }
+  body[data-theme="light"] .settings { color:#303b45; --tile-accent:#52616e; --tile-glow:#ffffffa0; background:linear-gradient(125deg,#e0e5ea,#d1dbe3 58%,#f0f3f6); }
 
   /* Spotify screen */
   #np { flex-direction:row; align-items:center; gap:4vw; padding:4vh 4vw 6vh; }
@@ -211,23 +233,29 @@
     </div>
     <main>
       <button class="tile spotify" onclick="openApp('com.spotify.music','Spotify',null,'com.spotify.music/.MainActivity')">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7 9.5c3.5-1 7-.7 10 1"/><path d="M7.5 12.5c3-.8 6-.5 8.5 1"/><path d="M8 15.3c2.4-.6 4.6-.4 6.6.7"/></svg>
-        <span class="name">Spotify</span><span class="hint">Swipe left for controls</span></button>
+        <span class="tile-icon-wrap"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7 9.5c3.5-1 7-.7 10 1"/><path d="M7.5 12.5c3-.8 6-.5 8.5 1"/><path d="M8 15.3c2.4-.6 4.6-.4 6.6.7"/></svg></span>
+        <span class="tile-copy"><span class="tile-kicker">MUSIC & AUDIO</span><span class="name">Spotify</span><span class="hint">Now playing and controls</span></span><span class="tile-arrow">↗</span>
+      </button>
       <button class="tile sleep" onclick="sleepScreen()">
-        <svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
-        <span class="name">Sleep</span><span class="hint">Touch to wake</span></button>
+        <span class="tile-icon-wrap"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/><path d="M16.5 4.5v4M14.5 6.5h4"/></svg></span>
+        <span class="tile-copy"><span class="tile-kicker">WIND DOWN</span><span class="name">Sleep</span><span class="hint">Dim the display</span></span><span class="tile-arrow">↗</span>
+      </button>
       <button class="tile chatgpt" onclick="openApp('com.openai.chatgpt','ChatGPT','https://chatgpt.com')">
-        <svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>
-        <span class="name">ChatGPT</span><span class="hint">Ask anything</span></button>
+        <span class="tile-icon-wrap"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></span>
+        <span class="tile-copy"><span class="tile-kicker">AI ASSISTANT</span><span class="name">ChatGPT</span><span class="hint">Questions and ideas</span></span><span class="tile-arrow">↗</span>
+      </button>
       <button class="tile youtube" onclick="openApp('com.google.android.youtube','YouTube','https://m.youtube.com')">
-        <svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z"/></svg>
-        <span class="name">YouTube</span><span class="hint">Videos</span></button>
+        <span class="tile-icon-wrap"><svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z"/></svg></span>
+        <span class="tile-copy"><span class="tile-kicker">VIDEO</span><span class="name">YouTube</span><span class="hint">Watch something</span></span><span class="tile-arrow">↗</span>
+      </button>
       <button class="tile weather" onclick="location.href='https://wttr.in/London'">
-        <svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 8.5a4.8 4.8 0 0 1 0 9.5z"/></svg>
-        <span class="name">Weather</span><span class="hint">London</span></button>
+        <span class="tile-icon-wrap"><svg viewBox="0 0 24 24"><circle cx="8" cy="7" r="3"/><path d="M8 1.5v1.2M8 11.3v1.2M2.5 7H1.3M14.7 7h-1.2M4.1 3.1l-.9-.9M12.8 11.8l-.9-.9"/><path d="M7 19a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 9.5a4.8 4.8 0 0 1 0 9.5z"/></svg></span>
+        <span class="tile-copy"><span class="tile-kicker">LOCAL FORECAST</span><span class="name">Weather</span><span class="hint">Check conditions</span></span><span class="tile-arrow">↗</span>
+      </button>
       <button class="tile settings" onclick="openApp('com.android.settings','Settings',null,'com.android.settings/.Settings')">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l2.1 2.1"/></svg>
-        <span class="name">Settings</span><span class="hint">Wi-Fi, display</span></button>
+        <span class="tile-icon-wrap"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l2.1 2.1"/></svg></span>
+        <span class="tile-copy"><span class="tile-kicker">DEVICE</span><span class="name">Settings</span><span class="hint">Wi-Fi and display</span></span><span class="tile-arrow">↗</span>
+      </button>
     </main>
   </section>
 
