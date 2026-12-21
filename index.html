@@ -85,6 +85,14 @@
   .nw-card .nw-tx { flex:1; padding:1.2vh 1vw; display:flex; flex-direction:column; justify-content:center; }
   .nw-card .nw-tt { -webkit-line-clamp:3; font-size:2.1vh; }
   .nw-ov { display:grid; grid-template-columns:1fr 1fr; grid-auto-rows:1fr; gap:1.4vh 1.4vw; flex:1; min-height:0; }
+  /* Overview only: keep the previous headlines in place while the new ones fade in. */
+  #nwOv { position:relative; display:grid; grid-template: minmax(0,1fr) / minmax(0,1fr); flex:1; min-height:0; }
+  #nwOv > .nw-ov, #nwOv > .nw-empty { grid-area:1 / 1; }
+  #nwOv .nw-it { animation:none; }
+  #nwOv .nw-th { filter:brightness(.78); }
+  #nwOv .nw-coming { animation:headlineDissolve .85s ease-in-out both; }
+  @keyframes headlineDissolve { from { opacity:0; } to { opacity:1; } }
+  @media (prefers-reduced-motion:reduce) { #nwOv .nw-coming { animation:none; } }
   .nw-it { display:flex; gap:1vw; align-items:center; min-height:0; animation:fadeUp .5s both; }
   .nw-th { flex:0 0 auto; width:12vh; height:9vh; border-radius:12px; background:var(--card2) center/cover no-repeat; }
   .nw-tx { min-width:0; }
@@ -899,9 +907,9 @@
         </div>
         <div class="ne-count" id="neCount"></div>
       </button>
-      <button class="card nw-card" id="nwCard" type="button">
+      <button class="card nw-card" id="nwCard" type="button" aria-label="Open headlines">
         <div class="lbl"><i style="background:#ff4d4d;box-shadow:0 0 1.2vh #ff4d4d"></i>Headlines</div>
-        <div class="nw-ov" id="nwOv"><div class="nw-empty">Loading news…</div></div>
+        <div id="nwOv"><div class="nw-empty">Loading news…</div></div>
       </button>
       </div>
     </div>
@@ -1824,17 +1832,48 @@
   function thumb(it, cls) {
     return '<div class="' + (cls || "nw-th") + '" style="background-image:' + esc(bgOf(it)) + '"></div>';
   }
+  let overviewNewsLayer = null, overviewNewsKey = '', overviewNewsFade = null;
+  function displayOverviewHeadlines(markup, key) {
+    if (overviewNewsKey === key) return;
+    const host = $("nwOv"), incoming = document.createElement("div");
+    incoming.className = "nw-ov";
+    incoming.innerHTML = markup;
+    const finishPrevious = overviewNewsFade;
+    if (finishPrevious) finishPrevious();
+    if (!overviewNewsLayer || document.hidden || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+      host.replaceChildren(incoming);
+    } else {
+      const outgoing = overviewNewsLayer;
+      outgoing.setAttribute("aria-hidden", "true");
+      incoming.classList.add("nw-coming");
+      host.appendChild(incoming);
+      let timer;
+      const finish = () => {
+        if (overviewNewsFade !== finish) return;
+        clearTimeout(timer);
+        outgoing.remove();
+        incoming.classList.remove("nw-coming");
+        overviewNewsFade = null;
+      };
+      overviewNewsFade = finish;
+      incoming.addEventListener("animationend", finish, {once:true});
+      timer = setTimeout(finish, 1050);
+    }
+    overviewNewsLayer = incoming;
+    overviewNewsKey = key;
+  }
   function renderNews(all) {
     const L = news.items, n = L.length;
     if (!n) return;
-    // Overview card: 3 headlines, rotating
-    let ov = "";
+    // Overview card: four headlines with an overlapping fade.
+    let ov = ""; const keys = [];
     for (let k = 0; k < Math.min(4, n); k++) {
       const it = L[(news.rot + k) % n];
-      ov += '<div class="nw-it" style="animation-delay:' + (k * 0.08) + 's">' + thumb(it) + '<div class="nw-tx"><div class="nw-tt">' +
+      keys.push([it.link, it.title, it.img]);
+      ov += '<div class="nw-it">' + thumb(it) + '<div class="nw-tx"><div class="nw-tt">' +
         esc(it.title) + '</div><div class="nw-ago">' + ago(it.date) + '</div></div></div>';
     }
-    $("nwOv").innerHTML = ov;
+    displayOverviewHeadlines(ov, JSON.stringify(keys));
     if (all) renderNewsSheet();
   }
   function renderNewsSheet() {
@@ -1866,7 +1905,7 @@
     else if (row) { news.sel = +row.getAttribute("data-i"); renderNewsSheet(); }
     else if (e.target.id === "nwOpen") { const it = news.items[news.sel]; if (it && it.link) location.href = it.link; }
   });
-  setInterval(() => { if (!document.hidden && news.items.length) { news.rot++; renderNews(false); } }, 9000);
+  setInterval(() => { if (!document.hidden && news.items.length > 1) { news.rot++; renderNews(false); } }, 15000);
   loadNews();
   setInterval(() => { if (!document.hidden) loadNews(); }, 15 * 60 * 1000);
 
