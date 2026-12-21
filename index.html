@@ -54,7 +54,7 @@
     background:linear-gradient(90deg, var(--accent), var(--accent2)); }
 
   /* Tiles */
-  main { flex:1; display:grid; grid-template-columns:1.25fr repeat(3,1fr); grid-template-rows:repeat(2,1fr);
+  main { flex:1; display:grid; grid-template-columns:repeat(4,1fr); grid-template-rows:repeat(2,1fr);
     gap:2vh 1.4vw; min-height:0; }
   .tile { position:relative; overflow:hidden; border-radius:26px; color:#fff;
     background:linear-gradient(150deg, var(--c1), var(--c2));
@@ -79,7 +79,54 @@
   .chatgpt  { --c1:#16b99a; --c2:#0b4d45; }
   .youtube  { --c1:#ff4d4d; --c2:#7d1111; }
   .netflix  { --c1:#e50914; --c2:#2a0204; }
-  .weather  { --c1:#4db2ff; --c2:#173f74; }
+  .weather  { --c1:#4db2ff; --c2:#173f74; grid-column:span 2; display:grid; grid-template-columns:1fr auto;
+    grid-template-rows:1fr auto; align-items:center; column-gap:2vw; transition:background .6s, transform .1s, filter .1s; }
+  .wx-clear-day   { --c1:#ffc56b; --c2:#f0743e; }
+  .wx-clear-night { --c1:#3c4fb5; --c2:#0e1440; }
+  .wx-partly-day  { --c1:#69c0ff; --c2:#2c6db5; }
+  .wx-partly-night{ --c1:#4a5a9a; --c2:#141a3d; }
+  .wx-cloud       { --c1:#8ea3bc; --c2:#3a4b63; }
+  .wx-fog         { --c1:#a9b4bf; --c2:#556271; }
+  .wx-rain        { --c1:#5b86c4; --c2:#1b2f52; }
+  .wx-snow        { --c1:#a9d4f5; --c2:#4f7fae; }
+  .wx-storm       { --c1:#6c5aa8; --c2:#1d1638; }
+  .wx-main { display:flex; align-items:center; gap:1.6vw; position:relative; z-index:1; }
+  .wx-ic { width:15vh; height:15vh; flex:0 0 auto; filter:drop-shadow(0 .8vh 1.6vh #0004); }
+  .wx-ic svg, .wx-h svg, .wxd svg { width:100%; height:100%; }
+  .weather .wx-ic svg { stroke-width:1.5; }
+  .wx-temp { font-size:11vh; font-weight:200; line-height:.9; letter-spacing:-.04em; }
+  .wx-cond { font-size:2.8vh; font-weight:600; margin-top:.6vh; }
+  .wx-meta { grid-column:1 / -1; font-size:2.1vh; opacity:.9; position:relative; z-index:1; align-self:end; }
+  .wx-hours { display:flex; gap:.6vw; position:relative; z-index:1; }
+  .wx-h { display:flex; flex-direction:column; align-items:center; gap:.5vh; padding:1.2vh .7vw;
+    background:#ffffff1f; border-radius:14px; min-width:6.4vw; box-shadow:inset 0 1px 0 #ffffff30; }
+  .wx-h .t { font-size:1.8vh; opacity:.85; }
+  .wx-h .i { width:4.6vh; height:4.6vh; }
+  .wx-h .d { font-size:2.4vh; font-weight:600; }
+  .wx-h .p { font-size:1.5vh; opacity:.8; min-height:1.8vh; }
+
+  /* Weather forecast sheet */
+  #wxSheet { position:fixed; inset:0; z-index:15; color:#fff; padding:3vh 3vw; display:flex; flex-direction:column; gap:2vh;
+    background:linear-gradient(160deg, var(--c1), var(--c2)); overflow:hidden; }
+  #wxSheet .top { display:flex; align-items:center; justify-content:space-between; gap:2vw; }
+  #wxSheet .now { display:flex; align-items:center; gap:2vw; }
+  #wxSheet .now .wx-ic { width:17vh; height:17vh; }
+  #wxSheet .big { font-size:13vh; font-weight:200; line-height:.9; letter-spacing:-.04em; }
+  #wxSheet .place { font-size:2.2vh; letter-spacing:.3em; text-transform:uppercase; opacity:.85; font-weight:700; }
+  #wxSheet .desc { font-size:3vh; font-weight:600; margin-top:.6vh; }
+  #wxSheet .sub { font-size:2.1vh; opacity:.85; margin-top:.4vh; }
+  #wxClose { width:8vh; height:8vh; border-radius:50%; background:#ffffff26; font-size:4vh; line-height:1; color:#fff; }
+  #wxSheet .hrs { display:flex; gap:.8vw; overflow-x:auto; scrollbar-width:none; flex:0 0 auto; }
+  #wxSheet .hrs::-webkit-scrollbar { display:none; }
+  #wxSheet .hrs .wx-h { min-width:7vw; flex:0 0 auto; }
+  #wxSheet .days { flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column; gap:.7vh; }
+  .wxd { display:grid; grid-template-columns:12vw 5vh 7vw 1fr 7vw; align-items:center; gap:1.2vw; flex-shrink:0;
+    background:#ffffff1a; border-radius:14px; padding:1vh 1.6vw; font-size:2.5vh; }
+  .wxd .dn { font-weight:600; }
+  .wxd .pp { font-size:2vh; opacity:.85; }
+  .wxd .lo { opacity:.75; text-align:right; }
+  .wxd .rng { height:.9vh; border-radius:1vh; background:#ffffff2a; position:relative; }
+  .wxd .rng i { position:absolute; top:0; bottom:0; border-radius:1vh; background:linear-gradient(90deg,#9fe0ff,#ffd166); }
   .settings { --c1:#8a96a8; --c2:#2a3039; }
 
   /* Now playing */
@@ -140,6 +187,20 @@
   .cal-empty { color:var(--muted); font-size:2.7vh; padding:2vh 0; }
   .cal-footer { color:var(--muted); font-size:1.8vh; }
 
+  .cal-lock { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; }
+  .lock-card { width:min(60vw,560px); background:var(--card); border:1px solid var(--line); border-radius:24px;
+    padding:4vh 3vw; display:flex; flex-direction:column; align-items:center; gap:1.6vh; text-align:center;
+    box-shadow:0 2vh 5vh -2.5vh #0008; }
+  .lock-ic { width:10vh; height:10vh; border-radius:30%; display:grid; place-items:center; color:#fff;
+    background:linear-gradient(135deg, var(--accent), var(--accent2)); }
+  .lock-ic svg { width:55%; height:55%; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .lock-title { font-size:4vh; font-weight:600; }
+  .lock-sub { font-size:2.3vh; color:var(--muted); min-height:2.6vh; }
+  .lock-sub.err { color:#ff6b6b; }
+  #lockForm { display:flex; gap:1vw; width:100%; }
+  #lockInput { flex:1; min-width:0; font:inherit; font-size:2.8vh; padding:1.6vh 1.4vw; border-radius:14px;
+    border:1px solid var(--line); background:var(--card2); color:var(--text); user-select:text; -webkit-user-select:text; }
+  #lockForm .primary { background:linear-gradient(135deg, var(--accent), var(--accent2)); color:#fff; align-self:stretch; }
   .wk-nav { display:flex; align-items:center; gap:1vw; }
   .wk-nav .label { font-size:2.6vh; font-weight:600; min-width:22vw; text-align:center; }
   .wk-nav .arrow { width:6vh; height:6vh; border-radius:50%; background:var(--card); border:1px solid var(--line); font-size:3vh; line-height:1; }
@@ -173,7 +234,7 @@
       <div id="dateBox"><div id="dow"></div><div id="dmy"></div></div>
     </header>
     <main>
-      <button class="tile spotify big" onclick="openApp('com.spotify.music','Spotify',null,'com.spotify.music/.MainActivity')">
+      <button class="tile spotify" onclick="openApp('com.spotify.music','Spotify',null,'com.spotify.music/.MainActivity')">
         <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7 9.5c3.5-1 7-.7 10 1"/><path d="M7.5 12.5c3-.8 6-.5 8.5 1"/><path d="M8 15.3c2.4-.6 4.6-.4 6.6.7"/></svg></span>
         <span class="name">Spotify</span><span class="hint">Swipe left for controls</span></button>
       <button class="tile netflix" onclick="openNetflix()">
@@ -185,9 +246,17 @@
       <button class="tile chatgpt" onclick="openApp('com.openai.chatgpt','ChatGPT','https://chatgpt.com')">
         <span class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></span>
         <span class="name">ChatGPT</span><span class="hint">Ask anything</span></button>
-      <button class="tile weather" onclick="location.href='https://wttr.in/London'">
-        <span class="ic"><svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 8.5a4.8 4.8 0 0 1 0 9.5z"/></svg></span>
-        <span class="name">Weather</span><span class="hint">London</span></button>
+      <button class="tile weather wx-clear-day" id="wxTile" type="button">
+        <div class="wx-main">
+          <span class="wx-ic" id="wxIcon"></span>
+          <div>
+            <div class="wx-temp" id="wxTemp">--°</div>
+            <div class="wx-cond" id="wxCond">London</div>
+          </div>
+        </div>
+        <div class="wx-meta" id="wxMeta">Loading forecast…</div>
+        <div class="wx-hours" id="wxHours"></div>
+      </button>
       <button class="tile sleep" onclick="sleepScreen()">
         <span class="ic"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></span>
         <span class="name">Sleep</span><span class="hint">Touch to wake</span></button>
@@ -221,7 +290,7 @@
   <section class="page" id="calendar">
     <div class="cal-top">
       <div>
-        <div class="cal-title">WSP Calendar</div>
+        <div class="cal-title" id="calTitle">WSP Calendar</div>
         <div class="cal-subtitle" id="calendarRange">Upcoming 30 days</div>
       </div>
       <div>
@@ -244,11 +313,38 @@
       <div class="cal-empty">Loading your WSP events…</div>
     </div>
     <div class="cal-week" id="calendarWeek" hidden></div>
+    <div class="cal-lock" id="calLock" hidden>
+      <div class="lock-card">
+        <div class="lock-ic"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></div>
+        <div class="lock-title">Calendar locked</div>
+        <div class="lock-sub" id="lockMsg">Enter your passcode to unlock this device</div>
+        <form id="lockForm" autocomplete="off">
+          <input id="lockInput" type="password" placeholder="Passcode" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button class="primary" type="submit">Unlock</button>
+        </form>
+      </div>
+    </div>
     <div class="cal-footer">Read-only copy · refreshed automatically</div>
   </section>
 </div>
 
 <div id="dots"><i class="on"></i><i></i><i></i></div>
+<div id="wxSheet" class="wx-cloud" hidden>
+  <div class="top">
+    <div class="now">
+      <span class="wx-ic" id="wxsIcon"></span>
+      <div>
+        <div class="place">London</div>
+        <div class="big" id="wxsTemp">--°</div>
+        <div class="desc" id="wxsCond"></div>
+        <div class="sub" id="wxsSub"></div>
+      </div>
+    </div>
+    <button id="wxClose" type="button" aria-label="Close forecast">&times;</button>
+  </div>
+  <div class="hrs" id="wxsHours"></div>
+  <div class="days" id="wxsDays"></div>
+</div>
 <div id="blackout" onclick="wake()"></div>
 <div id="toast"></div>
 
@@ -338,6 +434,7 @@
   let autoTimer = null;
   function autoStep() {
     if (document.hidden || $("blackout").classList.contains("on")) return;
+    $("wxSheet").hidden = true;
     const next = (pageIndex() + 1) % pageCount();
     pager.scrollTo({ left: next * innerWidth, behavior: "smooth" });
   }
@@ -362,6 +459,112 @@
     applyTheme(mode);
     toast(mode === "light" ? "Light mode on" : "Dark mode on");
   });
+
+  /* Weather (Open-Meteo, free, no key) */
+  const WX_URL = "https://api.open-meteo.com/v1/forecast?latitude=51.5072&longitude=-0.1276" +
+    "&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m" +
+    "&hourly=temperature_2m,weather_code,precipitation_probability" +
+    "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset" +
+    "&timezone=Europe%2FLondon&forecast_days=7";
+  let wxData = null;
+
+  const SVG = inner => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + inner + '</svg>';
+  const CLOUD = '<path d="M7 18.5a4 4 0 0 1-.4-8 5.5 5.5 0 0 1 10.5 1.3 3.4 3.4 0 0 1 .4 6.7z"/>';
+  const WX_ICONS = {
+    sun: SVG('<circle cx="12" cy="12" r="4.2" fill="#ffd34d" stroke="#ffd34d"/><path stroke="#ffd34d" d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/>'),
+    moon: SVG('<path fill="#f4f1c9" stroke="#f4f1c9" d="M19 14.8A7.5 7.5 0 0 1 9.2 5a7.5 7.5 0 1 0 9.8 9.8z"/>'),
+    partlyDay: SVG('<circle cx="8.5" cy="8.5" r="3.3" fill="#ffd34d" stroke="#ffd34d"/><path stroke="#ffd34d" d="M8.5 2.5v1.4M2.5 8.5h1.4M4.3 4.3l1 1M12.7 4.3l-1 1"/><path fill="#ffffffee" d="M9 20a3.6 3.6 0 0 1-.3-7.2 5 5 0 0 1 9.5 1.2 3 3 0 0 1 .3 6z"/>'),
+    partlyNight: SVG('<path fill="#f4f1c9" stroke="#f4f1c9" d="M13 8.6A4.6 4.6 0 0 1 7 2.8a4.6 4.6 0 1 0 6 5.8z"/><path fill="#ffffffee" d="M9 20a3.6 3.6 0 0 1-.3-7.2 5 5 0 0 1 9.5 1.2 3 3 0 0 1 .3 6z"/>'),
+    cloud: SVG(CLOUD.replace('<path', '<path fill="#ffffffe6"')),
+    fog: SVG('<path d="M4 9h16M6 12.5h12M4 16h16M7 19.5h10"/>'),
+    rain: SVG(CLOUD.replace('<path', '<path fill="#ffffffe6"').replace('18.5', '15.5').replace('6.7z', '6.7z').replace('a4 4 0 0 1-.4-8', 'a3.5 3.5 0 0 1-.4-7').replace('M7 15.5', 'M7 14') + '<path stroke="#9fd8ff" d="M8 17.5l-1 3M12 17.5l-1 3M16 17.5l-1 3"/>'),
+    snow: SVG('<path fill="#ffffffe6" d="M7 14a3.5 3.5 0 0 1-.4-7 5.5 5.5 0 0 1 10.5 1.3 3.4 3.4 0 0 1 .4 5.7z"/><path stroke="#ffffff" d="M8 17.5v3M6.7 18.2l2.6 1.6M12 17.5v3M10.7 18.2l2.6 1.6M16 17.5v3M14.7 18.2l2.6 1.6"/>'),
+    storm: SVG('<path fill="#ffffffd9" d="M7 14a3.5 3.5 0 0 1-.4-7 5.5 5.5 0 0 1 10.5 1.3 3.4 3.4 0 0 1 .4 5.7z"/><path fill="#ffd34d" stroke="#ffd34d" d="M12.5 13.5l-2.5 4h2.5l-1.5 4 4-5.5h-2.6l1.6-2.5z"/>')
+  };
+
+  function wxInfo(code, day) {
+    if (code === 0) return { t: "Clear", i: day ? "sun" : "moon", c: day ? "wx-clear-day" : "wx-clear-night" };
+    if (code === 1) return { t: "Mostly clear", i: day ? "sun" : "moon", c: day ? "wx-clear-day" : "wx-clear-night" };
+    if (code === 2) return { t: "Partly cloudy", i: day ? "partlyDay" : "partlyNight", c: day ? "wx-partly-day" : "wx-partly-night" };
+    if (code === 3) return { t: "Overcast", i: "cloud", c: "wx-cloud" };
+    if (code === 45 || code === 48) return { t: "Fog", i: "fog", c: "wx-fog" };
+    if (code >= 51 && code <= 57) return { t: "Drizzle", i: "rain", c: "wx-rain" };
+    if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return { t: code >= 80 ? "Showers" : "Rain", i: "rain", c: "wx-rain" };
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return { t: "Snow", i: "snow", c: "wx-snow" };
+    if (code >= 95) return { t: "Thunderstorms", i: "storm", c: "wx-storm" };
+    return { t: "Cloudy", i: "cloud", c: "wx-cloud" };
+  }
+  const WX_CLASSES = ["wx-clear-day","wx-clear-night","wx-partly-day","wx-partly-night","wx-cloud","wx-fog","wx-rain","wx-snow","wx-storm"];
+  const deg = v => Math.round(v) + "°";
+
+  function hourIsDay(t) {
+    const d = wxData.daily, k = d.time.indexOf(t.slice(0, 10));
+    if (k < 0) return true;
+    return t >= d.sunrise[k] && t < d.sunset[k];
+  }
+
+  function hourCells(count) {
+    const h = wxData.hourly, cur = wxData.current.time.slice(0, 13);
+    let i = h.time.findIndex(t => t.slice(0, 13) >= cur);
+    if (i < 0) i = 0;
+    const out = [];
+    for (let n = 0; n < count && i + n < h.time.length; n++) {
+      const t = h.time[i + n], inf = wxInfo(h.weather_code[i + n], hourIsDay(t)), p = h.precipitation_probability[i + n];
+      out.push('<div class="wx-h"><span class="t">' + (n === 0 ? "Now" : t.slice(11, 16)) + '</span><span class="i">' +
+        WX_ICONS[inf.i] + '</span><span class="d">' + deg(h.temperature_2m[i + n]) + '</span><span class="p">' +
+        (p >= 20 ? p + "%" : "") + '</span></div>');
+    }
+    return out.join("");
+  }
+
+  function renderWeather() {
+    if (!wxData) return;
+    const c = wxData.current, d = wxData.daily, inf = wxInfo(c.weather_code, !!c.is_day);
+    const tile = $("wxTile"), sheet = $("wxSheet");
+    WX_CLASSES.forEach(k => { tile.classList.remove(k); sheet.classList.remove(k); });
+    tile.classList.add(inf.c); sheet.classList.add(inf.c);
+    $("wxIcon").innerHTML = WX_ICONS[inf.i];
+    $("wxTemp").textContent = deg(c.temperature_2m);
+    $("wxCond").textContent = inf.t + " · London";
+    $("wxMeta").textContent = "Feels " + deg(c.apparent_temperature) + "  ·  H " + deg(d.temperature_2m_max[0]) +
+      "  L " + deg(d.temperature_2m_min[0]) + "  ·  Rain " + (d.precipitation_probability_max[0] || 0) + "%";
+    $("wxHours").innerHTML = hourCells(4);
+
+    $("wxsIcon").innerHTML = WX_ICONS[inf.i];
+    $("wxsTemp").textContent = deg(c.temperature_2m);
+    $("wxsCond").textContent = inf.t;
+    $("wxsSub").textContent = "Feels " + deg(c.apparent_temperature) + " · Wind " + Math.round(c.wind_speed_10m) +
+      " km/h · Sunset " + d.sunset[0].slice(11, 16);
+    $("wxsHours").innerHTML = hourCells(24);
+    const lo = Math.min(...d.temperature_2m_min), hi = Math.max(...d.temperature_2m_max), span = Math.max(1, hi - lo);
+    $("wxsDays").innerHTML = d.time.map((t, k) => {
+      const di = wxInfo(d.weather_code[k], true);
+      const name = k === 0 ? "Today" : new Date(t + "T12:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric" });
+      const left = 100 * (d.temperature_2m_min[k] - lo) / span, w = 100 * (d.temperature_2m_max[k] - d.temperature_2m_min[k]) / span;
+      return '<div class="wxd"><span class="dn">' + name + '</span><span>' + WX_ICONS[di.i] + '</span><span class="pp">' +
+        (d.precipitation_probability_max[k] >= 20 ? '<svg viewBox="0 0 24 24" style="width:2vh;height:2vh;vertical-align:-0.25vh" fill="#9fd8ff"><path d="M12 3s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z"/></svg> ' + d.precipitation_probability_max[k] + "%" : "") +
+        '</span><span class="rng"><i style="left:' + left + '%;width:' + Math.max(w, 4) + '%"></i></span><span class="lo">' +
+        deg(d.temperature_2m_min[k]) + ' / <b>' + deg(d.temperature_2m_max[k]) + '</b></span></div>';
+    }).join("");
+  }
+
+  async function loadWeather() {
+    try {
+      const r = await fetch(WX_URL, { cache: "no-store" });
+      if (!r.ok) throw new Error("Weather " + r.status);
+      wxData = await r.json();
+      renderWeather();
+    } catch (e) {
+      if (!wxData) { $("wxMeta").textContent = "Weather unavailable · tap for wttr.in"; $("wxIcon").innerHTML = WX_ICONS.cloud; }
+    }
+  }
+  $("wxTile").addEventListener("click", () => {
+    if (!wxData) { location.href = "https://wttr.in/London"; return; }
+    $("wxSheet").hidden = false;
+  });
+  $("wxClose").addEventListener("click", () => { $("wxSheet").hidden = true; });
+  loadWeather();
+  setInterval(() => { if (!document.hidden) loadWeather(); }, 15 * 60 * 1000);
 
   /* Spotify */
   const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)))
@@ -531,6 +734,7 @@
   let calendarMessage = "Loading your WSP events…";
   let calView = LS("calView") === "week" ? "week" : "list";
   let weekOffset = 0;
+  let calLocked = !LS("calKey");
 
   function parseCalendarDate(value, allDay) {
     if (allDay && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
@@ -676,6 +880,15 @@
   }
 
   function renderCalendar() {
+    $("calLock").hidden = !calLocked;
+    $("segList").parentElement.hidden = calLocked;
+    if (calLocked) {
+      $("weekNav").hidden = true;
+      calendarEventsEl.hidden = true;
+      calendarWeekEl.hidden = true;
+      calendarRangeEl.textContent = "Locked";
+      return;
+    }
     const week = calView === "week";
     $("segList").classList.toggle("on", !week);
     $("segWeek").classList.toggle("on", week);
@@ -697,23 +910,70 @@
   $("wkNext").addEventListener("click", () => { weekOffset++; renderCalendar(); });
   $("wkToday").addEventListener("click", () => { weekOffset = 0; renderCalendar(); });
 
+  /* Encrypted calendar: passcode -> key (PBKDF2), key remembered on this device */
+  const CAL_SALT = "lburns2004-echo-calendar-v1";
+  const CAL_ITER = 200000;
+  const toB64 = u8 => btoa(String.fromCharCode(...u8));
+  const fromB64 = str => Uint8Array.from(atob(str), c => c.charCodeAt(0));
+
+  async function deriveCalKey(pass) {
+    const enc = new TextEncoder();
+    const base = await crypto.subtle.importKey("raw", enc.encode(pass), "PBKDF2", false, ["deriveBits"]);
+    const bits = await crypto.subtle.deriveBits(
+      { name: "PBKDF2", salt: enc.encode(CAL_SALT), iterations: CAL_ITER, hash: "SHA-256" }, base, 256);
+    return new Uint8Array(bits);
+  }
+
+  async function decryptCal(file, rawKey) {
+    const key = await crypto.subtle.importKey("raw", rawKey, "AES-GCM", false, ["decrypt"]);
+    const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromB64(file.iv) }, key, fromB64(file.data));
+    return JSON.parse(new TextDecoder().decode(plain));
+  }
+
+  async function fetchEncryptedCal() {
+    const response = await fetch(`events.enc.json?t=${Date.now()}`, { cache: "no-store" });
+    if (!response.ok) throw new Error(`Calendar feed file returned ${response.status}`);
+    return response.json();
+  }
+
+  function applyCalPayload(payload) {
+    if (payload.error) throw new Error(payload.error);
+    renderWspEvents(payload);
+    const updated = payload.updatedAt ? new Date(payload.updatedAt) : null;
+    calendarStatusEl.textContent = updated && !Number.isNaN(updated.getTime())
+      ? `Updated ${hm(updated)}`
+      : "Waiting for first calendar sync";
+    calendarLastLoaded = Date.now();
+  }
+
+  function lockCalendar(message, isError) {
+    calLocked = true;
+    calendarData = [];
+    calendarStatusEl.textContent = "";
+    $("lockMsg").textContent = message || "Enter your passcode to unlock this device";
+    $("lockMsg").classList.toggle("err", !!isError);
+    renderCalendar();
+  }
+
   async function loadWspCalendar(force = false) {
     if (calendarLoading) return;
+    if (!LS("calKey")) { lockCalendar(); return; }
     if (!force && Date.now() - calendarLastLoaded < 4 * 60 * 1000) return;
     calendarLoading = true;
     calendarRefreshButton.disabled = true;
     calendarStatusEl.textContent = "Refreshing…";
     try {
-      const response = await fetch(`events.json?t=${Date.now()}`, { cache: "no-store" });
-      if (!response.ok) throw new Error(`Calendar feed file returned ${response.status}`);
-      const payload = await response.json();
-      if (payload.error) throw new Error(payload.error);
-      renderWspEvents(payload);
-      const updated = payload.updatedAt ? new Date(payload.updatedAt) : null;
-      calendarStatusEl.textContent = updated && !Number.isNaN(updated.getTime())
-        ? `Updated ${hm(updated)}`
-        : "Waiting for first calendar sync";
-      calendarLastLoaded = Date.now();
+      const file = await fetchEncryptedCal();
+      let payload;
+      try {
+        payload = await decryptCal(file, fromB64(LS("calKey")));
+      } catch (e) {
+        SS("calKey", null);
+        lockCalendar("Passcode has changed – enter it again", true);
+        return;
+      }
+      calLocked = false;
+      applyCalPayload(payload);
     } catch (error) {
       calendarStatusEl.textContent = "Calendar unavailable";
       showCalendarMessage(`${error.message}. Check that the GitHub calendar sync has completed.`);
@@ -722,6 +982,39 @@
       calendarRefreshButton.disabled = false;
     }
   }
+
+  $("lockForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const pass = $("lockInput").value;
+    if (!pass) return;
+    const msg = $("lockMsg");
+    msg.classList.remove("err");
+    msg.textContent = "Checking…";
+    try {
+      const file = await fetchEncryptedCal();
+      const raw = await deriveCalKey(pass);
+      let payload;
+      try { payload = await decryptCal(file, raw); }
+      catch (x) { msg.textContent = "Incorrect passcode"; msg.classList.add("err"); return; }
+      SS("calKey", toB64(raw));
+      $("lockInput").value = "";
+      $("lockInput").blur();
+      calLocked = false;
+      applyCalPayload(payload);
+      toast("Calendar unlocked · this device is remembered");
+    } catch (err) {
+      msg.textContent = err.message;
+      msg.classList.add("err");
+    }
+  });
+
+  /* Triple-tap the calendar title to forget this device */
+  onTripleTap($("calTitle"), () => {
+    SS("calKey", null);
+    calendarLastLoaded = 0;
+    lockCalendar();
+    toast("Calendar locked on this device");
+  });
 
   calendarRefreshButton.addEventListener("click", () => loadWspCalendar(true));
   renderCalendar();
