@@ -656,6 +656,7 @@
     <input id="ghTokIn" type="password" placeholder="github_pat_…" autocomplete="off" spellcheck="false">
     <div class="vp-row"><button class="vp-b main" id="ghSave" type="button">Save token</button><button class="vp-b" id="ghForget" type="button">Remove</button><button class="vp-b" id="vpClose" type="button">Close</button></div>
     <div class="vp-s" id="ghStatus"></div>
+    <div class="vp-s" id="ghList"></div>
   </div>
 </div>
 
@@ -1409,10 +1410,20 @@
   /* Song library: tempo / energy / mood per Spotify track.
      Sources, best first: your taps > tempo.json on GitHub > this Echo's cache > ReccoBeats (free, by Spotify ID). */
   const GH_REPO = "Lburns2004/echo", GH_FILE = "tempo.json";
+  const GH_API = "https://api.github.com/repos/" + GH_REPO + "/contents/" + GH_FILE;
+  const GH_RAW = "https://raw.githubusercontent.com/" + GH_REPO + "/main/" + GH_FILE;
   const feat = { id: "", bpm: 120, energy: 0.6, valence: 0.5, anchor: 0, src: "default" };
   let library = {};
   async function loadLibrary() {
-    try { const r = await fetch(GH_FILE + "?t=" + Date.now(), { cache: "no-store" }); if (r.ok) library = await r.json() || {}; } catch (e) {}
+    const tok = LS("ghTok");
+    const tries = tok
+      ? [() => fetch(GH_API + "?t=" + Date.now(), { headers: { Authorization: "Bearer " + tok, Accept: "application/vnd.github.raw+json" }, cache: "no-store" })]
+      : [];
+    tries.push(() => fetch(GH_RAW + "?t=" + Date.now(), { cache: "no-store" }), () => fetch(GH_FILE + "?t=" + Date.now(), { cache: "no-store" }));
+    for (const go of tries) {
+      try { const r = await go(); if (r.ok) { library = await r.json() || {}; break; } } catch (e) {}
+    }
+    if (tok) uploadLocalSongs();
     if (trackId && feat.id !== trackId) loadFeatures(trackId);
   }
   loadLibrary();
@@ -1444,7 +1455,7 @@
       const hit = list.find(x => String(x.href || "").indexOf(id) >= 0) || list[0];
       if (!hit || !hit.tempo) throw new Error("No data");
       const f = { bpm: Math.round(hit.tempo * 10) / 10, energy: hit.energy, valence: hit.valence, src: "reccobeats" };
-      SS("af:" + id, JSON.stringify(f));
+      if (!LS("ghTok")) SS("af:" + id, JSON.stringify(f));   // with a token, GitHub is the store
       applyFeat(id, f);
       ghSave(id, Object.assign(songInfo(), f));
     } catch (e) {
@@ -1476,8 +1487,45 @@
         body: JSON.stringify({ message: "Tempo: " + (entry.title || id) + " (" + entry.src + ")", content: b64utf8(JSON.stringify(data, null, 1)), sha }) });
       if (!p.ok) throw new Error("GitHub save " + p.status);
       library[id] = data[id];
+      if (data[id].bpm) { SS("tap:" + id, null); SS("af:" + id, null); }
       $("ghStatus").textContent = "Saved “" + (entry.title || id) + "” to GitHub";
     }).catch(err => { $("ghStatus").textContent = err.message; if (/40[13]/.test(err.message)) toast("GitHub token rejected – check it in ⚙"); });
+  }
+
+  /* Move songs saved on this Echo up to GitHub (one commit), then clear them locally */
+  let uploading = false;
+  async function uploadLocalSongs() {
+    const tok = LS("ghTok");
+    if (!tok || uploading) return;
+    const local = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i), m = /^(tap|af):(.+)$/.exec(k || "");
+      if (!m) continue;
+      let v; try { v = JSON.parse(localStorage.getItem(k)); } catch (e) {}
+      if (!v || !v.bpm) continue;
+      local[m[2]] = Object.assign(local[m[2]] || {}, v, m[1] === "tap" ? { src: "tapped" } : {});
+    }
+    const ids = Object.keys(local);
+    if (!ids.length) return;
+    uploading = true;
+    try {
+      const H = { Authorization: "Bearer " + tok, Accept: "application/vnd.github+json" };
+      let sha, data = {};
+      const g = await fetch(GH_API + "?t=" + Date.now(), { headers: H, cache: "no-store" });
+      if (g.ok) { const j = await g.json(); sha = j.sha; try { data = JSON.parse(unb64utf8(j.content)) || {}; } catch (e) {} }
+      else if (g.status !== 404) throw new Error("GitHub " + g.status);
+      const now = new Date().toISOString();
+      ids.forEach(id => { const old = data[id] || {};
+        if (old.src === "tapped" && local[id].src !== "tapped") return;
+        data[id] = Object.assign({}, old, local[id], { updated: now }); });
+      const p = await fetch(GH_API, { method: "PUT", headers: Object.assign({ "Content-Type": "application/json" }, H),
+        body: JSON.stringify({ message: "Tempo: upload " + ids.length + " song(s) from the Echo", content: b64utf8(JSON.stringify(data, null, 1)), sha }) });
+      if (!p.ok) throw new Error("GitHub save " + p.status);
+      ids.forEach(id => { SS("tap:" + id, null); SS("af:" + id, null); });
+      library = data;
+      toast(ids.length + " song" + (ids.length === 1 ? "" : "s") + " moved to GitHub");
+    } catch (e) { $("ghStatus").textContent = e.message; }
+    uploading = false;
   }
 
   // Tap the BPM button (or the album disc) 4+ times in time with the music
@@ -1496,14 +1544,16 @@
     const bpm = Math.round(60000 / avg);
     const f = { bpm, anchor: Math.round(curMs()), src: "tapped" };
     if (!trackId) { toast("Play a song on Spotify first"); return; }
-    SS("tap:" + trackId, JSON.stringify(f));
+    library[trackId] = Object.assign({}, library[trackId] || {}, songInfo(), f);   // use it straight away
+    if (!LS("ghTok")) SS("tap:" + trackId, JSON.stringify(f));                     // no token: keep on this Echo
     feat.bpm = bpm; feat.anchor = f.anchor; feat.src = "tapped"; feat.id = trackId;
     clearTimeout(tapTempo.t);
     tapTempo.t = setTimeout(() => { toast("Tempo saved · " + bpm + " BPM"); ghSave(trackId, Object.assign(songInfo(), f)); }, 1600);
   }
   $("vzTap").addEventListener("click", e => { e.stopPropagation(); tapTempo(); });
   $("vzCfg").addEventListener("click", e => { e.stopPropagation(); $("vzPanel").hidden = !$("vzPanel").hidden;
-    $("ghStatus").textContent = LS("ghTok") ? "Token saved – songs are being stored on GitHub" : "No token – songs are only saved on this Echo"; });
+    $("ghStatus").textContent = LS("ghTok") ? "Token saved – songs are being stored on GitHub" : "No token – songs are only saved on this Echo";
+    $("ghList").textContent = Object.keys(library).length + " songs in tempo.json"; });
   $("vzPanel").addEventListener("click", e => e.stopPropagation());
   $("vpClose").addEventListener("click", () => { $("vzPanel").hidden = true; });
   $("ghForget").addEventListener("click", () => { SS("ghTok", null); $("ghStatus").textContent = "Token removed"; });
@@ -1516,6 +1566,7 @@
       const j = await r.json();
       if (!r.ok || !j.permissions || !j.permissions.push) throw new Error(r.ok ? "Token can't write to the repo" : "Token rejected (" + r.status + ")");
       SS("ghTok", t); $("ghTokIn").value = "";
+      await uploadLocalSongs();
       $("ghStatus").textContent = "✓ Token saved – this song will be stored now";
       if (trackId) ghSave(trackId, Object.assign(songInfo(), { bpm: feat.bpm, energy: feat.energy, valence: feat.valence, anchor: feat.anchor, src: feat.src === "default" ? "pending" : feat.src }));
     } catch (err) { $("ghStatus").textContent = "✗ " + err.message; }
