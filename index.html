@@ -29,6 +29,12 @@
   .page { position:absolute; top:0; left:0; width:100vw; min-width:0; max-width:100vw; height:100%; will-change:transform; backface-visibility:hidden;
     padding:2.4vh 2.4vw 5vh; display:flex; flex-direction:column; gap:2.4vh; }
 
+  /* Keep a single page visible even when a file preview cannot execute JavaScript. */
+  body:not(.echo-ready) #pager > .page:not(#home) { visibility:hidden; }
+  #echoFallback { position:fixed; z-index:12; bottom:3vh; left:50%; transform:translateX(-50%);
+    width:max-content; max-width:92vw; padding:10px 15px; border-radius:12px; color:var(--text); background:var(--card2);
+    border:1px solid var(--line); text-align:center; font-size:14px; animation:fadeIn .3s 1.2s both; }
+  body.echo-ready #echoFallback { display:none; }
   #dots { position:fixed; left:50%; bottom:1.5vh; transform:translateX(-50%); display:flex; gap:1vw; z-index:3; }
   #dots i { width:1.1vh; height:1.1vh; border-radius:1vh; background:var(--dot); transition:width .25s, background .25s; }
   #dots i.on { width:3.4vh; background:var(--doton); }
@@ -633,7 +639,10 @@
   #profMenu button:active, #profMenu button.on { background:rgba(127,140,160,.16); }
   #profMenu .tick { width:2.8vh; height:2.8vh; margin-left:auto; color:var(--accent); visibility:hidden; }
   #profMenu button.on .tick { visibility:visible; }
-  body.guest #neCard, body.guest #stTile, body.guest .qbtn.gear { display:none !important; }
+  body.guest #neCard, body.guest .qbtn.gear { display:none !important; }
+  body.guest #stSheet .st-body { grid-template-columns:minmax(0,1fr); }
+  body.guest #stSheet .st-col:first-child { width:100%; max-width:720px; justify-self:center; }
+  body.guest #stPages [data-pg="2"], body.guest #stPages [data-pg="3"] { display:none; }
   body.guest .ov-right > .nw-card { flex:1; }
   body.guest #spHint { font-size:0; } body.guest #spHint::after { content:"Opens Spotify Web"; font-size:2.2vh; }
 
@@ -657,26 +666,56 @@
   .tile.screensaver .hint { color:#e3efffcc; }
   body.saver-open #qFloat { visibility:hidden; }
   #svOverlay { position:fixed; inset:0; z-index:33; overflow:hidden; isolation:isolate; touch-action:none; color:#eef5ff;
-    --sb:#07101e; --sa:#477cff; --sc:#47f2bb; --sd:#795dec; --se:#1ca8c2; background:var(--sb); }
-  #svOverlay[data-scene="1"] { --sb:#170d24; --sa:#ee715a; --sc:#fcb47a; --sd:#9e55e6; --se:#dc5688; }
-  #svOverlay[data-scene="2"] { --sb:#050d18; --sa:#2e96ee; --sc:#27bcce; --sd:#4370de; --se:#7cf4d6; }
+    --sb:#0a052a; --sa:#7d4dff; --sc:#05eadf; --sd:#ff45c9; --se:#167dff;
+    background:radial-gradient(ellipse at 28% 25%, var(--sa), transparent 65%),radial-gradient(ellipse at 88% 80%, var(--se), transparent 67%),var(--sb); }
+  #svOverlay[data-scene="1"] { --sb:#17031d; --sa:#e24720; --sc:#fff27f; --sd:#ff247f; --se:#780b9f; }
+  #svOverlay[data-scene="2"] { --sb:#001125; --sa:#063cf0; --sc:#32fff4; --sd:#0e86ff; --se:#00aa88; }
   .sv-art { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
-  .sv-art i { position:absolute; width:88vmax; height:68vmax; border-radius:50%; opacity:.74; background:radial-gradient(ellipse,var(--sa),transparent 69%); animation:sv-drift 24s ease-in-out infinite alternate; }
-  .sv-art i:nth-child(1) { left:-29vmax; top:-29vmax; }
-  .sv-art i:nth-child(2) { right:-26vmax; top:-17vmax; background:radial-gradient(ellipse,var(--sc),transparent 69%); animation-duration:31s; animation-delay:-13s; }
-  .sv-art i:nth-child(3) { left:-9vmax; bottom:-42vmax; background:radial-gradient(ellipse,var(--sd),transparent 68%); animation-duration:29s; animation-delay:-19s; }
-  .sv-art i:nth-child(4) { right:-14vmax; bottom:-39vmax; background:radial-gradient(ellipse,var(--se),transparent 70%); animation-duration:36s; animation-delay:-24s; }
-  #svOverlay[data-scene="1"] .sv-art i { width:92vmax; height:50vmax; }
-  #svOverlay[data-scene="2"] .sv-art i { width:74vmax; height:74vmax; }
-  .sv-art::after { content:""; position:absolute; inset:0; background:radial-gradient(ellipse at 50% 50%,#0408177d,transparent 71%); }
-  @keyframes sv-drift { from { transform:translate3d(-5vw,-3vh,0) rotate(-14deg) scale(.87); } to { transform:translate3d(18vw,11vh,0) rotate(20deg) scale(1.22); } }
+  .sv-flow { position:absolute; inset:-10%; }
+  .sv-flow i { position:absolute; left:50%; top:48%; width:110vmax; height:34vmax;
+    border-radius:50%; border:clamp(8px,1.7vmax,24px) solid var(--sc); box-shadow:0 0 2.4vmax var(--sc),inset 0 0 2.6vmax var(--sc);
+    opacity:.66; transform:translate(-50%,-50%); animation:sv-ribbon 8.5s cubic-bezier(.42,0,.58,1) infinite alternate; }
+  .sv-flow i:nth-child(2) { border-color:var(--sd); box-shadow:0 0 3vmax var(--sd),inset 0 0 2vmax var(--sd); animation-duration:11s; animation-delay:-5s; }
+  .sv-flow i:nth-child(3) { width:135vmax; border-color:#b1d4ff; box-shadow:0 0 2.5vmax var(--sa),inset 0 0 2vmax var(--sa); opacity:.42; animation-duration:12s; animation-delay:-8s; }
+  @keyframes sv-ribbon { from { transform:translate(-61%,-70%) rotate(-33deg) scale(.94,.56); } to { transform:translate(-43%,-29%) rotate(29deg) scale(1.12,1); } }
+  #svOverlay[data-scene="1"] .sv-flow i { width:39vmin; height:39vmin; border:0; box-shadow:none; opacity:.9;
+    background:radial-gradient(circle at 35% 32%,#fffac7 0%,var(--sc) 11%,var(--sd) 36%,transparent 69%); animation:sv-orb 11s linear infinite; }
+  #svOverlay[data-scene="1"] .sv-flow i:nth-child(2) { animation-duration:13s; animation-delay:-5s; }
+  #svOverlay[data-scene="1"] .sv-flow i:nth-child(3) { width:29vmin; height:29vmin; animation-duration:9s; animation-delay:-6s; }
+  @keyframes sv-orb { 0%,100% { transform:translate(-37vw,-16vh) scale(.85); } 25% { transform:translate(-3vw,-32vh) scale(1.15); } 50% { transform:translate(25vw,-5vh) scale(.85); } 75% { transform:translate(-10vw,21vh) scale(1.25); } }
+  #svOverlay[data-scene="2"] .sv-flow i { width:84vmax; height:84vmax; top:64%; border-width:clamp(4px,.6vmax,11px); animation:sv-ring 7s ease-out infinite; }
+  #svOverlay[data-scene="2"] .sv-flow i:nth-child(2) { animation-delay:-2.33s; }
+  #svOverlay[data-scene="2"] .sv-flow i:nth-child(3) { animation-delay:-4.66s; }
+  @keyframes sv-ring { from { transform:translate(-50%,-50%) rotateX(53deg) scale(.21); opacity:.55; } to { transform:translate(-50%,-55%) rotateX(53deg) scale(1.75); opacity:0; } }
+  .sv-sparks i { position:absolute; bottom:-12%; left:var(--sx); width:var(--sr); height:var(--sr); border-radius:50%;
+    background:var(--sc); box-shadow:0 0 10px var(--sc); opacity:.58; animation:sv-spark var(--sdur) var(--sdelay) linear infinite; }
+  .sv-sparks i:nth-child(3n) { background:#fff; box-shadow:0 0 12px var(--sd); }
+  @keyframes sv-spark { from { transform:translate3d(0,0,0); } to { transform:translate3d(var(--sway),-124vh,0); } }
+  .sv-art::after { content:""; position:absolute; inset:0; background:radial-gradient(ellipse at 50% 50%,#040718bd,transparent 67%); }
   #svExit { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:center; width:100%; gap:6px; color:inherit; background:transparent; text-shadow:0 2px 20px #030616; touch-action:none; }
   #svTime { font-size:clamp(64px,16vmin,160px); font-weight:200; letter-spacing:-.06em; line-height:1; font-variant-numeric:tabular-nums; }
   #svDate,#svClock { font-size:clamp(14px,3.2vmin,25px); } #svClock { margin-top:8px; padding:7px 13px; border-radius:999px; background:#0a12209e; font-variant-numeric:tabular-nums; }
   .sv-hint { position:absolute; left:16px; bottom:22px; color:#e5f2ffdf; font-size:clamp(12px,2.1vmin,16px); }
   #svNext { position:absolute; right:16px; bottom:12px; min-height:44px; padding:8px 14px; border:1px solid #ffffff55; border-radius:999px; background:#0a11269c; color:#fff; font-size:clamp(13px,2.5vmin,18px); }
   #svOverlay :focus-visible { outline:2px solid #fff; outline-offset:-4px; }
-  @media (prefers-reduced-motion:reduce) { .sv-art i { animation:none; } }
+  @media (prefers-reduced-motion:reduce) {
+    #svOverlay .sv-flow i,#svOverlay .sv-sparks i { animation:none !important; }
+    #svOverlay .sv-flow i:nth-child(1) { transform:translate(-67%,-75%) rotate(-28deg); }
+    #svOverlay .sv-flow i:nth-child(2) { transform:translate(-25%,-25%) rotate(24deg); }
+    #svOverlay .sv-flow i:nth-child(3) { transform:translate(-57%,-35%) rotate(11deg); }
+    #svOverlay .sv-sparks { display:none; }
+  }
+
+  /* Apps only: a flat colour, an unframed logo and the app name. */
+  #apps .tile:not(.news-tile) { background:var(--c2); box-shadow:none; gap:1.3vh; padding:1.6vh 1vw; }
+  #apps .tile.screensaver { --c2:#303b69; }
+  #apps .tile::before, #apps .tile::after { content:none; }
+  #apps .tile .ic { width:min(17vh,16vw); height:min(17vh,16vw); flex:0 1 auto; min-height:0; margin:0;
+    background:none; box-shadow:none; -webkit-mask:none; mask:none; border-radius:0; }
+  #apps .tile .ic svg { width:92%; height:92%; min-height:0; filter:none; }
+  #apps .tile .hint { display:none; }
+  #apps .tile.power.armed .ic { box-shadow:none; }
+  #apps .tile.power.armed { box-shadow:inset 0 0 0 2px var(--accent); }
 </style>
 </head>
 <body>
@@ -764,11 +803,11 @@
         <span class="name">Sounds</span><span class="hint" id="snHint">Rain · Ocean · Noise</span></button>
       <button class="tile setts" id="stTile" type="button">
         <span class="ic"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></span>
-        <span class="name">Settings</span><span class="hint">Dashboard &amp; logins</span></button>
+        <span class="name">Settings</span><span class="hint" id="stHint">Dashboard &amp; logins</span></button>
+      <button class="tile screensaver" id="svTile" type="button"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M9 21h6M6 14c3-5 5 1 8-3 1-1 2-2 4-2"/></svg></span><span class="name">Screensaver</span><span class="hint">Full-screen ambient scenes</span></button>
       <button class="tile power" id="pwTile" type="button">
         <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.8 6.3a7.5 7.5 0 1 0 10.4 0"/></svg></span>
         <span class="name">Power</span><span class="hint" id="pwHint">Hold for sleep timer</span></button>
-      <button class="tile screensaver" id="svTile" type="button"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M9 21h6M6 14c3-5 5 1 8-3 1-1 2-2 4-2"/></svg></span><span class="name">Screensaver</span><span class="hint">Full-screen ambient scenes</span></button>
     </main>
   </section>
 
@@ -839,6 +878,7 @@
 </div>
 
 <div id="dots"></div>
+<div id="echoFallback">If Echo does not load here, open the downloaded HTML in your browser or use your GitHub Pages site.</div>
 <div id="qFloat" role="group" aria-label="Floating timer" hidden>
       <button class="qclock" id="qClock" type="button" aria-controls="tmSheet" title="Tap for timer controls; drag to move or flick to an edge">
         <svg aria-hidden="true" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--line)" stroke-width="9"/><circle id="qArc" cx="50" cy="50" r="42" fill="none" stroke="var(--accent)" stroke-width="9" stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="263.9" transform="rotate(-90 50 50)"/></svg>
@@ -1035,7 +1075,7 @@
         <div class="st-row"><div class="tx"><div class="t1">Back to Overview when idle</div><div class="t2">After 5 minutes, unless auto-scroll is on</div></div><button class="sw" type="button" data-sw="homeIdle" aria-label="Back to Overview"></button></div>
       </div>
     </div>
-    <div class="st-col">
+    <div class="st-col" id="stAdmin">
       <div class="st-card">
         <div class="st-h">Logins &amp; keys</div>
         <div id="stLogins"></div>
@@ -1062,7 +1102,7 @@
 </div></div>
 <div id="pwOv"><div class="pw-h pw-t"></div><div class="pw-h pw-b"></div><div class="pw-l"></div><div class="pw-hint">TAP TO WAKE</div></div>
 <div id="svOverlay" role="dialog" aria-modal="true" aria-label="Screensaver" hidden data-scene="0">
-  <div class="sv-art" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="sv-art" aria-hidden="true"><div class="sv-flow"><i></i><i></i><i></i></div><div class="sv-sparks"><i style="--sx:7%;--sr:3px;--sdur:6s;--sdelay:-0s;--sway:-21vw"></i><i style="--sx:44%;--sr:4px;--sdur:7s;--sdelay:-1.3s;--sway:10vw"></i><i style="--sx:81%;--sr:5px;--sdur:8s;--sdelay:-2.6s;--sway:-2vw"></i><i style="--sx:18%;--sr:6px;--sdur:9s;--sdelay:-3.9s;--sway:-14vw"></i><i style="--sx:55%;--sr:7px;--sdur:10s;--sdelay:-5.2s;--sway:17vw"></i><i style="--sx:92%;--sr:3px;--sdur:11s;--sdelay:-6.5s;--sway:5vw"></i><i style="--sx:29%;--sr:4px;--sdur:12s;--sdelay:-7.8s;--sway:-7vw"></i><i style="--sx:66%;--sr:5px;--sdur:13s;--sdelay:-0.4s;--sway:-19vw"></i><i style="--sx:3%;--sr:6px;--sdur:6s;--sdelay:-1.7s;--sway:12vw"></i><i style="--sx:40%;--sr:7px;--sdur:7s;--sdelay:-3s;--sway:0vw"></i><i style="--sx:77%;--sr:3px;--sdur:8s;--sdelay:-4.3s;--sway:-12vw"></i><i style="--sx:14%;--sr:4px;--sdur:9s;--sdelay:-5.6s;--sway:19vw"></i><i style="--sx:51%;--sr:5px;--sdur:10s;--sdelay:-6.9s;--sway:7vw"></i><i style="--sx:88%;--sr:6px;--sdur:11s;--sdelay:-8.2s;--sway:-5vw"></i><i style="--sx:25%;--sr:7px;--sdur:12s;--sdelay:-0.8s;--sway:-17vw"></i><i style="--sx:62%;--sr:3px;--sdur:13s;--sdelay:-2.1s;--sway:14vw"></i><i style="--sx:99%;--sr:4px;--sdur:6s;--sdelay:-3.4s;--sway:2vw"></i><i style="--sx:36%;--sr:5px;--sdur:7s;--sdelay:-4.7s;--sway:-10vw"></i></div></div>
   <button id="svExit" type="button" aria-label="Exit screensaver"><span id="svTime"></span><span id="svDate"></span><span id="svClock" hidden></span><span class="sv-hint">Tap or swipe to exit</span></button>
   <button id="svNext" type="button" aria-label="Next screensaver scene"><span id="svScene">Aurora</span> &#8250;</button>
 </div>
@@ -1082,23 +1122,63 @@
   };
   const P_HOME = 0, P_APPS = 1, P_PLAYER = 2, P_CAL = 3;
   const $ = id => document.getElementById(id);
-  const LS = k => localStorage.getItem(k);
-  const SS = (k, v) => v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v);
-  /* Dashboard settings (saved on this Echo) */
+  // Some embedded previews block Web Storage. Keep the page usable for that session.
+  const volatileStore = new Map();
+  let durableStore = null;
+  try { durableStore = window.localStorage; } catch (_) {}
+  function LS(k) {
+    if (volatileStore.has(k)) return volatileStore.get(k);
+    try { return durableStore ? durableStore.getItem(k) : null; } catch (_) { return null; }
+  }
+  function SS(k,v) {
+    const value = v == null ? null : String(v);
+    try {
+      if (durableStore) {
+        if (value === null) durableStore.removeItem(k); else durableStore.setItem(k,value);
+        volatileStore.delete(k); return;
+      }
+    } catch (_) {}
+    volatileStore.set(k,value);
+  }
+  function storedKeys() {
+    const keys = new Set(volatileStore.keys());
+    try { if (durableStore) for (let i=0; i<durableStore.length; i++) keys.add(durableStore.key(i)); } catch (_) {}
+    return Array.from(keys).filter(k => k !== null && LS(k) !== null);
+  }
+  function clearEchoStorage() {
+    const keys = storedKeys();
+    try { if (durableStore) durableStore.clear(); volatileStore.clear(); }
+    catch (_) { keys.forEach(k => SS(k,null)); }
+  }
+  /* Profile preferences belong to this browser and are never uploaded. */
+  let profile = LS("profile") === "guest" ? "guest" : "louie";
+  const isGuest = () => profile === "guest";
+  const prefKey = (key, who = profile) => who === "guest" ? key + ":guest" : key;
+  const readPref = key => LS(prefKey(key));
+  const writePref = (key,value) => SS(prefKey(key),value);
+  const LOUIE_PAGES = [P_HOME,P_APPS,P_PLAYER,P_CAL], GUEST_PAGES = [P_HOME,P_APPS];
   const AUTO_STEPS = [3, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 300, 420, 600];          // seconds
   const IDLE_STEPS = [15, 30, 60, 120, 180, 300, 600, 900, 1800];                       // seconds
   const CFG_DEFAULT = { autoOn: false, autoS: 10, pages: [0, 1, 2, 3], idleMode: "off", idleS: 120, themeAuto: false, secs: true, homeIdle: false };
-  let cfg = Object.assign({}, CFG_DEFAULT);
-  try {
-    const savedCfg = JSON.parse(LS("cfg") || "{}");
-    Object.assign(cfg, savedCfg);
-    if (!savedCfg.idleMode && savedCfg.idleOn) cfg.idleMode = "scroll";
-  } catch (e) {}
-  delete cfg.idleOn;
-  if (!["off","saver","scroll"].includes(cfg.idleMode)) cfg.idleMode = "off";
-  if (!IDLE_STEPS.includes(cfg.idleS)) cfg.idleS = CFG_DEFAULT.idleS;
-  if (!Array.isArray(cfg.pages) || !cfg.pages.length) cfg.pages = [0, 1, 2, 3];
-  const saveCfg = () => SS("cfg", JSON.stringify(cfg));
+  function loadCfg(who) {
+    const allowed = who === "guest" ? GUEST_PAGES : LOUIE_PAGES;
+    const next = {...CFG_DEFAULT, pages:allowed.slice()};
+    try {
+      const saved = JSON.parse(LS(prefKey("cfg",who)) || "{}");
+      if (saved && typeof saved === "object") {
+        Object.keys(CFG_DEFAULT).forEach(k => { if (Object.prototype.hasOwnProperty.call(saved,k)) next[k] = saved[k]; });
+        if (!saved.idleMode && saved.idleOn) next.idleMode = "scroll";
+      }
+    } catch (_) {}
+    if (!["off","saver","scroll"].includes(next.idleMode)) next.idleMode = "off";
+    if (!IDLE_STEPS.includes(next.idleS)) next.idleS = CFG_DEFAULT.idleS;
+    if (!AUTO_STEPS.includes(next.autoS)) next.autoS = CFG_DEFAULT.autoS;
+    next.pages = Array.isArray(next.pages) ? [...new Set(next.pages.filter(p => allowed.includes(p)))] : [];
+    if (!next.pages.length) next.pages = allowed.slice();
+    return next;
+  }
+  let cfg = loadCfg(profile);
+  const saveCfg = () => writePref("cfg",JSON.stringify(cfg));
   const durTxt = s => s < 60 ? s + " s" : s % 60 ? Math.floor(s / 60) + " min " + (s % 60) + " s" : (s / 60) + " min";
   const q = new URLSearchParams(location.search);
   if (q.get("cid")) SS("cid", q.get("cid").trim());
@@ -1270,16 +1350,15 @@
   addEventListener("mouseup", dEnd);
   pager.addEventListener("click", e => { if (Date.now() - justDragged < 300) { e.stopPropagation(); e.preventDefault(); } }, true);
 
-  /* Profiles: Louie (everything) / Guest (no calendar, no Now Playing, no dashboard settings) */
-  const LOUIE_PAGES = [P_HOME, P_APPS, P_PLAYER, P_CAL], GUEST_PAGES = [P_HOME, P_APPS];
-  let profile = localStorage.getItem("profile") === "guest" ? "guest" : "louie";
-  const isGuest = () => profile === "guest";
+  /* Louie has full settings; Guest has only display and auto-scroll. */
   function applyProfile(announce) {
     const cur = pageIndex();
     document.body.classList.toggle("guest", isGuest());
     document.querySelectorAll("#profMenu [data-prof]").forEach(b => b.classList.toggle("on", b.dataset.prof === profile));
     $("profName").textContent = isGuest() ? "Guest" : "Louie";
-    if (isGuest()) $("stSheet").hidden = true;
+    $("stAdmin").hidden = isGuest();
+    $("stHint").textContent = isGuest() ? "Auto-scroll & display" : "Dashboard & logins";
+    if (isGuest()) $("stLogins").textContent = "";
     ACT = isGuest() ? GUEST_PAGES.slice() : LOUIE_PAGES.slice();
     cancelAnimationFrame(anim); anim = null;
     pos = Math.max(0, ACT.indexOf(cur));
@@ -1288,13 +1367,22 @@
   }
   function setProfile(p) {
     if (p === profile) return;
-    profile = p; localStorage.setItem("profile", p); applyProfile(true);
+    if (p !== "louie" && p !== "guest") return;
+    $("stSheet").hidden = true;
+    $("cfmOv").hidden = true; pendingReset = null;
+    closeSaver(false);
+    profile = p; SS("profile",p); cfg = loadCfg(profile);
+    applyProfile(true);
+    applyTheme(readPref("theme") || "dark"); applyAutoTheme();
+    $("ss").hidden = !cfg.secs;
+    lastTouch = Date.now();
+    if (!powered && cfg.autoOn) startAuto(false); else stopAuto();
   }
   function openSpotify() {
     if (isGuest()) openInBrowser("https://open.spotify.com/", "Spotify");
     else openApp("com.spotify.music", "Spotify", null, "com.spotify.music/.MainActivity");
   }
-  function openDashSettings() { if (isGuest()) return; $("stSheet").hidden = false; renderSettings(); }
+  function openDashSettings() { $("stSheet").hidden = false; renderSettings(); }
   function profMenu(open) { $("profMenu").hidden = !open; $("profSw").classList.toggle("open", open); $("profBtn").setAttribute("aria-expanded", open); }
   $("profBtn").addEventListener("click", e => { e.stopPropagation(); profMenu($("profMenu").hidden); });
   document.querySelectorAll("#profMenu [data-prof]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); profMenu(false); setProfile(b.dataset.prof); }));
@@ -1338,9 +1426,9 @@
 
   /* Dark / light mode (triple-tap the date) */
   function applyTheme(mode) { document.body.classList.toggle("light", mode === "light"); }
-  applyTheme(LS("theme") || "dark");
+  applyTheme(readPref("theme") || "dark");
   function setTheme(mode, quiet) {
-    SS("theme", mode); applyTheme(mode);
+    writePref("theme",mode); applyTheme(mode);
     if (cfg.themeAuto) { cfg.themeAuto = false; saveCfg(); }
     if (!quiet) toast(mode === "light" ? "Light mode on" : "Dark mode on");
     renderSettings();
@@ -2042,7 +2130,9 @@
   /* Visualiser (triple-tap the space above the player) */
   const viz = { open: false, url: "", img: null, c: [[90, 200, 250], [167, 139, 250], [244, 114, 182]],
     tc: [[90, 200, 250], [167, 139, 250], [244, 114, 182]], e: 0, rot: 0, parts: [], last: 0, beatT: 0 };
-  const cv = $("vzCanvas"), cx2 = cv.getContext("2d");
+  const cv = $("vzCanvas");
+  let cx2 = null;
+  try { cx2 = cv.getContext("2d"); } catch (_) {}
   const rgba = (c, a) => "rgba(" + (c[0] | 0) + "," + (c[1] | 0) + "," + (c[2] | 0) + "," + a + ")";
   const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
   function hueOf(r, g, b) {
@@ -2085,6 +2175,7 @@
   }
   function resizeViz() { cv.width = innerWidth; cv.height = innerHeight; }
   function openViz() {
+    if (!cx2) { toast("Visualiser unavailable here. Open Echo in your browser."); return; }
     $("viz").hidden = false; viz.open = true; resizeViz();
     viz.last = 0; requestAnimationFrame(vizFrame);
     toast("Visualiser on");
@@ -2185,10 +2276,10 @@
     const tok = LS("ghTok");
     if (!tok || uploading) return;
     const local = {};
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i), m = /^(tap|af):(.+)$/.exec(k || "");
+    for (const k of storedKeys()) {
+      const m = /^(tap|af):(.+)$/.exec(k);
       if (!m) continue;
-      let v; try { v = JSON.parse(localStorage.getItem(k)); } catch (e) {}
+      let v; try { v = JSON.parse(LS(k)); } catch (e) {}
       if (!v || !v.bpm) continue;
       local[m[2]] = Object.assign(local[m[2]] || {}, v, m[1] === "tap" ? { src: "tapped" } : {});
     }
@@ -3200,8 +3291,7 @@
   /* ================= Settings app ================= */
   let lastTouch = Date.now();
   const sv = $("svOverlay"), svExit = $("svExit"), svScenes = ["Aurora","Ember","Tide"];
-  let svScene = Number(LS("svScene")) || 0, svPointer = null, svReturn = null, svLastMinute = -1;
-  if (!Number.isInteger(svScene) || !svScenes[svScene]) svScene = 0;
+  let svScene = 0, svPointer = null, svReturn = null, svLastMinute = -1;
   const svDateFormat = new Intl.DateTimeFormat("en-GB",{weekday:"long",day:"numeric",month:"long"});
   const svTimeFormat = new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit"});
   function saverText(id, value) { const el = $(id); if (el.textContent !== value) el.textContent = value; }
@@ -3220,6 +3310,8 @@
     if (powered || document.hidden || $("blackout").classList.contains("on") || panelOpen()) return;
     svReturn = manual ? $("svTile") : null;
     svPointer = null; svLastMinute = -1;
+    const scene = Number(readPref("svScene"));
+    svScene = Number.isInteger(scene) && svScenes[scene] ? scene : 0;
     sv.dataset.scene = svScene; saverText("svScene",svScenes[svScene]);
     sv.hidden = false;
     document.body.classList.add("saver-open");
@@ -3239,7 +3331,7 @@
   $("svTile").addEventListener("click", () => showSaver(true));
   $("svNext").addEventListener("click", () => {
     svScene = (svScene+1)%svScenes.length;
-    sv.dataset.scene = svScene; saverText("svScene",svScenes[svScene]); SS("svScene",svScene);
+    sv.dataset.scene = svScene; saverText("svScene",svScenes[svScene]); writePref("svScene",svScene);
   });
   svExit.addEventListener("click", () => closeSaver());
   svExit.addEventListener("pointerdown", e => {
@@ -3297,6 +3389,7 @@
     $("stIdle").disabled = cfg.idleMode === "off";
     $("stIdleRow").classList.toggle("dim", cfg.idleMode === "off");
     document.querySelectorAll("#stPages [data-pg]").forEach(b => b.classList.toggle("on", cfg.pages.indexOf(+b.getAttribute("data-pg")) >= 0));
+    if (isGuest()) return;
     $("stLogins").innerHTML = LOGINS.map(l => '<div class="st-row"><i class="st-dot' + (l.ok() ? " ok" : "") + '"></i><div class="tx"><div class="t1">' + l.name +
       '</div><div class="t2">' + (l.ok() ? "Connected" : "Not set") + " · " + l.sub + '</div></div><button class="st-btn red" type="button" data-reset="' + l.id + '">Reset</button></div>').join("");
   }
@@ -3311,15 +3404,16 @@
       else if (k === "light") setTheme(document.body.classList.contains("light") ? "dark" : "light", true);
       else {
         cfg[k] = !cfg[k]; saveCfg();
-        if (k === "themeAuto") { if (cfg.themeAuto) applyAutoTheme(); else applyTheme(LS("theme") || "dark"); }
+        if (k === "themeAuto") { if (cfg.themeAuto) applyAutoTheme(); else applyTheme(readPref("theme") || "dark"); }
         if (k === "secs") $("ss").hidden = !cfg.secs;
       }
       renderSettings();
     } else if (pg) {
       const p = +pg.getAttribute("data-pg"), i = cfg.pages.indexOf(p);
+      if (!ACT.includes(p)) return;
       if (i >= 0) { if (cfg.pages.length === 1) { toast("Keep at least one page"); return; } cfg.pages.splice(i, 1); } else cfg.pages.push(p);
       saveCfg(); renderSettings();
-    } else if (rs) askReset(rs.getAttribute("data-reset"));
+    } else if (rs && !isGuest()) askReset(rs.getAttribute("data-reset"));
   });
   $("stAuto").addEventListener("input", e => { cfg.autoS = AUTO_STEPS[+e.target.value]; saveCfg(); $("stAutoV").textContent = durTxt(cfg.autoS); restartAuto(); });
   $("stIdleMode").addEventListener("change", e => {
@@ -3335,7 +3429,7 @@
     streaks: ["Reset game streaks?", "Your Krillion, Wordle and Chainle streaks and your 2048, Bubble Pop, Snake and Pairs best scores go back to 0.", () => { ["krillion", "wordle", "chainle"].forEach(g => SS("game:" + g, null)); Object.keys(PLAY).forEach(g => SS("best:" + g, null)); renderGames(); }],
     timers: ["Reset clocks & alarms?", "Pomodoro, countdown, stopwatch, saved alarms and sleep timer will be cleared.", () => { tm = tmDefault(); saveTm(); renderTimers(); sleepAt = 0; renderSleep(); }],
     settings: ["Reset dashboard settings?", "Auto-scroll, theme and display settings go back to the defaults. Logins are kept.", () => { cfg = Object.assign({}, CFG_DEFAULT, { pages: [0, 1, 2, 3] }); saveCfg(); stopAuto(); setTheme("dark", true); $("ss").hidden = false; }],
-    everything: ["Reset everything?", "This clears every login, setting, streak, timer and saved song on this Echo, then reloads the page. Your GitHub files aren't touched.", () => { localStorage.clear(); setTimeout(() => location.reload(), 600); }]
+    everything: ["Reset everything?", "This clears every login, setting, streak, timer and saved song on this Echo, then reloads the page. Your GitHub files aren't touched.", () => { clearEchoStorage(); setTimeout(() => location.reload(), 600); }]
   };
   const LOGIN_MSG = {
     spotify: "This signs Spotify out on this Echo and removes the Client ID. You'll need to connect again to use the player controls.",
@@ -3347,14 +3441,14 @@
   function clearLogin(l) { l.keys.forEach(k => SS(k, null)); try { l.after(); } catch (e) {} }
   let pendingReset = null;
   function askReset(id) {
-    const r = RESETS[id]; if (!r) return;
+    const r = RESETS[id]; if (isGuest() || !r) return;
     pendingReset = id; $("cfmT").textContent = r[0]; $("cfmP").textContent = r[1]; $("cfmOv").hidden = false;
   }
   $("cfmNo").addEventListener("click", () => { $("cfmOv").hidden = true; pendingReset = null; });
   $("cfmOv").addEventListener("click", e => { if (e.target.id === "cfmOv") { $("cfmOv").hidden = true; pendingReset = null; } });
   $("cfmYes").addEventListener("click", () => {
     const r = RESETS[pendingReset]; $("cfmOv").hidden = true; pendingReset = null;
-    if (r) { r[2](); toast("Done – " + r[0].replace(/^Reset /, "").replace("?", "") + " reset"); renderSettings(); }
+    if (r && !isGuest()) { r[2](); toast("Done – " + r[0].replace(/^Reset /, "").replace("?", "") + " reset"); renderSettings(); }
   });
 
   /* ================= Power tile: tap = off, long-press = sleep timer ================= */
@@ -3398,6 +3492,7 @@
   if (cfg.autoOn) startAuto(false);
 
   renderTimers();
+  document.body.classList.add("echo-ready");
   (async () => {
     const code = q.get("code");
     if (code) {
