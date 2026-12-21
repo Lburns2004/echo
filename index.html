@@ -698,6 +698,39 @@
   .sv-hint { position:absolute; left:16px; bottom:22px; color:#e5f2ffdf; font-size:clamp(12px,2.1vmin,16px); }
   #svNext { position:absolute; right:16px; bottom:12px; min-height:44px; padding:8px 14px; border:1px solid #ffffff55; border-radius:999px; background:#0a11269c; color:#fff; font-size:clamp(13px,2.5vmin,18px); }
   #svOverlay :focus-visible { outline:2px solid #fff; outline-offset:-4px; }
+  /* Keep the default screensaver untouched unless Spotify is playing in Louie mode. */
+  body.guest #svMusic { display:none !important; }
+  #svOverlay.has-music #svExit { padding-bottom:clamp(120px,31vh,245px); }
+  #svMusic { position:absolute; left:50%; bottom:clamp(70px,12vh,115px); transform:translateX(-50%);
+    width:min(88vw,610px); display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:10px 14px;
+    padding:13px; border:1px solid #ffffff45; border-radius:23px; background:#0a1026ee; color:#fff;
+    box-shadow:0 12px 35px #03061180; }
+  #svMusicArt { display:grid; place-items:center; width:clamp(48px,10vh,76px); aspect-ratio:1; overflow:hidden; border-radius:13px;
+    background:linear-gradient(145deg,#3b2865,#174b68); font-size:24px; }
+  #svMusicArt img { width:100%; height:100%; object-fit:cover; grid-area:1/1; }
+  #svMusicArt span { grid-area:1/1; }
+  .sv-music-copy { min-width:0; }
+  .sv-music-label { color:#b3f4db; font-size:11px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
+  #svMusicTitle,#svMusicArtist { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #svMusicTitle { font-size:clamp(15px,3.2vmin,22px); font-weight:700; line-height:1.3; }
+  #svMusicArtist { color:#d4ddf0; font-size:clamp(12px,2.3vmin,16px); }
+  .sv-music-controls { display:flex; align-items:center; gap:4px; }
+  .sv-music-controls button { display:grid; place-items:center; min-width:44px; min-height:44px;
+    border-radius:50%; background:#ffffff21; color:#fff; }
+  .sv-music-controls button:active { background:#ffffff48; }
+  .sv-music-controls button:disabled { opacity:.45; }
+  #svMusicToggle { background:#befae2; color:#0c2a21; }
+  .sv-music-controls svg { width:21px; height:21px; fill:currentColor; stroke:none; }
+  .sv-music-progress { grid-column:1/-1; display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:9px; align-items:center;
+    color:#d4ddf0; font-size:11px; font-variant-numeric:tabular-nums; }
+  #svMusicProgress { width:100%; height:5px; border:0; border-radius:10px; overflow:hidden; appearance:none; background:#ffffff38; color:#a8f7dc; }
+  #svMusicProgress::-webkit-progress-bar { background:#ffffff38; }
+  #svMusicProgress::-webkit-progress-value { background:#a8f7dc; }
+  #svMusicProgress::-moz-progress-bar { background:#a8f7dc; }
+  @media(max-width:460px) { #svMusic { grid-template-columns:auto minmax(0,1fr); gap:8px; }
+    .sv-music-controls { grid-column:1/-1; justify-content:center; } #svOverlay.has-music #svExit { padding-bottom:205px; } }
+  @media(max-height:410px) and (min-width:461px) { #svMusic { bottom:60px; padding:7px 11px; gap:4px 10px; }
+    #svOverlay.has-music #svExit { padding-bottom:152px; } #svOverlay.has-music #svTime { font-size:clamp(38px,13vh,62px); } }
   @media (prefers-reduced-motion:reduce) {
     #svOverlay .sv-flow i,#svOverlay .sv-sparks i { animation:none !important; }
     #svOverlay .sv-flow i:nth-child(1) { transform:translate(-67%,-75%) rotate(-28deg); }
@@ -1084,6 +1117,8 @@
         <div class="st-row" id="stIdleScrollRow"><label for="stIdleScroll" class="tx t2">Start auto-scroll after</label><select id="stIdleScroll" class="st-idle-mode"></select></div>
         <div class="st-row"><div class="tx"><div class="t1">Screensaver when idle</div></div><button class="sw" type="button" data-sw="idleSaverOn" aria-label="Screensaver when idle"></button></div>
         <div class="st-row" id="stIdleSaverRow"><label for="stIdleSaver" class="tx t2">Start screensaver after</label><select id="stIdleSaver" class="st-idle-mode"></select></div>
+        <div class="st-row" id="stSaverRunRow"><label for="stSaverRun" class="tx t2">Keep screensaver on for</label><select id="stSaverRun" class="st-idle-mode" aria-describedby="stSaverRunHelp"></select></div>
+        <div class="st-row col"><div class="tx"><div class="t2" id="stSaverRunHelp">Applies when opened from Apps or after inactivity. You can always tap or swipe to exit.</div></div></div>
       </div>
       <div class="st-card">
         <div class="st-h">Display</div>
@@ -1122,6 +1157,16 @@
 <div id="svOverlay" role="dialog" aria-modal="true" aria-label="Screensaver" hidden data-scene="0">
   <div class="sv-art" aria-hidden="true"><div class="sv-flow"><i></i><i></i><i></i></div><div class="sv-sparks"><i style="--sx:7%;--sr:3px;--sdur:6s;--sdelay:-0s;--sway:-21vw"></i><i style="--sx:44%;--sr:4px;--sdur:7s;--sdelay:-1.3s;--sway:10vw"></i><i style="--sx:81%;--sr:5px;--sdur:8s;--sdelay:-2.6s;--sway:-2vw"></i><i style="--sx:18%;--sr:6px;--sdur:9s;--sdelay:-3.9s;--sway:-14vw"></i><i style="--sx:55%;--sr:7px;--sdur:10s;--sdelay:-5.2s;--sway:17vw"></i><i style="--sx:92%;--sr:3px;--sdur:11s;--sdelay:-6.5s;--sway:5vw"></i><i style="--sx:29%;--sr:4px;--sdur:12s;--sdelay:-7.8s;--sway:-7vw"></i><i style="--sx:66%;--sr:5px;--sdur:13s;--sdelay:-0.4s;--sway:-19vw"></i><i style="--sx:3%;--sr:6px;--sdur:6s;--sdelay:-1.7s;--sway:12vw"></i><i style="--sx:40%;--sr:7px;--sdur:7s;--sdelay:-3s;--sway:0vw"></i><i style="--sx:77%;--sr:3px;--sdur:8s;--sdelay:-4.3s;--sway:-12vw"></i><i style="--sx:14%;--sr:4px;--sdur:9s;--sdelay:-5.6s;--sway:19vw"></i><i style="--sx:51%;--sr:5px;--sdur:10s;--sdelay:-6.9s;--sway:7vw"></i><i style="--sx:88%;--sr:6px;--sdur:11s;--sdelay:-8.2s;--sway:-5vw"></i><i style="--sx:25%;--sr:7px;--sdur:12s;--sdelay:-0.8s;--sway:-17vw"></i><i style="--sx:62%;--sr:3px;--sdur:13s;--sdelay:-2.1s;--sway:14vw"></i><i style="--sx:99%;--sr:4px;--sdur:6s;--sdelay:-3.4s;--sway:2vw"></i><i style="--sx:36%;--sr:5px;--sdur:7s;--sdelay:-4.7s;--sway:-10vw"></i></div></div>
   <button id="svExit" type="button" aria-label="Exit screensaver"><span id="svTime"></span><span id="svDate"></span><span id="svClock" hidden></span><span class="sv-hint">Tap or swipe to exit</span></button>
+  <section id="svMusic" aria-label="Spotify now playing" hidden>
+    <div id="svMusicArt" aria-hidden="true"><span>&#9835;</span><img id="svMusicCover" alt="" hidden></div>
+    <div class="sv-music-copy"><div class="sv-music-label">Now playing</div><div id="svMusicTitle"></div><div id="svMusicArtist"></div></div>
+    <div class="sv-music-controls">
+      <button type="button" id="svMusicPrev" aria-label="Previous track" title="Previous track"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.5v14H6zM20 5v14L9.5 12z"/></svg></button>
+      <button type="button" id="svMusicToggle" aria-label="Pause playback" title="Pause playback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h4.2v15H6zM13.8 4.5H18v15h-4.2z"/></svg></button>
+      <button type="button" id="svMusicNext" aria-label="Next track" title="Next track"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5H18v14h-2.5zM4 5v14l10.5-7z"/></svg></button>
+    </div>
+    <div class="sv-music-progress" id="svMusicTimes"><span id="svMusicPos"></span><progress id="svMusicProgress" aria-label="Track progress" max="100" value="0"></progress><span id="svMusicDur"></span></div>
+  </section>
   <button id="svNext" type="button" aria-label="Next screensaver scene"><span id="svScene">Aurora</span> &#8250;</button>
 </div>
 <div id="blackout" onclick="wake()"></div>
@@ -1178,8 +1223,10 @@
   const AUTO_STEPS = [3, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 300, 420, 600];          // seconds
   const IDLE_STEPS = [15, 30, 60, 120, 180, 300, 600, 900, 1800];                       // seconds
   const SAVER_IDLE_STEPS = IDLE_STEPS.concat(3600);
-  const CFG_DEFAULT = { autoOn:false, autoS:10, pages:[0,1,2,3], idleScrollOn:false, idleScrollS:60, idleSaverOn:false, idleSaverS:300, themeAuto:false, secs:true, homeIdle:false };
+  const SAVER_RUN_STEPS = [0, 60, 300, 600, 900, 1800, 3600]; // 0 = until dismissed
+  const CFG_DEFAULT = { autoOn:false, autoS:10, pages:[0,1,2,3], idleScrollOn:false, idleScrollS:60, idleSaverOn:false, idleSaverS:300, saverRunS:0, themeAuto:false, secs:true, homeIdle:false };
   function normalizeIdle(c) {
+    if (!SAVER_RUN_STEPS.includes(c.saverRunS)) c.saverRunS = 0;
     if (!IDLE_STEPS.includes(c.idleScrollS)) c.idleScrollS = CFG_DEFAULT.idleScrollS;
     if (!SAVER_IDLE_STEPS.includes(c.idleSaverS)) c.idleSaverS = CFG_DEFAULT.idleSaverS;
     if (c.idleScrollOn && c.idleSaverOn && c.idleSaverS <= c.idleScrollS) {
@@ -2104,18 +2151,20 @@
     return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
   };
   const curMs = () => base.playing ? Math.min(base.dur, base.ms + Date.now() - base.at) : base.ms;
+  let saverTrack = null, saverControlBusy = false;
   function render(d) {
     const it = d && d.item;
     playing = !!(d && d.is_playing);
     $("icPlay").style.display = playing ? "none" : "";
     $("icPause").style.display = playing ? "" : "none";
     if (!it) {
-      if (d && d.keep) { base.playing = playing; base.ms = curMs(); base.at = Date.now(); return; }
+      if (d && d.keep) { base.ms = curMs(); base.at = Date.now(); base.playing = playing; renderSaverMusic(); return; }
       $("title").textContent = "Nothing playing";
       $("artist").textContent = "Start Spotify on this device";
       $("art").style.backgroundImage = "";
       artUrl = "";
       base = { ms: 0, at: Date.now(), playing: false, dur: 0 };
+      saverTrack = null; renderSaverMusic();
       return;
     }
     $("title").textContent = it.name;
@@ -2127,11 +2176,16 @@
     if (it.id && it.id !== trackId) { trackId = it.id; loadFeatures(trackId); }
     base = { ms: d.progress_ms || 0, at: Date.now(), playing, dur: it.duration_ms };
     $("dur").textContent = fmt(it.duration_ms);
+    const blocked = d.actions && d.actions.disallows || {};
+    saverTrack = {title:it.name || "Untitled",artist:$("artist").textContent,art:artUrl,
+      prev:!blocked.skipping_prev,next:!blocked.skipping_next,pause:!blocked.pausing};
+    renderSaverMusic();
   }
   setInterval(() => {
     const ms = curMs();
     $("pos").textContent = fmt(ms);
     $("bar").firstElementChild.style.width = base.dur ? (100 * ms / base.dur) + "%" : "0";
+    renderSaverMusicProgress();
   }, 500);
   async function poll() {
     if (!LS("rt") || document.hidden) return;
@@ -3322,10 +3376,38 @@
   /* ================= Settings app ================= */
   let lastTouch = Date.now();
   const sv = $("svOverlay"), svExit = $("svExit"), svScenes = ["Aurora","Ember","Tide"];
-  let svScene = 0, svPointer = null, svReturn = null, svLastMinute = -1;
+  let svScene = 0, svPointer = null, svReturn = null, svLastMinute = -1, svEndsAt = 0;
   const svDateFormat = new Intl.DateTimeFormat("en-GB",{weekday:"long",day:"numeric",month:"long"});
   const svTimeFormat = new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit"});
   function saverText(id, value) { const el = $(id); if (el.textContent !== value) el.textContent = value; }
+  function renderSaverMusicProgress() {
+    if ($("svOverlay").hidden || $("svMusic").hidden) return;
+    const dur = Number(base.dur) || 0, ms = dur ? Math.max(0,Math.min(dur,curMs())) : 0;
+    $("svMusicTimes").hidden = !dur;
+    if (!dur) return;
+    $("svMusicProgress").value = 100 * ms / dur;
+    saverText("svMusicPos",fmt(ms)); saverText("svMusicDur",fmt(dur));
+  }
+  function renderSaverMusic() {
+    const overlay = $("svOverlay"), card = $("svMusic");
+    const visible = !overlay.hidden && !isGuest() && !!LS("rt") && playing && !!saverTrack;
+    if (!visible) {
+      if (!overlay.hidden && !card.hidden && card.contains(document.activeElement)) $("svExit").focus({preventScroll:true});
+      card.hidden = true; overlay.classList.remove("has-music"); return;
+    }
+    card.hidden = false; overlay.classList.add("has-music");
+    saverText("svMusicTitle",saverTrack.title); saverText("svMusicArtist",saverTrack.artist);
+    const cover = $("svMusicCover"), art = /^https:\/\//i.test(saverTrack.art) ? saverTrack.art : "";
+    if ((cover.dataset.url || "") !== art) {
+      cover.dataset.url = art;
+      cover.hidden = !art;
+      if (art) cover.src = art; else cover.removeAttribute("src");
+    }
+    $("svMusicPrev").disabled = saverControlBusy || !saverTrack.prev;
+    $("svMusicToggle").disabled = saverControlBusy || !saverTrack.pause;
+    $("svMusicNext").disabled = saverControlBusy || !saverTrack.next;
+    renderSaverMusicProgress();
+  }
   function renderSaverClock(clocks) {
     if ($("svOverlay").hidden) return;
     const min = Math.floor(Date.now()/60000);
@@ -3344,15 +3426,18 @@
     const scene = Number(readPref("svScene"));
     svScene = Number.isInteger(scene) && svScenes[scene] ? scene : 0;
     sv.dataset.scene = svScene; saverText("svScene",svScenes[svScene]);
+    svEndsAt = cfg.saverRunS ? Date.now() + cfg.saverRunS * 1000 : 0;
     sv.hidden = false;
     document.body.classList.add("saver-open");
     $("pager").inert = true; $("dots").inert = true;
     renderSaverClock(activeClocks());
+    renderSaverMusic();
     svExit.focus({preventScroll:true});
   }
   function closeSaver(restore = true) {
     if (sv.hidden) return;
-    sv.hidden = true; svPointer = null;
+    sv.hidden = true; svPointer = null; svEndsAt = 0;
+    renderSaverMusic();
     document.body.classList.remove("saver-open");
     $("pager").inert = false; $("dots").inert = false;
     lastTouch = Date.now();
@@ -3363,6 +3448,14 @@
   $("svNext").addEventListener("click", () => {
     svScene = (svScene+1)%svScenes.length;
     sv.dataset.scene = svScene; saverText("svScene",svScenes[svScene]); writePref("svScene",svScene);
+  });
+  $("svMusicCover").addEventListener("error", () => { $("svMusicCover").hidden = true; });
+  [["svMusicPrev","prev"],["svMusicToggle","toggle"],["svMusicNext","next"]].forEach(([id,command]) => {
+    $(id).addEventListener("click", async () => {
+      if (sv.hidden || $("svMusic").hidden || isGuest() || !playing || saverControlBusy || $(id).disabled) return;
+      saverControlBusy = true; renderSaverMusic();
+      try { await act(command); } finally { saverControlBusy = false; renderSaverMusic(); }
+    });
   });
   svExit.addEventListener("click", () => closeSaver());
   svExit.addEventListener("pointerdown", e => {
@@ -3377,7 +3470,14 @@
   document.addEventListener("keydown", e => {
     if (sv.hidden) return;
     if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeSaver(); }
-    else if (e.key === "Tab") { e.preventDefault(); (document.activeElement === svExit ? $("svNext") : svExit).focus(); }
+    else if (e.key === "Tab") {
+      e.preventDefault();
+      const buttons = [svExit];
+      if (!$("svMusic").hidden) ["svMusicPrev","svMusicToggle","svMusicNext"].forEach(id => { if (!$(id).disabled) buttons.push($(id)); });
+      buttons.push($("svNext"));
+      const i = buttons.indexOf(document.activeElement), next = i < 0 ? (e.shiftKey ? buttons.length-1 : 0) : (i+buttons.length+(e.shiftKey?-1:1))%buttons.length;
+      buttons[next].focus();
+    }
   },true);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) lastTouch = Date.now(); });
   ["pointerdown", "touchstart", "keydown"].forEach(ev => document.addEventListener(ev, () => {
@@ -3396,6 +3496,7 @@
   setInterval(() => {
     applyAutoTheme();
     if (document.hidden || powered || $("blackout").classList.contains("on")) return;
+    if (!sv.hidden && svEndsAt && Date.now() >= svEndsAt) { closeSaver(); return; }
     const idle = Date.now() - lastTouch;
     if (!panelOpen()) {
       if (cfg.idleSaverOn && idle >= cfg.idleSaverS * 1000) {
@@ -3415,6 +3516,12 @@
     { id: "github", name: "GitHub token", sub: "Song tempo library", keys: ["ghTok"], ok: () => !!LS("ghTok"), after: () => {} }
   ];
   function renderIdleSettings() {
+    const run = $("stSaverRun");
+    if (!run.dataset.ready) {
+      run.innerHTML = SAVER_RUN_STEPS.map(n => '<option value="' + n + '">' + (n ? durTxt(n) : 'Until dismissed') + '</option>').join("");
+      run.dataset.ready = "true";
+    }
+    run.value = cfg.saverRunS;
     const both = cfg.idleScrollOn && cfg.idleSaverOn;
     const choices = (id, options, value, on) => {
       const el = $(id), key = options.join(",");
@@ -3469,6 +3576,10 @@
     } else if (rs && !isGuest()) askReset(rs.getAttribute("data-reset"));
   });
   $("stAuto").addEventListener("input", e => { cfg.autoS = AUTO_STEPS[+e.target.value]; saveCfg(); $("stAutoV").textContent = durTxt(cfg.autoS); restartAuto(); });
+  $("stSaverRun").addEventListener("change", e => {
+    const value = +e.target.value;
+    if (SAVER_RUN_STEPS.includes(value)) { cfg.saverRunS = value; saveCfg(); }
+  });
   $("stIdleScroll").addEventListener("change", e => {
     const value = +e.target.value;
     if (IDLE_STEPS.includes(value)) { cfg.idleScrollS = value; saveIdleSettings(); }
