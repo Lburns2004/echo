@@ -240,7 +240,53 @@
   .gs-top { display:flex; align-items:center; justify-content:space-between; }
   .gs-top h2 { margin:0; font-size:4.6vh; font-weight:600; letter-spacing:-.02em; }
   .gs-top .sheet-x { background:var(--card); border:1px solid var(--line); }
-  .gm-grid { flex:1; min-height:0; display:grid; grid-template-columns:1fr 1fr; gap:2vw; }
+  .gm-grid { flex:1; min-height:0; display:grid; grid-template-columns:repeat(12,1fr); grid-template-rows:1.05fr 1fr; gap:1.6vh 1.2vw; }
+  .gm-grid .gm-card { grid-column:span 4; padding:2.4vh 1.6vw; gap:.6vh; }
+  .gm-grid .gm-card.local { grid-column:span 3; align-items:center; justify-content:center; text-align:center; }
+  .gm-grid .gm-card .gt { font-size:3.8vh; }
+  .gm-grid .gm-card .gd { font-size:1.8vh; }
+  .gm-grid .gm-streak b { font-size:7vh; }
+  .gm-grid .gm-streak span { font-size:1.8vh; }
+  .gm-card.chain { --c1:#c084fc; --c2:#4c1d95; }
+  .gm-card.g2048 { --c1:#fbbf24; --c2:#b45309; } .gm-card.gbub { --c1:#67e8f9; --c2:#6d28d9; }
+  .gm-card.gsnk { --c1:#4ade80; --c2:#166534; } .gm-card.gmem { --c1:#fb7185; --c2:#9f1239; }
+  .gm-card .gi { width:11vh; height:11vh; display:grid; place-items:center; position:relative; z-index:1; }
+  .gm-card .gi svg { width:100%; height:100%; }
+  .gm-card .gbest { font-size:1.8vh; opacity:.9; font-variant-numeric:tabular-nums; position:relative; z-index:1; }
+  .gm-card .gt, .gm-card .gd, .gm-card .gm-badge, .gm-card .gm-streak, .gm-card .gm-tiles { position:relative; z-index:1; }
+  .gm-card .chainl { display:flex; align-items:center; gap:.5vw; font-size:1.9vh; font-weight:700; letter-spacing:.06em; }
+  .gm-card .chainl i { flex:0 0 auto; width:3.4vw; height:.6vh; border-radius:1vh; background:#ffffff80; }
+  .gm-card .chainl span { padding:.5vh .7vw; border-radius:8px; background:#ffffff2a; }
+  .gm-card .chainl span.k { background:#fff; color:#4c1d95; }
+  /* In-dashboard game player */
+  #plSheet { background:radial-gradient(circle at 15% 10%, var(--glow1), transparent 50%), radial-gradient(circle at 90% 100%, var(--glow2), transparent 50%), var(--bg); color:var(--text); }
+  .pl-top { display:flex; align-items:center; gap:1vw; }
+  .pl-top h2 { margin:0 auto 0 0; font-size:4.4vh; font-weight:600; letter-spacing:-.02em; }
+  .pl-stat { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:.7vh 1.2vw; text-align:center; min-width:9vw; }
+  .pl-stat small { display:block; font-size:1.4vh; font-weight:700; letter-spacing:.18em; text-transform:uppercase; color:var(--muted); }
+  .pl-stat b { font-size:3.2vh; font-weight:600; font-variant-numeric:tabular-nums; }
+  .pl-top .st-btn { padding:1.6vh 1.6vw; }
+  .pl-top .sheet-x { background:var(--card); border:1px solid var(--line); }
+  #plBody { flex:1; min-height:0; position:relative; display:grid; place-items:center; touch-action:none; }
+  #plBody canvas { position:absolute; inset:0; width:100%; height:100%; border-radius:22px; }
+  .pl-msg { position:absolute; inset:0; display:grid; place-items:center; z-index:3; background:#0007; border-radius:22px; animation:fadeIn .2s; }
+  .pl-msg > div { background:var(--card); border:1px solid var(--line); border-radius:22px; padding:3.4vh 3vw; text-align:center; display:flex; flex-direction:column; gap:1.2vh;
+    box-shadow:0 3vh 8vh -2vh #000c; animation:popIn .25s cubic-bezier(.2,1.4,.5,1); }
+  .pl-msg h3 { margin:0; font-size:4.4vh; } .pl-msg p { margin:0; color:var(--muted); font-size:2.2vh; }
+  .pl-msg button { margin-top:1vh; padding:1.8vh 2vw; border-radius:14px; font-size:2.4vh; font-weight:700; color:#fff; background:linear-gradient(135deg, var(--accent), var(--accent2)); }
+  .t48 { position:relative; width:min(66vh, 58vw); aspect-ratio:1; background:var(--card2); border:1px solid var(--line); border-radius:20px; padding:1.2vh;
+    display:grid; grid-template-columns:repeat(4,1fr); gap:1.2vh; box-shadow:0 2vh 5vh -2.5vh #000a; }
+  .t48 i { border-radius:14px; display:grid; place-items:center; font-style:normal; font-weight:800; color:#fff; background:var(--card);
+    text-shadow:0 .3vh .8vh #0004; letter-spacing:-.02em; transition:background .12s; }
+  .t48 i.n { animation:popIn .2s cubic-bezier(.2,1.4,.5,1); } .t48 i.m { animation:bump .22s; }
+  @keyframes bump { 50% { transform:scale(1.14); } }
+  .mem { width:min(70vh, 62vw); aspect-ratio:1; display:grid; grid-template-columns:repeat(4,1fr); gap:1.4vh; }
+  .mc { position:relative; border-radius:16px; perspective:600px; }
+  .mc > b, .mc > i { position:absolute; inset:0; border-radius:16px; display:grid; place-items:center; backface-visibility:hidden; transition:transform .35s; font-style:normal; }
+  .mc > b { background:linear-gradient(150deg, #fb7185, #9f1239); color:#ffffff55; font-size:5vh; box-shadow:inset 0 1px 0 #ffffff40; }
+  .mc > i { background:var(--card); border:1px solid var(--line); font-size:7vh; transform:rotateY(180deg); }
+  .mc.open > b { transform:rotateY(180deg); } .mc.open > i { transform:rotateY(0); }
+  .mc.done > i { box-shadow:0 0 0 .4vh #22c55e inset; opacity:.85; }
   .gm-card { position:relative; overflow:hidden; border-radius:26px; color:#fff; text-align:left; padding:3.4vh 2.4vw;
     background:linear-gradient(150deg, var(--c1), var(--c2)); display:flex; flex-direction:column; gap:1vh; box-shadow:0 1.6vh 3.4vh -1.8vh var(--c2); }
   .gm-card::after { content:""; position:absolute; width:40vh; height:40vh; right:-14vh; bottom:-18vh; border-radius:50%; border:3vh solid #ffffff14; }
@@ -630,7 +676,7 @@
         <span class="name">Trains</span><span class="hint" id="trHint">Live departures</span></button>
       <button class="tile games" id="gmTile" type="button">
         <span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><path d="M17 13.5v7M13.5 17h7"/></svg></span>
-        <span class="name">Games</span><span class="hint" id="gmHint">Krillion · Wordle</span></button>
+        <span class="name">Games</span><span class="hint" id="gmHint">Daily games &amp; arcade</span></button>
       <button class="tile sounds" id="snTile" type="button">
         <span class="ic"><svg viewBox="0 0 24 24"><path d="M3 12h2M7 8v8M11 4v16M15 7v10M19 10v4M21 12h0"/></svg></span>
         <span class="name">Sounds</span><span class="hint" id="snHint">Rain · Ocean · Noise</span></button>
@@ -826,7 +872,7 @@
 </div>
 <!-- Games -->
 <div id="gmSheet" class="sheet" hidden>
-  <div class="gs-top"><h2>Daily games</h2><button class="sheet-x" id="gmClose" type="button" aria-label="Close games">&times;</button></div>
+  <div class="gs-top"><h2>Games</h2><button class="sheet-x" id="gmClose" type="button" aria-label="Close games">&times;</button></div>
   <div class="gm-grid">
     <button class="gm-card krill" type="button" data-game="krillion">
       <span class="gm-badge" id="gbKrillion">TODAY'S DIVE</span>
@@ -838,7 +884,27 @@
       <div class="gt">Wordle</div><div class="gm-tiles"><i class="g"></i><i></i><i class="y"></i><i></i><i class="g"></i></div>
       <div class="gm-streak"><b id="gsWordle">0</b><span id="glWordle">day streak</span></div>
     </button>
+    <button class="gm-card chain" type="button" data-game="chainle">
+      <span class="gm-badge" id="gbChainle">TODAY'S CHAIN</span>
+      <div class="gt">Chainle</div><div class="chainl"><span>pizza</span><i></i><span class="k">?</span><i></i><span>pasta</span></div>
+      <div class="gm-streak"><b id="gsChainle">0</b><span id="glChainle">day streak</span></div>
+    </button>
+    <button class="gm-card local g2048" type="button" data-play="g2048"><span class="gi"><svg viewBox="0 0 48 48"><rect x="2" y="2" width="44" height="44" rx="9" fill="#ffffff30"/><rect x="6" y="6" width="17" height="17" rx="4" fill="#fff"/><rect x="25" y="6" width="17" height="17" rx="4" fill="#ffffff70"/><rect x="6" y="25" width="17" height="17" rx="4" fill="#ffffff70"/><rect x="25" y="25" width="17" height="17" rx="4" fill="#fde68a"/><text x="14.5" y="18.5" font-size="8" font-weight="800" text-anchor="middle" fill="#b45309" font-family="sans-serif">2048</text></svg></span><div class="gt">2048</div><div class="gbest" id="gb_g2048">Plays here</div></button>
+    <button class="gm-card local gbub" type="button" data-play="bubbles"><span class="gi"><svg viewBox="0 0 48 48"><defs><radialGradient id="gbA" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".35" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#fff" stop-opacity=".05"/></radialGradient></defs><circle cx="20" cy="22" r="15" fill="url(#gbA)" stroke="#fff" stroke-opacity=".8"/><circle cx="36" cy="34" r="8" fill="url(#gbA)" stroke="#fff" stroke-opacity=".7"/><circle cx="37" cy="12" r="5" fill="url(#gbA)" stroke="#fff" stroke-opacity=".6"/></svg></span><div class="gt">Bubble Pop</div><div class="gbest" id="gb_bubbles">Plays here</div></button>
+    <button class="gm-card local gsnk" type="button" data-play="snake"><span class="gi"><svg viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M8 38h14a6 6 0 0 0 0-12H16a6 6 0 0 1 0-12h18" stroke="#fff" stroke-width="7"/><circle cx="38" cy="14" r="5" fill="#fff"/><circle cx="39" cy="13" r="1.4" fill="#166534"/><circle cx="10" cy="12" r="3.5" fill="#fecaca"/></svg></span><div class="gt">Snake</div><div class="gbest" id="gb_snake">Plays here</div></button>
+    <button class="gm-card local gmem" type="button" data-play="memory"><span class="gi"><svg viewBox="0 0 48 48"><rect x="4" y="8" width="18" height="24" rx="4" fill="#ffffff55" transform="rotate(-10 13 20)"/><rect x="18" y="12" width="18" height="24" rx="4" fill="#fff" transform="rotate(8 27 24)"/><text x="27.5" y="29" font-size="13" text-anchor="middle" fill="#e11d48" transform="rotate(8 27 24)" font-family="sans-serif">♥</text></svg></span><div class="gt">Pairs</div><div class="gbest" id="gb_memory">Plays here</div></button>
   </div>
+</div>
+<!-- In-dashboard game player -->
+<div id="plSheet" class="sheet" hidden>
+  <div class="pl-top">
+    <h2 id="plTitle">Game</h2>
+    <div class="pl-stat"><small id="plScoreL">Score</small><b id="plScore">0</b></div>
+    <div class="pl-stat"><small>Best</small><b id="plBest">–</b></div>
+    <button class="st-btn" type="button" id="plNew">New game</button>
+    <button class="sheet-x" id="plClose" type="button" aria-label="Close game">&times;</button>
+  </div>
+  <div id="plBody"></div>
 </div>
 <!-- Ambient sounds -->
 <div id="snSheet" class="sheet" hidden>
@@ -889,12 +955,12 @@
       </div>
       <div class="st-card">
         <div class="st-h">Data on this Echo</div>
-        <div class="st-row"><div class="tx"><div class="t1">Game streaks</div><div class="t2">Krillion &amp; Wordle counters</div></div><button class="st-btn red" type="button" data-reset="streaks">Reset</button></div>
+        <div class="st-row"><div class="tx"><div class="t1">Game streaks</div><div class="t2">Daily streaks &amp; arcade best scores</div></div><button class="st-btn red" type="button" data-reset="streaks">Reset</button></div>
         <div class="st-row"><div class="tx"><div class="t1">Timers &amp; alarm</div><div class="t2">Stops anything running</div></div><button class="st-btn red" type="button" data-reset="timers">Reset</button></div>
         <div class="st-row"><div class="tx"><div class="t1">Dashboard settings</div><div class="t2">Back to the defaults on this page</div></div><button class="st-btn red" type="button" data-reset="settings">Reset</button></div>
         <div class="st-row"><button class="st-btn redfill" type="button" data-reset="everything">Reset everything</button></div>
       </div>
-      <div class="st-ver">Echo Dashboard v16</div>
+      <div class="st-ver">Echo Dashboard v17</div>
     </div>
   </div>
 </div>
@@ -918,7 +984,8 @@
     // Trains: free Rail Data Marketplace key for "Live Departure Board" (raildata.org.uk). Can also be pasted on the Trains screen.
     RAIL_KEY: "", RAIL_STATION: "RDT",
     KRILLION_URL: "https://krillion.io/",
-    WORDLE_URL: "https://www.nytimes.com/games/wordle/index.html"
+    WORDLE_URL: "https://www.nytimes.com/games/wordle/index.html",
+    CHAINLE_URL: "https://chainle.io/"
   };
   const P_HOME = 0, P_APPS = 1, P_PLAYER = 2, P_CAL = 3;
   const $ = id => document.getElementById(id);
@@ -1036,11 +1103,11 @@
     [...$("dots").children].forEach((d, n) => d.classList.toggle("on", n === i));
     if (i === P_CAL) loadWspCalendar();
   });
-  const closeSheets = () => ["wxSheet", "tmSheet", "nwSheet", "trSheet", "gmSheet", "snSheet", "stSheet"].forEach(id => { $(id).hidden = true; });
+  const closeSheets = () => ["wxSheet", "tmSheet", "nwSheet", "trSheet", "gmSheet", "snSheet", "stSheet", "plSheet"].forEach(id => { $(id).hidden = true; }); try { stopPlay(); } catch (e) {}
 
   /* Auto-scroll (triple-tap the time) */
   let autoTimer = null;
-  const panelOpen = () => ["wxSheet", "tmSheet", "nwSheet", "trSheet", "gmSheet", "snSheet", "stSheet", "viz", "ringOv"].some(id => !$(id).hidden);
+  const panelOpen = () => ["wxSheet", "tmSheet", "nwSheet", "trSheet", "gmSheet", "snSheet", "stSheet", "plSheet", "viz", "ringOv"].some(id => !$(id).hidden);
   let autoByIdle = false;
   function autoStep() {
     if (document.hidden || $("blackout").classList.contains("on") || panelOpen() || powered) return;   // paused while a panel is open
@@ -1060,7 +1127,7 @@
     if (wasPanelOpen && !open) restartAuto();
     wasPanelOpen = open;
   });
-  ["wxSheet", "tmSheet", "nwSheet", "trSheet", "gmSheet", "snSheet", "stSheet", "viz", "ringOv"].forEach(id => { const n = $(id);
+  ["wxSheet", "tmSheet", "nwSheet", "trSheet", "gmSheet", "snSheet", "stSheet", "plSheet", "viz", "ringOv"].forEach(id => { const n = $(id);
     if (n) watchPanels.observe(n, { attributes: true, attributeFilter: ["hidden"] }); });
   function setAutoOn(on, quiet) {
     cfg.autoOn = !!on; saveCfg();
@@ -2413,7 +2480,8 @@
 
   /* ================= Daily games with streaks ================= */
   const GAMES = { krillion: { url: () => CONFIG.KRILLION_URL, label: "Krillion", el: "Krillion" },
-                  wordle: { url: () => CONFIG.WORDLE_URL, label: "Wordle", el: "Wordle" } };
+                  wordle: { url: () => CONFIG.WORDLE_URL, label: "Wordle", el: "Wordle" },
+                  chainle: { url: () => CONFIG.CHAINLE_URL, label: "Chainle", el: "Chainle" } };
   const dayKey = (d = new Date()) => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
   const yKey = () => { const d = new Date(); d.setDate(d.getDate() - 1); return dayKey(d); };
   function gState(g) { try { return JSON.parse(LS("game:" + g) || "null") || { last: "", streak: 0, best: 0 }; } catch (e) { return { last: "", streak: 0, best: 0 }; } }
@@ -2429,6 +2497,7 @@
       hint.push(GAMES[g].label + " " + (done ? "✓" : n ? n + "d" : ""));
     });
     $("gmHint").textContent = hint.join("  ");
+    Object.keys(PLAY).forEach(id => { const b = +(LS("best:" + id) || 0); $("gb_" + id).textContent = b ? PLAY[id].bestTxt(b) : "Plays here"; });
   }
   function playGame(g) {
     const st = gState(g), today = dayKey();
@@ -2443,9 +2512,203 @@
   }
   $("gmTile").addEventListener("click", () => { renderGames(); $("gmSheet").hidden = false; });
   $("gmClose").addEventListener("click", () => { $("gmSheet").hidden = true; });
-  $("gmSheet").addEventListener("click", e => { const c = e.target.closest("[data-game]"); if (c) playGame(c.getAttribute("data-game")); });
-  renderGames();
+  $("gmSheet").addEventListener("click", e => {
+    const c = e.target.closest("[data-game]"), p = e.target.closest("[data-play]");
+    if (c) playGame(c.getAttribute("data-game")); else if (p) openPlay(p.getAttribute("data-play"));
+  });
   setInterval(renderGames, 60000);
+
+
+  /* ================= Arcade: games that play inside the dashboard ================= */
+  const pl = { id: "", g: null, raf: 0, timers: [] };
+  const plBody = $("plBody");
+  function plScore(v) { $("plScore").textContent = v; }
+  function plBestShow() { const b = +(LS("best:" + pl.id) || 0); $("plBest").textContent = b ? PLAY[pl.id].bestFmt(b) : "–"; }
+  function plRecord(v) {                                  // returns true if it's a new best
+    const P = PLAY[pl.id], b = +(LS("best:" + pl.id) || 0);
+    const better = P.lowWins ? (!b || v < b) : v > b;
+    if (better && v > 0) { SS("best:" + pl.id, v); plBestShow(); renderGames(); }
+    return better && v > 0;
+  }
+  function plMsg(title, sub) {
+    const m = document.createElement("div"); m.className = "pl-msg";
+    m.innerHTML = '<div><h3></h3><p></p><button type="button">Play again</button></div>';
+    m.querySelector("h3").textContent = title; m.querySelector("p").textContent = sub || "";
+    m.querySelector("button").addEventListener("click", ev => { ev.stopPropagation(); startPlay(); });
+    plBody.appendChild(m);
+  }
+  function stopPlay() {
+    cancelAnimationFrame(pl.raf); pl.raf = 0;
+    pl.timers.forEach(t => { clearInterval(t); clearTimeout(t); }); pl.timers = [];
+    pl.g = null;
+  }
+  function startPlay() { stopPlay(); plBody.innerHTML = ""; plScore(0); plBestShow(); pl.g = PLAY[pl.id].start(); }
+  function openPlay(id) {
+    pl.id = id; const P = PLAY[id];
+    $("plTitle").textContent = P.name; $("plScoreL").textContent = P.scoreLabel || "Score";
+    $("plSheet").hidden = false; requestAnimationFrame(startPlay);
+  }
+  $("plNew").addEventListener("click", startPlay);
+  $("plClose").addEventListener("click", () => { $("plSheet").hidden = true; stopPlay(); renderGames(); });
+  // Unified input: taps and swipes on the play area, arrow keys
+  let pd = null;
+  plBody.addEventListener("pointerdown", e => {
+    pd = { x: e.clientX, y: e.clientY };
+    if (pl.g && pl.g.down) { const r = plBody.getBoundingClientRect(); pl.g.down(e.clientX - r.left, e.clientY - r.top, e); }
+  });
+  plBody.addEventListener("pointerup", e => {
+    if (!pd || !pl.g) return; const dx = e.clientX - pd.x, dy = e.clientY - pd.y; pd = null;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 28) return;
+    const dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "R" : "L") : (dy > 0 ? "D" : "U");
+    if (pl.g.swipe) pl.g.swipe(dir);
+  });
+  document.addEventListener("keydown", e => {
+    if ($("plSheet").hidden || !pl.g || !pl.g.swipe) return;
+    const d = { ArrowLeft: "L", ArrowRight: "R", ArrowUp: "U", ArrowDown: "D" }[e.key];
+    if (d) { e.preventDefault(); pl.g.swipe(d); }
+  });
+  function blip(freq, dur, type, vol) {
+    const ac = audio(); if (!ac) return;
+    const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime;
+    o.type = type || "sine"; o.frequency.setValueAtTime(freq, t0); o.frequency.exponentialRampToValueAtTime(freq * 1.8, t0 + dur);
+    g.gain.setValueAtTime(vol || 0.18, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+  }
+  function mkCanvas() {
+    const c = document.createElement("canvas"), r = plBody.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+    c.width = r.width * dpr; c.height = r.height * dpr; plBody.appendChild(c);
+    const x = c.getContext("2d"); x.scale(dpr, dpr); return { c, x, W: r.width, H: r.height };
+  }
+
+  const PLAY = {
+    /* ---------- 2048 ---------- */
+    g2048: { name: "2048", bestFmt: v => v, bestTxt: v => "Best " + v, start() {
+      const el = document.createElement("div"); el.className = "t48"; plBody.appendChild(el);
+      let b = Array(16).fill(0), score = 0, nu = -1, merged = new Set(), won = false, over = false;
+      const COL = { 2: "#64748b", 4: "#0ea5e9", 8: "#06b6d4", 16: "#10b981", 32: "#84cc16", 64: "#eab308", 128: "#f59e0b", 256: "#f97316", 512: "#ef4444", 1024: "#ec4899", 2048: "#a855f7" };
+      const add = () => { const e = b.map((v, i) => v ? -1 : i).filter(i => i >= 0); if (!e.length) return; nu = e[Math.random() * e.length | 0]; b[nu] = Math.random() < .9 ? 2 : 4; };
+      const draw = () => { el.innerHTML = b.map((v, i) => '<i class="' + (i === nu ? "n" : "") + (merged.has(i) ? " m" : "") + '" style="background:' + (v ? (COL[v] || "#6366f1") : "var(--card)") +
+        ';font-size:' + (v >= 1024 ? 4 : v >= 128 ? 4.8 : 5.6) + 'vh">' + (v || "") + '</i>').join(""); plScore(score); };
+      const lines = d => { const L = []; for (let k = 0; k < 4; k++) { let l = d === "L" || d === "R" ? [0, 1, 2, 3].map(c => k * 4 + c) : [0, 1, 2, 3].map(r => r * 4 + k); if (d === "R" || d === "D") l.reverse(); L.push(l); } return L; };
+      const canMove = () => b.some(v => !v) || b.some((v, i) => (i % 4 < 3 && v === b[i + 1]) || (i < 12 && v === b[i + 4]));
+      add(); add(); draw();
+      return { swipe(d) {
+        if (over) return; let moved = false; merged = new Set(); nu = -1;
+        lines(d).forEach(l => {
+          const vals = l.map(i => b[i]).filter(Boolean), out = [];
+          for (let i = 0; i < vals.length; i++) { if (vals[i] === vals[i + 1]) { out.push(vals[i] * 2); score += vals[i] * 2; merged.add(l[out.length - 1]); i++; } else out.push(vals[i]); }
+          l.forEach((idx, k) => { const v = out[k] || 0; if (b[idx] !== v) moved = true; b[idx] = v; });
+        });
+        if (!moved) return;
+        if (merged.size) blip(320 + Math.min(600, Math.max(...[...merged].map(i => b[i])) * 2), 0.09, "triangle", 0.12);
+        add(); draw();
+        if (!won && b.some(v => v >= 2048)) { won = true; toast("2048! Keep going"); }
+        if (!canMove()) { over = true; const nb = plRecord(score); plMsg(nb ? "New best!" : "No moves left", "Score " + score); }
+      } };
+    } },
+
+    /* ---------- Bubble Pop (60 s) ---------- */
+    bubbles: { name: "Bubble Pop", bestFmt: v => v, bestTxt: v => "Best " + v, start() {
+      const { x, W, H } = mkCanvas();
+      const HUES = [190, 280, 330, 45, 140, 215];
+      let bubs = [], parts = [], score = 0, left = 60, last = 0, spawn = 0, combo = 0, comboT = 0, done = false, rings = [];
+      const newBub = () => { const r = (0.045 + Math.random() * 0.06) * Math.min(W, H), gold = Math.random() < 0.06;
+        bubs.push({ x: r + Math.random() * (W - 2 * r), y: H + r, r, vy: (40 + Math.random() * 60) * (1 + (60 - left) / 70), ph: Math.random() * 6, h: gold ? 48 : HUES[Math.random() * HUES.length | 0], gold }); };
+      const frame = ts => {
+        pl.raf = requestAnimationFrame(frame);
+        const dt = last ? Math.min(0.05, (ts - last) / 1000) : 0.016; last = ts;
+        if (!done) { left -= dt; comboT -= dt; if (comboT <= 0) combo = 0;
+          spawn -= dt; if (spawn <= 0) { newBub(); spawn = Math.max(0.18, 0.6 - (60 - left) / 130); }
+          if (left <= 0) { left = 0; done = true; const nb = plRecord(score); plMsg(nb ? "New best!" : "Time's up", score + " bubbles popped"); } }
+        const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#0b1530"); bg.addColorStop(1, "#1d0b33");
+        x.fillStyle = bg; x.fillRect(0, 0, W, H);
+        bubs = bubs.filter(b => { b.y -= b.vy * dt; b.ph += dt * 1.6; return b.y + b.r > -10; });
+        bubs.forEach(b => {
+          const bx = b.x + Math.sin(b.ph) * b.r * 0.25, g = x.createRadialGradient(bx - b.r * .35, b.y - b.r * .4, b.r * .1, bx, b.y, b.r);
+          g.addColorStop(0, "rgba(255,255,255,.85)"); g.addColorStop(.25, "hsla(" + b.h + ",95%,75%,.35)"); g.addColorStop(1, "hsla(" + b.h + ",95%,60%,.12)");
+          x.fillStyle = g; x.beginPath(); x.arc(bx, b.y, b.r, 0, 7); x.fill();
+          x.strokeStyle = b.gold ? "rgba(255,215,90,.95)" : "hsla(" + b.h + ",95%,80%,.7)"; x.lineWidth = b.gold ? 3 : 1.6; x.stroke();
+          b.dx = bx;
+        });
+        parts = parts.filter(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; p.l -= dt * 1.8; return p.l > 0; });
+        parts.forEach(p => { x.fillStyle = "hsla(" + p.h + ",95%,72%," + p.l + ")"; x.beginPath(); x.arc(p.x, p.y, 3 * p.l + 1, 0, 7); x.fill(); });
+        rings = rings.filter(r => { r.t += dt * 2.5; return r.t < 1; });
+        rings.forEach(r => { x.strokeStyle = "hsla(" + r.h + ",95%,80%," + (1 - r.t) + ")"; x.lineWidth = 2; x.beginPath(); x.arc(r.x, r.y, r.r * (1 + r.t * .8), 0, 7); x.stroke();
+          if (r.txt) { x.fillStyle = "rgba(255,255,255," + (1 - r.t) + ")"; x.font = "700 " + (H * .04) + "px sans-serif"; x.textAlign = "center"; x.fillText(r.txt, r.x, r.y - r.t * 30); } });
+        // timer bar + countdown
+        x.fillStyle = "rgba(255,255,255,.12)"; x.fillRect(W * .2, 16, W * .6, 6);
+        x.fillStyle = left < 10 ? "#f87171" : "#67e8f9"; x.fillRect(W * .2, 16, W * .6 * (left / 60), 6);
+        x.fillStyle = "rgba(255,255,255,.8)"; x.font = "600 " + (H * .035) + "px sans-serif"; x.textAlign = "center"; x.fillText(Math.ceil(left) + "s" + (combo > 2 ? "  ·  combo ×" + combo : ""), W / 2, 48);
+      };
+      pl.raf = requestAnimationFrame(frame);
+      return { down(px, py) {
+        if (done) return;
+        for (let i = bubs.length - 1; i >= 0; i--) { const b = bubs[i];
+          if (Math.hypot(px - (b.dx || b.x), py - b.y) <= b.r * 1.1) {
+            bubs.splice(i, 1); combo++; comboT = 0.9;
+            const pts = (b.gold ? 5 : 1) + (combo > 4 ? 1 : 0); score += pts; plScore(score);
+            for (let k = 0; k < 14; k++) { const a = Math.random() * 7, v = 80 + Math.random() * 160; parts.push({ x: b.dx || b.x, y: b.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 1, h: b.h }); }
+            rings.push({ x: b.dx || b.x, y: b.y, r: b.r, t: 0, h: b.h, txt: pts > 1 ? "+" + pts : "" });
+            blip(900 - b.r * 4, 0.07, "sine", 0.2); return; } }
+        combo = 0;
+      } };
+    } },
+
+    /* ---------- Snake ---------- */
+    snake: { name: "Snake", scoreLabel: "Length", bestFmt: v => v, bestTxt: v => "Best " + v, start() {
+      const { x, W, H } = mkCanvas(), COLS = 26, ROWS = Math.max(10, Math.round(COLS * H / W)), cs = Math.min(W / COLS, H / ROWS);
+      const ox = (W - cs * COLS) / 2, oy = (H - cs * ROWS) / 2;
+      let sn = [{ x: 6, y: ROWS >> 1 }, { x: 5, y: ROWS >> 1 }, { x: 4, y: ROWS >> 1 }], dir = "R", nd = "R", food, dead = false, speed = 140, started = false;
+      const place = () => { do { food = { x: Math.random() * COLS | 0, y: Math.random() * ROWS | 0 }; } while (sn.some(p => p.x === food.x && p.y === food.y)); };
+      place(); plScore(sn.length);
+      const draw = () => {
+        x.fillStyle = "#07170f"; x.fillRect(0, 0, W, H);
+        x.fillStyle = "rgba(74,222,128,.05)"; for (let i = 0; i < COLS; i++) for (let j = 0; j < ROWS; j++) if ((i + j) % 2) x.fillRect(ox + i * cs, oy + j * cs, cs, cs);
+        x.strokeStyle = "rgba(74,222,128,.35)"; x.lineWidth = 2; x.strokeRect(ox, oy, cs * COLS, cs * ROWS);
+        const fx = ox + (food.x + .5) * cs, fy = oy + (food.y + .5) * cs, g = x.createRadialGradient(fx, fy, 0, fx, fy, cs * 1.4);
+        g.addColorStop(0, "rgba(251,113,133,.9)"); g.addColorStop(1, "rgba(251,113,133,0)"); x.fillStyle = g; x.fillRect(fx - cs * 1.5, fy - cs * 1.5, cs * 3, cs * 3);
+        x.fillStyle = "#fb7185"; x.beginPath(); x.arc(fx, fy, cs * .38, 0, 7); x.fill();
+        sn.forEach((p, i) => { const t = i / sn.length; x.fillStyle = "hsl(" + (140 - t * 40) + ",75%," + (58 - t * 20) + "%)";
+          const pad2 = cs * .08; x.beginPath(); (x.roundRect ? x.roundRect(ox + p.x * cs + pad2, oy + p.y * cs + pad2, cs - 2 * pad2, cs - 2 * pad2, cs * .3) : x.rect(ox + p.x * cs + pad2, oy + p.y * cs + pad2, cs - 2 * pad2, cs - 2 * pad2)); x.fill(); });
+        const h = sn[0]; x.fillStyle = "#052e16"; x.beginPath(); x.arc(ox + (h.x + .5) * cs, oy + (h.y + .5) * cs, cs * .12, 0, 7); x.fill();
+        if (!started) { x.fillStyle = "rgba(255,255,255,.85)"; x.font = "600 " + (H * .045) + "px sans-serif"; x.textAlign = "center"; x.fillText("Swipe to start", W / 2, H / 2 - cs * 2); }
+      };
+      const step = () => {
+        if (dead || !started) return;
+        dir = nd; const h = { x: sn[0].x + (dir === "R") - (dir === "L"), y: sn[0].y + (dir === "D") - (dir === "U") };
+        if (h.x < 0 || h.y < 0 || h.x >= COLS || h.y >= ROWS || sn.some(p => p.x === h.x && p.y === h.y)) {
+          dead = true; blip(140, .3, "sawtooth", .15); draw(); const nb = plRecord(sn.length); plMsg(nb ? "New best!" : "Game over", "Length " + sn.length); return; }
+        sn.unshift(h);
+        if (h.x === food.x && h.y === food.y) { place(); blip(660, .08, "square", .08); plScore(sn.length);
+          if (speed > 70) { speed -= 4; clearInterval(pl.loop); pl.loop = setInterval(step, speed); pl.timers.push(pl.loop); } }
+        else sn.pop();
+        draw();
+      };
+      pl.loop = setInterval(step, speed); pl.timers.push(pl.loop); draw();
+      const opp = { L: "R", R: "L", U: "D", D: "U" };
+      return { swipe(d) { if (dead) return; if (!started) { started = true; if (d === "L") d = "R"; } if (d !== opp[dir]) nd = d; } };
+    } },
+
+    /* ---------- Pairs (memory) ---------- */
+    memory: { name: "Pairs", scoreLabel: "Moves", lowWins: true, bestFmt: v => v, bestTxt: v => "Best " + v + " moves", start() {
+      const G = [["★", "#f59e0b"], ["♥", "#ef4444"], ["♦", "#ec4899"], ["♣", "#22c55e"], ["♠", "#6366f1"], ["●", "#06b6d4"], ["▲", "#a855f7"], ["■", "#f97316"]];
+      const deck = G.concat(G).map((g, i) => ({ g, k: i % 8 })).sort(() => Math.random() - .5);
+      const el = document.createElement("div"); el.className = "mem"; plBody.appendChild(el);
+      el.innerHTML = deck.map((c, i) => '<div class="mc" data-i="' + i + '"><b>?</b><i style="color:' + c.g[1] + '">' + c.g[0] + '</i></div>').join("");
+      let open = [], moves = 0, found = 0, lock = false;
+      el.addEventListener("click", e => {
+        const c = e.target.closest(".mc"); if (!c || lock || c.classList.contains("open")) return;
+        c.classList.add("open"); open.push(c); blip(520, .05, "sine", .1);
+        if (open.length < 2) return;
+        moves++; plScore(moves);
+        const [a, b] = open, same = deck[+a.dataset.i].k === deck[+b.dataset.i].k; open = [];
+        if (same) { a.classList.add("done"); b.classList.add("done"); found++; blip(880, .12, "triangle", .14);
+          if (found === 8) { const nb = plRecord(moves); setTimeout(() => plMsg(nb ? "New best!" : "All pairs found", moves + " moves"), 400); } }
+        else { lock = true; pl.timers.push(setTimeout(() => { a.classList.remove("open"); b.classList.remove("open"); lock = false; }, 750)); }
+      });
+      return {};
+    } }
+  };
 
   /* ================= Ambient sounds (generated on the Echo – no downloads) ================= */
   const snd = { kind: "", nodes: [], gain: null, timers: [], stopAt: 0, vol: +(LS("snVol") || 60) };
@@ -2640,7 +2903,7 @@
   // Confirm before any reset
   const RESETS = {
     all: ["Reset all logins?", "Spotify, the calendar passcode, the trains API key and the GitHub token will be removed from this Echo. You'll need to enter them again.", () => LOGINS.forEach(clearLogin)],
-    streaks: ["Reset game streaks?", "Your Krillion and Wordle streaks and best scores go back to 0.", () => { SS("game:krillion", null); SS("game:wordle", null); renderGames(); }],
+    streaks: ["Reset game streaks?", "Your Krillion, Wordle and Chainle streaks and your 2048, Bubble Pop, Snake and Pairs best scores go back to 0.", () => { ["krillion", "wordle", "chainle"].forEach(g => SS("game:" + g, null)); Object.keys(PLAY).forEach(g => SS("best:" + g, null)); renderGames(); }],
     timers: ["Reset timers & alarm?", "Any running Pomodoro, timer, alarm or sleep timer will be stopped and cleared.", () => { tm = tmDefault(); saveTm(); renderTimers(); sleepAt = 0; renderSleep(); }],
     settings: ["Reset dashboard settings?", "Auto-scroll, theme and display settings go back to the defaults. Logins are kept.", () => { cfg = Object.assign({}, CFG_DEFAULT, { pages: [0, 1, 2, 3] }); saveCfg(); stopAuto(); setTheme("dark", true); $("ss").hidden = false; }],
     everything: ["Reset everything?", "This clears every login, setting, streak, timer and saved song on this Echo, then reloads the page. Your GitHub files aren't touched.", () => { localStorage.clear(); setTimeout(() => location.reload(), 600); }]
@@ -2700,6 +2963,7 @@
     t.addEventListener("contextmenu", e => e.preventDefault());
     t.addEventListener("click", e => { if (longed) { longed = false; e.preventDefault(); return; } powerOff(); });
   })();
+  renderGames();
   renderSleep();
   applyAutoTheme();
   if (cfg.autoOn) startAuto(false);
