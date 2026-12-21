@@ -28,7 +28,7 @@
   #pager { display:flex; height:100%; overflow-x:auto; overflow-y:hidden;
     scroll-snap-type:x mandatory; scrollbar-width:none; }
   #pager::-webkit-scrollbar { display:none; }
-  .page { flex:0 0 100vw; height:100%; scroll-snap-align:start; scroll-snap-stop:always;
+  .page { position:relative; flex:0 0 100vw; min-width:0; max-width:100vw; height:100%; scroll-snap-align:start; scroll-snap-stop:always;
     padding:2.4vh 2.4vw 5vh; display:flex; flex-direction:column; gap:2.4vh; }
 
   #dots { position:fixed; left:50%; bottom:1.5vh; transform:translateX(-50%); display:flex; gap:1vw; z-index:3; }
@@ -37,50 +37,111 @@
 
   /* Clock */
   header { display:flex; align-items:flex-end; justify-content:space-between; padding:0 1vw; }
-  #clock { display:flex; align-items:flex-start; line-height:.9; font-weight:200; font-size:14vh;
+  #clock { display:flex; align-items:flex-start; line-height:.9; font-weight:200; font-size:13vh;
     letter-spacing:-.04em; font-variant-numeric:tabular-nums; cursor:pointer; }
   #clock .digits { background:linear-gradient(180deg, var(--clockA) 30%, var(--clockB));
     -webkit-background-clip:text; background-clip:text; color:transparent; }
   #clock .colon { animation:blink 2s steps(1) infinite; margin:0 .02em; }
-  #ss { font-size:3.6vh; font-weight:500; letter-spacing:.05em; color:var(--accent);
-    margin:1.6vh 0 0 1vw; font-variant-numeric:tabular-nums; }
+  #ss { font-size:3.4vh; font-weight:500; letter-spacing:.05em; color:var(--accent);
+    margin:1.4vh 0 0 1vw; font-variant-numeric:tabular-nums; }
   @keyframes blink { 50% { opacity:.25; } }
   #dateBox { text-align:right; padding-bottom:1.2vh; cursor:pointer; }
   #dow { font-size:2.3vh; font-weight:700; letter-spacing:.32em; text-transform:uppercase;
     background:linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip:text;
     background-clip:text; color:transparent; }
-  #dmy { font-size:4.4vh; font-weight:300; margin-top:.6vh; }
+  #dmy { font-size:4.2vh; font-weight:300; margin-top:.6vh; }
   #dateBox::after { content:""; display:block; height:3px; width:40%; margin:1vh 0 0 auto; border-radius:3px;
     background:linear-gradient(90deg, var(--accent), var(--accent2)); }
 
-  /* Tiles */
+  /* Overview */
+  #home { gap:2vh; }
+  .ov { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.2fr); gap:1.4vw; }
+  .card { position:relative; overflow:hidden; border-radius:24px; background:var(--card); border:1px solid var(--line);
+    padding:2.2vh 1.5vw; display:flex; flex-direction:column; gap:1.1vh; text-align:left; min-height:0; min-width:0;
+    box-shadow:0 1.4vh 3vh -2.2vh #0008; transition:transform .1s; }
+  .card:active { transform:scale(.98); }
+  .lbl { font-size:1.75vh; font-weight:700; letter-spacing:.22em; text-transform:uppercase; color:var(--muted);
+    display:flex; align-items:center; gap:.7vw; }
+  .lbl i { width:1vh; height:1vh; border-radius:50%; background:var(--accent); box-shadow:0 0 1.2vh var(--accent); }
+  .ne-card::before { content:""; position:absolute; inset:0; pointer-events:none;
+    background:radial-gradient(circle at 0% 0%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 60%); }
+  .ne-time { font-size:2.3vh; font-weight:600; color:var(--accent); font-variant-numeric:tabular-nums; position:relative; }
+  .ne-title { font-size:3.3vh; font-weight:600; line-height:1.15; overflow:hidden; overflow-wrap:anywhere; position:relative;
+    display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; }
+  .ne-loc { font-size:1.9vh; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; position:relative; }
+  .ne-count { margin-top:auto; font-size:5.6vh; font-weight:200; letter-spacing:-.02em; line-height:1; position:relative;
+    background:linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .ne-next { font-size:1.8vh; color:var(--muted); border-top:1px solid var(--line); padding-top:1vh; position:relative;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .nw-ov { display:flex; flex-direction:column; gap:1.1vh; flex:1; min-height:0; }
+  .nw-it { display:flex; gap:1vw; align-items:center; min-height:0; animation:fadeUp .5s both; }
+  .nw-th { flex:0 0 auto; width:11vh; height:8vh; border-radius:12px; background:var(--card2) center/cover no-repeat; }
+  .nw-tx { min-width:0; }
+  .nw-tt { font-size:2.05vh; font-weight:600; line-height:1.2; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+  .nw-ago { font-size:1.6vh; color:var(--muted); margin-top:.4vh; }
+  .nw-empty { color:var(--muted); font-size:2.2vh; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(1vh); } to { opacity:1; transform:none; } }
+
+  .quick { flex:0 0 13vh; display:flex; gap:.9vw; min-height:0; min-width:0; }
+  .qbtn { position:relative; overflow:hidden; flex:1; min-width:0; border-radius:20px; display:flex; align-items:center; gap:.9vw;
+    padding:0 .9vw; color:#fff; background:linear-gradient(150deg, var(--c1), var(--c2)); font-size:2.2vh; font-weight:600;
+    box-shadow:0 1.2vh 2.6vh -1.6vh var(--c2), inset 0 1px 0 #ffffff38; transition:transform .1s, filter .1s; }
+  .qbtn::before { content:""; position:absolute; inset:0; pointer-events:none; background:radial-gradient(circle at 100% 0%, #ffffff35, transparent 60%); }
+  .qbtn:active { transform:scale(.95); filter:brightness(1.15); }
+  .qbtn .qi { flex:0 0 auto; width:5.4vh; height:5.4vh; border-radius:30%; background:#ffffff26; display:grid; place-items:center; }
+  .qbtn svg { width:62%; height:62%; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .qbtn span:last-child { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; position:relative; }
+  .qbtn.gear { flex:0 0 10vh; justify-content:center; padding:0; background:var(--card); color:var(--text); border:1px solid var(--line); box-shadow:none; }
+  .qbtn.gear .qi { background:transparent; }
+  .qclock { flex:0 0 auto; display:flex; align-items:center; gap:1vw; padding:0 1.4vw; border-radius:20px; background:var(--card);
+    border:1px solid var(--accent); box-shadow:0 0 2.4vh -0.6vh var(--accent); min-width:16vw; text-align:left; }
+  .qclock svg { width:7vh; height:7vh; flex:0 0 auto; }
+  .qclock .ql { font-size:1.7vh; color:var(--muted); font-weight:700; letter-spacing:.14em; text-transform:uppercase; }
+  .qclock .qt { font-size:3.8vh; font-weight:300; font-variant-numeric:tabular-nums; line-height:1; }
+
+  /* Tiles (apps page) */
+  .apps-top { display:flex; align-items:baseline; justify-content:space-between; padding:0 1vw; }
+  .apps-title { font-size:5.4vh; font-weight:600; letter-spacing:-.02em; }
+  .apps-time { font-size:3.4vh; font-weight:300; color:var(--muted); font-variant-numeric:tabular-nums; }
   main { flex:1; display:grid; grid-template-columns:repeat(4,1fr); grid-template-rows:repeat(2,1fr);
     gap:2vh 1.4vw; min-height:0; }
   .tile { position:relative; overflow:hidden; border-radius:26px; color:#fff;
     background:linear-gradient(150deg, var(--c1), var(--c2));
     box-shadow:0 1.4vh 3.2vh -1.6vh var(--c2), inset 0 1px 0 #ffffff38;
     display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-end;
-    padding:2.6vh 1.8vw; gap:.6vh; text-align:left; transition:transform .1s, filter .1s; }
+    padding:2.6vh 1.8vw; gap:.6vh; text-align:left; transition:transform .1s, filter .1s; min-width:0; }
   .tile::before { content:""; position:absolute; inset:0; pointer-events:none;
     background:radial-gradient(circle at 100% 0%, #ffffff40, transparent 55%); }
   .tile::after { content:""; position:absolute; width:26vh; height:26vh; right:-9vh; bottom:-11vh;
     border-radius:50%; border:2.4vh solid #ffffff12; pointer-events:none; }
   .tile:active { transform:scale(.96); filter:brightness(1.15); }
   .tile .ic { width:9.5vh; height:9.5vh; border-radius:30%; background:#ffffff26; display:grid; place-items:center;
-    margin-bottom:auto; box-shadow:inset 0 1px 0 #ffffff40; }
+    margin-bottom:auto; box-shadow:inset 0 1px 0 #ffffff40; position:relative; }
   .tile svg { width:60%; height:60%; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
   .tile .name { font-size:3.7vh; font-weight:600; letter-spacing:-.01em; position:relative; }
-  .tile .hint { font-size:2.1vh; opacity:.8; position:relative; }
-  .tile.big { grid-row:span 2; }
-  .tile.big .ic { width:13vh; height:13vh; }
-  .tile.big .name { font-size:5vh; }
+  .tile .hint { font-size:2.1vh; opacity:.85; position:relative; font-variant-numeric:tabular-nums; }
   .spotify  { --c1:#22d465; --c2:#0a5a2b; }
   .sleep    { --c1:#6d5dfc; --c2:#211b5c; }
   .chatgpt  { --c1:#16b99a; --c2:#0b4d45; }
   .youtube  { --c1:#ff4d4d; --c2:#7d1111; }
   .netflix  { --c1:#e50914; --c2:#2a0204; }
-  .weather  { --c1:#4db2ff; --c2:#173f74; grid-column:span 2; display:grid; grid-template-columns:1fr auto;
-    grid-template-rows:1fr auto; align-items:center; column-gap:2vw; transition:background .6s, transform .1s, filter .1s; }
+  .claude   { --c1:#e39264; --c2:#7a3518; }
+  .timer    { --c1:#ffae57; --c2:#c2365a; }
+  .newsc    { --c1:#bb1919; --c2:#3a0808; }
+  .news-tile { grid-column:span 2; justify-content:flex-end; padding:0; }
+  .news-tile .nt-img { position:absolute; inset:0; background:center/cover no-repeat; transition:opacity .8s; }
+  .news-tile .nt-shade { position:absolute; inset:0; background:linear-gradient(180deg, #0000 15%, #000b 75%, #000e); }
+  .news-tile .nt-body { position:relative; padding:2.4vh 1.8vw; display:flex; flex-direction:column; gap:.8vh; width:100%; animation:fadeUp .6s both; }
+  .chip { align-self:flex-start; font-size:1.6vh; font-weight:800; letter-spacing:.18em; padding:.6vh .8vw; border-radius:8px; background:#bb1919; color:#fff; }
+  .news-tile .nt-title { font-size:3.2vh; font-weight:700; line-height:1.15; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+  .news-tile .nt-ago { font-size:1.8vh; opacity:.8; }
+
+  /* Weather (overview card) */
+  .weather { gap:1.6vh; --c1:#4db2ff; --c2:#173f74; color:#fff; border:0; background:linear-gradient(150deg, var(--c1), var(--c2));
+    box-shadow:0 1.4vh 3.2vh -1.6vh var(--c2), inset 0 1px 0 #ffffff38; justify-content:flex-start; transition:background .6s, transform .1s; }
+  .weather::before { content:""; position:absolute; inset:0; pointer-events:none; background:radial-gradient(circle at 100% 0%, #ffffff40, transparent 55%); }
+  .weather .lbl { color:#ffffffcc; position:relative; }
+  .weather .lbl i { background:#fff; box-shadow:0 0 1.2vh #fff; }
   .wx-clear-day   { --c1:#ffc56b; --c2:#f0743e; }
   .wx-clear-night { --c1:#3c4fb5; --c2:#0e1440; }
   .wx-partly-day  { --c1:#69c0ff; --c2:#2c6db5; }
@@ -90,24 +151,24 @@
   .wx-rain        { --c1:#5b86c4; --c2:#1b2f52; }
   .wx-snow        { --c1:#a9d4f5; --c2:#4f7fae; }
   .wx-storm       { --c1:#6c5aa8; --c2:#1d1638; }
-  .wx-main { display:flex; align-items:center; gap:1.6vw; position:relative; z-index:1; }
-  .wx-ic { width:15vh; height:15vh; flex:0 0 auto; filter:drop-shadow(0 .8vh 1.6vh #0004); }
+  .wx-main { display:flex; align-items:center; gap:1.4vw; position:relative; z-index:1; margin-top:2vh; }
+  .wx-ic { width:12vh; height:12vh; flex:0 0 auto; filter:drop-shadow(0 .8vh 1.6vh #0004); }
   .wx-ic svg, .wx-h svg, .wxd svg { width:100%; height:100%; }
-  .weather .wx-ic svg { stroke-width:1.5; }
-  .wx-temp { font-size:11vh; font-weight:200; line-height:.9; letter-spacing:-.04em; }
-  .wx-cond { font-size:2.8vh; font-weight:600; margin-top:.6vh; }
-  .wx-meta { grid-column:1 / -1; font-size:2.1vh; opacity:.9; position:relative; z-index:1; align-self:end; }
-  .wx-hours { display:flex; gap:.6vw; position:relative; z-index:1; }
-  .wx-h { display:flex; flex-direction:column; align-items:center; gap:.5vh; padding:1.2vh .7vw;
-    background:#ffffff1f; border-radius:14px; min-width:6.4vw; box-shadow:inset 0 1px 0 #ffffff30; }
-  .wx-h .t { font-size:1.8vh; opacity:.85; }
-  .wx-h .i { width:4.6vh; height:4.6vh; }
-  .wx-h .d { font-size:2.4vh; font-weight:600; }
+  .wx-temp { font-size:9vh; font-weight:200; line-height:.9; letter-spacing:-.04em; }
+  .wx-cond { font-size:2.4vh; font-weight:600; margin-top:.6vh; }
+  .wx-meta { font-size:1.9vh; opacity:.9; position:relative; z-index:1; }
+  .wx-hours { display:flex; gap:.5vw; position:relative; z-index:1; margin-top:auto; }
+  .wx-h { flex:1; display:flex; flex-direction:column; align-items:center; gap:.4vh; padding:1vh .4vw;
+    background:#ffffff1f; border-radius:14px; box-shadow:inset 0 1px 0 #ffffff30; }
+  .wx-h .t { font-size:1.7vh; opacity:.85; }
+  .wx-h .i { width:4.2vh; height:4.2vh; }
+  .wx-h .d { font-size:2.3vh; font-weight:600; }
   .wx-h .p { font-size:1.5vh; opacity:.8; min-height:1.8vh; }
 
-  /* Weather forecast sheet */
-  #wxSheet { position:fixed; inset:0; z-index:15; color:#fff; padding:3vh 3vw; display:flex; flex-direction:column; gap:2vh;
-    background:linear-gradient(160deg, var(--c1), var(--c2)); overflow:hidden; }
+  /* Sheets (weather / timer / news) */
+  .sheet { position:fixed; inset:0; z-index:15; padding:3vh 3vw; display:flex; flex-direction:column; gap:2vh; overflow:hidden; }
+  .sheet-x { flex:0 0 auto; width:8vh; height:8vh; border-radius:50%; background:#ffffff26; font-size:4vh; line-height:1; }
+  #wxSheet { color:#fff; background:linear-gradient(160deg, var(--c1), var(--c2)); }
   #wxSheet .top { display:flex; align-items:center; justify-content:space-between; gap:2vw; }
   #wxSheet .now { display:flex; align-items:center; gap:2vw; }
   #wxSheet .now .wx-ic { width:17vh; height:17vh; }
@@ -115,7 +176,6 @@
   #wxSheet .place { font-size:2.2vh; letter-spacing:.3em; text-transform:uppercase; opacity:.85; font-weight:700; }
   #wxSheet .desc { font-size:3vh; font-weight:600; margin-top:.6vh; }
   #wxSheet .sub { font-size:2.1vh; opacity:.85; margin-top:.4vh; }
-  #wxClose { width:8vh; height:8vh; border-radius:50%; background:#ffffff26; font-size:4vh; line-height:1; color:#fff; }
   #wxSheet .hrs { display:flex; gap:.8vw; overflow-x:auto; scrollbar-width:none; flex:0 0 auto; }
   #wxSheet .hrs::-webkit-scrollbar { display:none; }
   #wxSheet .hrs .wx-h { min-width:7vw; flex:0 0 auto; }
@@ -127,10 +187,82 @@
   .wxd .lo { opacity:.75; text-align:right; }
   .wxd .rng { height:.9vh; border-radius:1vh; background:#ffffff2a; position:relative; }
   .wxd .rng i { position:absolute; top:0; bottom:0; border-radius:1vh; background:linear-gradient(90deg,#9fe0ff,#ffd166); }
-  .settings { --c1:#8a96a8; --c2:#2a3039; }
+
+  /* Timer sheet */
+  #tmSheet { background:radial-gradient(circle at 15% 10%, var(--glow1), transparent 50%),
+    radial-gradient(circle at 90% 100%, var(--glow2), transparent 50%), var(--bg); color:var(--text);
+    --t1:var(--accent); --t2:var(--accent2); }
+  #tmSheet.m-break { --t1:#34d399; --t2:#0ea5e9; }
+  #tmSheet.m-timer { --t1:#ffae57; --t2:#f2557a; }
+  #tmSheet.m-alarm { --t1:#f472b6; --t2:#a78bfa; }
+  .tm-top { display:flex; align-items:center; justify-content:space-between; }
+  .tm-top .sheet-x { background:var(--card); border:1px solid var(--line); }
+  .tm-body { flex:1; min-height:0; display:grid; grid-template-columns:1fr 1fr; gap:3vw; align-items:center; }
+  .tm-ringbox { position:relative; height:min(62vh, 44vw); aspect-ratio:1; justify-self:center; }
+  .tm-ringbox svg { width:100%; height:100%; transform:rotate(-90deg); filter:drop-shadow(0 0 2vh color-mix(in srgb, var(--t1) 45%, transparent)); }
+  .tm-ringbox .bgc { fill:none; stroke:var(--line); stroke-width:5; }
+  .tm-ringbox .arc { fill:none; stroke:url(#tmGrad); stroke-width:5; stroke-linecap:round; transition:stroke-dashoffset .3s linear; }
+  .tm-center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1vh; text-align:center; }
+  .tm-phase { font-size:2.2vh; font-weight:700; letter-spacing:.26em; text-transform:uppercase; color:var(--t1); }
+  .tm-time { font-size:11vh; font-weight:200; letter-spacing:-.03em; line-height:1; font-variant-numeric:tabular-nums; }
+  .tm-sub { font-size:2vh; color:var(--muted); min-height:2.4vh; }
+  .tm-panel { display:flex; flex-direction:column; gap:2.2vh; }
+  .tm-row { display:flex; gap:1vw; flex-wrap:wrap; }
+  .tm-btn { padding:2vh 2vw; border-radius:16px; background:var(--card); border:1px solid var(--line); font-size:2.6vh; font-weight:600; }
+  .tm-btn.main { background:linear-gradient(135deg, var(--t1), var(--t2)); color:#fff; border:0; min-width:14vw;
+    box-shadow:0 1.4vh 3vh -1.4vh var(--t1); }
+  .tm-btn:active { filter:brightness(1.2); transform:scale(.97); }
+  .tm-dots { display:flex; gap:1vw; }
+  .tm-dots i { width:2.4vh; height:2.4vh; border-radius:50%; border:2px solid var(--t1); }
+  .tm-dots i.on { background:linear-gradient(135deg, var(--t1), var(--t2)); border-color:transparent; }
+  .tm-set { display:flex; align-items:center; gap:1vw; font-size:2.4vh; color:var(--muted); }
+  .tm-set span:first-child { min-width:7vw; }
+  .tm-set button { width:6vh; height:6vh; border-radius:50%; background:var(--card); border:1px solid var(--line); font-size:3vh; color:var(--text); }
+  .tm-set b { min-width:5vw; text-align:center; color:var(--text); font-size:3.4vh; font-weight:500; }
+  .tm-presets { display:grid; grid-template-columns:repeat(3,1fr); gap:1vh .8vw; }
+  .tm-presets button { padding:1.8vh 0; border-radius:14px; background:var(--card); border:1px solid var(--line); font-size:2.6vh; font-weight:600; }
+  .tm-presets button:active { background:var(--card2); }
+  .al-set { display:flex; align-items:center; gap:1.4vw; }
+  .al-col { display:flex; flex-direction:column; align-items:center; gap:1vh; }
+  .al-col button { width:9vh; height:6vh; border-radius:14px; background:var(--card); border:1px solid var(--line); font-size:2.6vh; }
+  .al-col b, .al-colon { font-size:9vh; font-weight:200; font-variant-numeric:tabular-nums; line-height:1; }
+  .al-status { font-size:2.3vh; color:var(--muted); }
+
+  /* News sheet */
+  #nwSheet { background:radial-gradient(circle at 10% 0%, #bb191933, transparent 45%), var(--bg); color:var(--text); }
+  .nw-top { display:flex; align-items:center; gap:1.4vw; }
+  .nw-top h2 { margin:0; font-size:4.6vh; font-weight:600; letter-spacing:-.02em; margin-right:auto; }
+  .nw-top .sheet-x { background:var(--card); border:1px solid var(--line); }
+  .nw-cats { display:flex; gap:.6vw; }
+  .nw-cats button { padding:1.1vh 1.4vw; border-radius:999px; background:var(--card); border:1px solid var(--line); font-size:2.1vh; font-weight:600; color:var(--muted); }
+  .nw-cats button.on { background:#bb1919; color:#fff; border-color:#bb1919; }
+  .nw-body { flex:1; min-height:0; display:grid; grid-template-columns:1.25fr 1fr; gap:1.6vw; }
+  .nw-feat { position:relative; overflow:hidden; border-radius:24px; background:#222 center/cover no-repeat; color:#fff;
+    display:flex; flex-direction:column; justify-content:flex-end; }
+  .nw-feat::before { content:""; position:absolute; inset:0; background:linear-gradient(180deg,#0000 20%,#000c 70%,#000e); }
+  .nw-feat > * { position:relative; }
+  .nw-feat .in { padding:3vh 2vw; display:flex; flex-direction:column; gap:1.2vh; animation:fadeUp .5s both; }
+  .nw-feat h3 { margin:0; font-size:4vh; line-height:1.15; font-weight:700; }
+  .nw-feat p { margin:0; font-size:2.3vh; line-height:1.4; opacity:.88; }
+  .nw-feat .meta { display:flex; align-items:center; gap:1vw; font-size:1.9vh; opacity:.85; }
+  .nw-open { margin-left:auto; padding:1.2vh 1.4vw; border-radius:12px; background:#ffffff26; font-size:2vh; font-weight:600; color:#fff; }
+  .nw-list { min-height:0; overflow-y:auto; display:flex; flex-direction:column; gap:.8vh; }
+  .nw-row { flex-shrink:0; display:flex; gap:1vw; align-items:center; padding:1vh .8vw; border-radius:16px; background:var(--card);
+    border:1px solid var(--line); text-align:left; }
+  .nw-row.on { border-color:#bb1919; box-shadow:inset 4px 0 0 #bb1919; }
+  .nw-row .nw-th { width:12vh; height:8.5vh; }
+
+  /* Ring (timer done) */
+  #ringOv { position:fixed; inset:0; z-index:40; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2vh;
+    color:#fff; text-align:center; background:radial-gradient(circle at 50% 45%, #f2557a, #6d28d9 55%, #0b0620); animation:ringPulse 1.2s ease-in-out infinite; }
+  #ringOv .rt { font-size:9vh; font-weight:300; letter-spacing:-.02em; }
+  #ringOv .rs { font-size:3vh; opacity:.9; }
+  #ringOv .rh { font-size:2vh; opacity:.7; margin-top:3vh; letter-spacing:.2em; text-transform:uppercase; }
+  @keyframes ringPulse { 50% { filter:brightness(1.25) saturate(1.2); } }
 
   /* Now playing */
   #np { flex-direction:row; align-items:center; gap:4vw; padding:4vh 4vw 6vh; }
+  #npTap { position:absolute; left:0; right:0; top:0; height:15vh; z-index:2; }
   #art { height:66vh; aspect-ratio:1; border-radius:22px; background:var(--card2) center/cover no-repeat; flex:0 0 auto;
     box-shadow:0 2vh 5vh -2vh #0008; }
   #info { flex:1; min-width:0; display:flex; flex-direction:column; gap:2.6vh; }
@@ -147,7 +279,6 @@
   .cbtn:active { filter:brightness(1.3); }
   #vol { display:flex; align-items:center; gap:1.6vw; font-size:3vh; color:var(--muted); }
   #vol input { flex:1; height:6vh; touch-action:pan-y; accent-color:var(--green); }
-
   #setup { margin:auto; max-width:70vw; display:flex; flex-direction:column; gap:2.4vh; font-size:3vh; }
   #setup h2 { margin:0; font-size:5vh; font-weight:600; }
   #setup p { margin:0; color:var(--muted); line-height:1.4; }
@@ -155,11 +286,23 @@
   #setup input { font:inherit; padding:1.6vh 1.4vw; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--text); user-select:text; }
   .primary { background:var(--green); color:#04210f; padding:2vh 2.4vw; border-radius:14px; font-size:3.2vh; font-weight:600; align-self:flex-start; }
 
-  #blackout { position:fixed; inset:0; background:#000; display:none; z-index:10; }
+  /* Visualiser */
+  #viz { position:fixed; inset:0; z-index:30; background:#05070c; color:#fff; }
+  #viz canvas { position:absolute; inset:0; width:100%; height:100%; }
+  #viz .vz-info { position:absolute; left:4vw; right:4vw; bottom:5vh; display:flex; align-items:flex-end; gap:2vw; pointer-events:none; }
+  #viz .vz-t { font-size:4.4vh; font-weight:600; letter-spacing:-.01em; text-shadow:0 .4vh 2vh #0008;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #viz .vz-a { font-size:2.6vh; opacity:.75; margin-top:.6vh; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #viz .vz-txt { min-width:0; flex:1; }
+  #viz .vz-bar { position:absolute; left:4vw; right:4vw; bottom:3vh; height:3px; border-radius:3px; background:#ffffff1f; overflow:hidden; }
+  #viz .vz-bar i { display:block; height:100%; width:0; background:linear-gradient(90deg, var(--v1, #5ac8fa), var(--v2, #a78bfa)); }
+  #vzClose { position:absolute; top:3vh; right:3vw; width:7vh; height:7vh; border-radius:50%; background:#ffffff14; color:#fff; font-size:3.4vh; opacity:.6; }
+
+  #blackout { position:fixed; inset:0; background:#000; display:none; z-index:35; }
   #blackout.on { display:block; }
   #toast { position:fixed; left:50%; top:3vh; transform:translate(-50%,-2vh); background:var(--toast); color:var(--text);
     padding:1.4vh 2.2vw; border-radius:999px; font-size:2.5vh; font-weight:500; opacity:0; transition:opacity .25s, transform .25s;
-    pointer-events:none; z-index:20; max-width:80vw; border:1px solid var(--line); box-shadow:0 1.6vh 4vh -1.6vh #0009; }
+    pointer-events:none; z-index:50; max-width:80vw; border:1px solid var(--line); box-shadow:0 1.6vh 4vh -1.6vh #0009; }
   #toast.on { opacity:1; transform:translate(-50%,0); }
 
   /* WSP calendar */
@@ -171,6 +314,7 @@
   .seg { display:flex; background:var(--card); border:1px solid var(--line); border-radius:999px; padding:.5vh; }
   .seg button { padding:1.1vh 1.8vw; border-radius:999px; font-size:2.3vh; font-weight:600; color:var(--muted); transition:background .2s, color .2s; }
   .seg button.on { background:linear-gradient(135deg, var(--accent), var(--accent2)); color:#fff; }
+  #tmSheet .seg button.on { background:linear-gradient(135deg, var(--t1), var(--t2)); }
   .pill { background:var(--card); border:1px solid var(--line); border-radius:999px; padding:1.4vh 1.8vw; font-size:2.3vh; font-weight:500; }
   .pill:active, .seg button:active { filter:brightness(1.2); }
   .cal-status { color:var(--muted); font-size:1.9vh; text-align:right; margin-top:.6vh; }
@@ -186,7 +330,6 @@
   .cal-event-location { color:var(--muted); font-size:1.9vh; margin-top:.45vh; overflow-wrap:anywhere; }
   .cal-empty { color:var(--muted); font-size:2.7vh; padding:2vh 0; }
   .cal-footer { color:var(--muted); font-size:1.8vh; }
-
   .cal-lock { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; }
   .lock-card { width:min(60vw,560px); background:var(--card); border:1px solid var(--line); border-radius:24px;
     padding:4vh 3vw; display:flex; flex-direction:column; align-items:center; gap:1.6vh; text-align:center;
@@ -202,7 +345,6 @@
     border:1px solid var(--line); background:var(--card2); color:var(--text); user-select:text; -webkit-user-select:text; }
   #lockForm .primary { background:linear-gradient(135deg, var(--accent), var(--accent2)); color:#fff; align-self:stretch; }
   .wk-nav { display:flex; align-items:center; gap:1vw; }
-  .wk-nav .label { font-size:2.6vh; font-weight:600; min-width:22vw; text-align:center; }
   .wk-nav .arrow { width:6vh; height:6vh; border-radius:50%; background:var(--card); border:1px solid var(--line); font-size:3vh; line-height:1; }
   .cal-week { flex:1; min-height:0; display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); gap:.8vw; padding-bottom:1vh; }
   .wk-col { background:var(--card); border:1px solid var(--line); border-radius:16px; display:flex; flex-direction:column; min-height:0; overflow:hidden; }
@@ -218,21 +360,57 @@
   .wk-ev-title { font-size:1.85vh; font-weight:600; line-height:1.2; overflow:hidden; overflow-wrap:anywhere;
     display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; }
   .wk-none { color:var(--muted); font-size:2vh; text-align:center; margin-top:1vh; opacity:.6; }
-  @media (max-width:700px) {
-    .cal-top { align-items:flex-start; flex-direction:column; }
-    .cal-event { grid-template-columns:1fr; gap:.5vh; }
-    .cal-status { text-align:left; }
-  }
 </style>
 </head>
 <body>
 
 <div id="pager">
+  <!-- 1. Overview -->
   <section class="page" id="home">
     <header>
       <div id="clock"><span class="digits" id="hh">--</span><span class="digits colon">:</span><span class="digits" id="mm">--</span><span id="ss">--</span></div>
       <div id="dateBox"><div id="dow"></div><div id="dmy"></div></div>
     </header>
+    <div class="ov">
+      <button class="card weather wx-cloud" id="wxTile" type="button">
+        <div class="lbl"><i></i>Weather · London</div>
+        <div class="wx-main">
+          <span class="wx-ic" id="wxIcon"></span>
+          <div><div class="wx-temp" id="wxTemp">--°</div><div class="wx-cond" id="wxCond">Loading…</div></div>
+        </div>
+        <div class="wx-meta" id="wxMeta"></div>
+        <div class="wx-hours" id="wxHours"></div>
+      </button>
+      <button class="card ne-card" id="neCard" type="button">
+        <div class="lbl"><i></i>Up next</div>
+        <div class="ne-time" id="neTime"></div>
+        <div class="ne-title" id="neTitle">Loading calendar…</div>
+        <div class="ne-loc" id="neLoc"></div>
+        <div class="ne-count" id="neCount"></div>
+        <div class="ne-next" id="neNext" hidden></div>
+      </button>
+      <button class="card" id="nwCard" type="button">
+        <div class="lbl"><i style="background:#ff4d4d;box-shadow:0 0 1.2vh #ff4d4d"></i>Headlines</div>
+        <div class="nw-ov" id="nwOv"><div class="nw-empty">Loading news…</div></div>
+      </button>
+    </div>
+    <div class="quick">
+      <button class="qbtn spotify" type="button" onclick="openApp('com.spotify.music','Spotify',null,'com.spotify.music/.MainActivity')"><span class="qi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7 9.5c3.5-1 7-.7 10 1"/><path d="M7.5 12.5c3-.8 6-.5 8.5 1"/><path d="M8 15.3c2.4-.6 4.6-.4 6.6.7"/></svg></span><span>Spotify</span></button>
+      <button class="qbtn netflix" type="button" onclick="openNetflix()"><span class="qi"><svg viewBox="0 0 24 24"><path d="M7.5 4v16M16.5 4v16M7.5 4l9 16"/></svg></span><span>Netflix</span></button>
+      <button class="qbtn chatgpt" type="button" onclick="openInBrowser('https://chatgpt.com/','ChatGPT')"><span class="qi"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></span><span>ChatGPT</span></button>
+      <button class="qbtn youtube" type="button" onclick="openApp('com.google.android.youtube','YouTube','https://m.youtube.com')"><span class="qi"><svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z"/></svg></span><span>YouTube</span></button>
+      <button class="qbtn sleep" type="button" onclick="sleepScreen()"><span class="qi"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></span><span>Sleep</span></button>
+      <button class="qbtn gear" type="button" aria-label="Settings" onclick="openApp('com.android.settings','Settings',null,'com.android.settings/.Settings')"><span class="qi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l2.1 2.1"/></svg></span></button>
+      <button class="qclock" id="qClock" type="button" hidden>
+        <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--line)" stroke-width="9"/><circle id="qArc" cx="50" cy="50" r="42" fill="none" stroke="var(--accent)" stroke-width="9" stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="263.9" transform="rotate(-90 50 50)"/></svg>
+        <div><div class="ql" id="qLabel">Focus</div><div class="qt" id="qTime">25:00</div></div>
+      </button>
+    </div>
+  </section>
+
+  <!-- 2. Apps -->
+  <section class="page" id="apps">
+    <div class="apps-top"><div class="apps-title">Apps</div><div class="apps-time" id="appsTime"></div></div>
     <main>
       <button class="tile spotify" onclick="openApp('com.spotify.music','Spotify',null,'com.spotify.music/.MainActivity')">
         <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7 9.5c3.5-1 7-.7 10 1"/><path d="M7.5 12.5c3-.8 6-.5 8.5 1"/><path d="M8 15.3c2.4-.6 4.6-.4 6.6.7"/></svg></span>
@@ -240,33 +418,28 @@
       <button class="tile netflix" onclick="openNetflix()">
         <span class="ic"><svg viewBox="0 0 24 24"><path d="M7.5 4v16M16.5 4v16M7.5 4l9 16"/></svg></span>
         <span class="name">Netflix</span><span class="hint">Films &amp; TV</span></button>
+      <button class="tile chatgpt" onclick="openInBrowser('https://chatgpt.com/','ChatGPT')">
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></span>
+        <span class="name">ChatGPT</span><span class="hint">Ask anything</span></button>
       <button class="tile youtube" onclick="openApp('com.google.android.youtube','YouTube','https://m.youtube.com')">
         <span class="ic"><svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z"/></svg></span>
         <span class="name">YouTube</span><span class="hint">Videos</span></button>
-      <button class="tile chatgpt" onclick="openApp('com.openai.chatgpt','ChatGPT','https://chatgpt.com')">
-        <span class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></span>
-        <span class="name">ChatGPT</span><span class="hint">Ask anything</span></button>
-      <button class="tile weather wx-clear-day" id="wxTile" type="button">
-        <div class="wx-main">
-          <span class="wx-ic" id="wxIcon"></span>
-          <div>
-            <div class="wx-temp" id="wxTemp">--°</div>
-            <div class="wx-cond" id="wxCond">London</div>
-          </div>
-        </div>
-        <div class="wx-meta" id="wxMeta">Loading forecast…</div>
-        <div class="wx-hours" id="wxHours"></div>
+      <button class="tile claude" onclick="openApp('com.anthropic.claude','Claude','https://claude.ai')">
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg></span>
+        <span class="name">Claude</span><span class="hint">Think it through</span></button>
+      <button class="tile timer" id="tmTile" type="button">
+        <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M9.5 3h5M12 3v3"/></svg></span>
+        <span class="name">Timer</span><span class="hint" id="tmHint">Pomodoro · Timer · Alarm</span></button>
+      <button class="tile newsc news-tile" id="ntTile" type="button">
+        <div class="nt-img" id="ntImg"></div><div class="nt-shade"></div>
+        <div class="nt-body" id="ntBody"><span class="chip">BBC NEWS</span><div class="nt-title">Loading headlines…</div></div>
       </button>
-      <button class="tile sleep" onclick="sleepScreen()">
-        <span class="ic"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></span>
-        <span class="name">Sleep</span><span class="hint">Touch to wake</span></button>
-      <button class="tile settings" onclick="openApp('com.android.settings','Settings',null,'com.android.settings/.Settings')">
-        <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l2.1 2.1"/></svg></span>
-        <span class="name">Settings</span><span class="hint">Wi-Fi, display</span></button>
     </main>
   </section>
 
+  <!-- 3. Player -->
   <section class="page" id="np">
+    <div id="npTap"></div>
     <div id="setup" hidden></div>
     <div id="player" style="display:contents" hidden>
       <div id="art"></div>
@@ -287,6 +460,7 @@
     </div>
   </section>
 
+  <!-- 4. Calendar -->
   <section class="page" id="calendar">
     <div class="cal-top">
       <div>
@@ -328,8 +502,10 @@
   </section>
 </div>
 
-<div id="dots"><i class="on"></i><i></i><i></i></div>
-<div id="wxSheet" class="wx-cloud" hidden>
+<div id="dots"><i class="on"></i><i></i><i></i><i></i></div>
+
+<!-- Weather forecast -->
+<div id="wxSheet" class="sheet wx-cloud" hidden>
   <div class="top">
     <div class="now">
       <span class="wx-ic" id="wxsIcon"></span>
@@ -340,16 +516,89 @@
         <div class="sub" id="wxsSub"></div>
       </div>
     </div>
-    <button id="wxClose" type="button" aria-label="Close forecast">&times;</button>
+    <button class="sheet-x" id="wxClose" type="button" aria-label="Close forecast">&times;</button>
   </div>
   <div class="hrs" id="wxsHours"></div>
   <div class="days" id="wxsDays"></div>
 </div>
+
+<!-- Timers -->
+<div id="tmSheet" class="sheet" hidden>
+  <div class="tm-top">
+    <div class="seg">
+      <button type="button" data-mode="pomo">Pomodoro</button>
+      <button type="button" data-mode="timer">Timer</button>
+      <button type="button" data-mode="alarm">Alarm</button>
+    </div>
+    <button class="sheet-x" id="tmClose" type="button" aria-label="Close timers">&times;</button>
+  </div>
+  <div class="tm-body">
+    <div class="tm-ringbox">
+      <svg viewBox="0 0 100 100"><defs><linearGradient id="tmGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--t1)"/><stop offset="1" stop-color="var(--t2)"/></linearGradient></defs>
+        <circle class="bgc" cx="50" cy="50" r="45"/><circle class="arc" id="tmArc" cx="50" cy="50" r="45" stroke-dasharray="282.74" stroke-dashoffset="282.74"/></svg>
+      <div class="tm-center"><div class="tm-phase" id="tmPhase">Focus</div><div class="tm-time" id="tmTime">25:00</div><div class="tm-sub" id="tmSub"></div></div>
+    </div>
+    <div>
+      <div class="tm-panel" id="pnPomo">
+        <div class="tm-dots" id="pmDots"><i></i><i></i><i></i><i></i></div>
+        <div class="tm-row"><button class="tm-btn main" id="pmGo" type="button">Start</button><button class="tm-btn" id="pmSkip" type="button">Skip</button><button class="tm-btn" id="pmReset" type="button">Reset</button></div>
+        <div class="tm-set"><span>Focus</span><button type="button" data-pm="work,-5">−</button><b id="pmWork">25</b><button type="button" data-pm="work,5">+</button><span>min</span></div>
+        <div class="tm-set"><span>Break</span><button type="button" data-pm="brk,-1">−</button><b id="pmBrk">5</b><button type="button" data-pm="brk,1">+</button><span>min</span></div>
+      </div>
+      <div class="tm-panel" id="pnTimer" hidden>
+        <div class="tm-presets" id="tPresets">
+          <button type="button" data-min="1">1 min</button><button type="button" data-min="3">3 min</button><button type="button" data-min="5">5 min</button>
+          <button type="button" data-min="10">10 min</button><button type="button" data-min="15">15 min</button><button type="button" data-min="20">20 min</button>
+          <button type="button" data-min="30">30 min</button><button type="button" data-min="45">45 min</button><button type="button" data-min="60">1 hour</button>
+        </div>
+        <div class="tm-row"><button class="tm-btn" type="button" data-adj="-1">−1 min</button><button class="tm-btn" type="button" data-adj="1">+1 min</button></div>
+        <div class="tm-row"><button class="tm-btn main" id="tGo" type="button">Start</button><button class="tm-btn" id="tReset" type="button">Reset</button></div>
+      </div>
+      <div class="tm-panel" id="pnAlarm" hidden>
+        <div class="al-set">
+          <div class="al-col"><button type="button" data-al="h,1">▲</button><b id="alH">07</b><button type="button" data-al="h,-1">▼</button></div>
+          <b class="al-colon">:</b>
+          <div class="al-col"><button type="button" data-al="m,5">▲</button><b id="alM">00</b><button type="button" data-al="m,-5">▼</button></div>
+        </div>
+        <div class="al-status" id="alStatus">Off</div>
+        <div class="tm-row"><button class="tm-btn main" id="alGo" type="button">Set alarm</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- News -->
+<div id="nwSheet" class="sheet" hidden>
+  <div class="nw-top">
+    <h2>Headlines</h2>
+    <div class="nw-cats" id="nwCats"></div>
+    <button class="sheet-x" id="nwClose" type="button" aria-label="Close news">&times;</button>
+  </div>
+  <div class="nw-body">
+    <div class="nw-feat" id="nwFeat"></div>
+    <div class="nw-list" id="nwList"></div>
+  </div>
+</div>
+
+<!-- Visualiser -->
+<div id="viz" hidden>
+  <canvas id="vzCanvas"></canvas>
+  <div class="vz-info"><div class="vz-txt"><div class="vz-t" id="vzTitle"></div><div class="vz-a" id="vzArtist"></div></div></div>
+  <div class="vz-bar"><i id="vzBar"></i></div>
+  <button id="vzClose" type="button" aria-label="Close visualiser">&times;</button>
+</div>
+
+<div id="ringOv" hidden><div class="rt" id="ringT">Time's up</div><div class="rs" id="ringS"></div><div class="rh">Tap to dismiss</div></div>
 <div id="blackout" onclick="wake()"></div>
 <div id="toast"></div>
-
 <script>
-  const CONFIG = { CLIENT_ID: "", LOCK_APP_PACKAGE: "" };
+  const CONFIG = {
+    CLIENT_ID: "", LOCK_APP_PACKAGE: "",
+    // Leave "" to use Android's default browser, or force one, e.g. "com.android.chrome",
+    // "org.mozilla.firefox", "com.kiwibrowser.browser", "com.brave.browser"
+    BROWSER_PACKAGE: ""
+  };
+  const P_HOME = 0, P_APPS = 1, P_PLAYER = 2, P_CAL = 3;
   const $ = id => document.getElementById(id);
   const LS = k => localStorage.getItem(k);
   const SS = (k, v) => v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v);
@@ -357,6 +606,8 @@
   if (q.get("cid")) SS("cid", q.get("cid").trim());
   const cid = () => CONFIG.CLIENT_ID || LS("cid") || "";
   const REDIRECT = location.origin + location.pathname;
+  const pad = n => String(n).padStart(2, "0");
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
   function toast(m) {
     const t = $("toast");
@@ -372,6 +623,17 @@
     setTimeout(() => {
       if (!document.hidden) web ? (location.href = web) : toast(label + " couldn't open");
     }, 1200);
+  }
+
+  /* Open a website in a separate browser app (not inside Fully Kiosk) */
+  function openInBrowser(url, label) {
+    const u = new URL(url), pkg = CONFIG.BROWSER_PACKAGE;
+    window.location.href = "intent://" + u.host + u.pathname + u.search + u.hash.replace("#", "%23") +
+      "#Intent;scheme=" + u.protocol.replace(":", "") + ";action=android.intent.action.VIEW;" +
+      "category=android.intent.category.BROWSABLE;" + (pkg ? "package=" + pkg + ";" : "") + "end";
+    setTimeout(() => {
+      if (!document.hidden) toast(label + ": no browser opened – install Chrome or set BROWSER_PACKAGE");
+    }, 1500);
   }
 
   function openNetflix() {
@@ -397,7 +659,6 @@
   function wake() { $("blackout").classList.remove("on"); }
 
   /* Clock */
-  const pad = n => String(n).padStart(2, "0");
   function tick() {
     const d = new Date();
     $("hh").textContent = pad(d.getHours());
@@ -405,6 +666,7 @@
     $("ss").textContent = pad(d.getSeconds());
     $("dow").textContent = d.toLocaleDateString("en-GB", { weekday: "long" });
     $("dmy").textContent = d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+    $("appsTime").textContent = pad(d.getHours()) + ":" + pad(d.getMinutes());
   }
   tick();
   setInterval(tick, 1000);
@@ -424,19 +686,20 @@
   const pager = $("pager");
   const pageCount = () => pager.children.length;
   const pageIndex = () => Math.round(pager.scrollLeft / innerWidth);
+  const goPage = i => pager.scrollTo({ left: i * innerWidth, behavior: "smooth" });
   pager.addEventListener("scroll", () => {
     const i = pageIndex();
     [...$("dots").children].forEach((d, n) => d.classList.toggle("on", n === i));
-    if (i === 2) loadWspCalendar();
+    if (i === P_CAL) loadWspCalendar();
   });
+  const closeSheets = () => ["wxSheet", "tmSheet", "nwSheet"].forEach(id => { $(id).hidden = true; });
 
   /* Auto-scroll (triple-tap the time) */
   let autoTimer = null;
   function autoStep() {
-    if (document.hidden || $("blackout").classList.contains("on")) return;
-    $("wxSheet").hidden = true;
-    const next = (pageIndex() + 1) % pageCount();
-    pager.scrollTo({ left: next * innerWidth, behavior: "smooth" });
+    if (document.hidden || $("blackout").classList.contains("on") || !$("viz").hidden || !$("ringOv").hidden) return;
+    closeSheets();
+    goPage((pageIndex() + 1) % pageCount());
   }
   function toggleAutoScroll() {
     if (autoTimer) {
@@ -467,21 +730,18 @@
     "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset" +
     "&timezone=Europe%2FLondon&forecast_days=7";
   let wxData = null;
-
   const SVG = inner => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + inner + '</svg>';
-  const CLOUD = '<path d="M7 18.5a4 4 0 0 1-.4-8 5.5 5.5 0 0 1 10.5 1.3 3.4 3.4 0 0 1 .4 6.7z"/>';
   const WX_ICONS = {
     sun: SVG('<circle cx="12" cy="12" r="4.2" fill="#ffd34d" stroke="#ffd34d"/><path stroke="#ffd34d" d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/>'),
     moon: SVG('<path fill="#f4f1c9" stroke="#f4f1c9" d="M19 14.8A7.5 7.5 0 0 1 9.2 5a7.5 7.5 0 1 0 9.8 9.8z"/>'),
     partlyDay: SVG('<circle cx="8.5" cy="8.5" r="3.3" fill="#ffd34d" stroke="#ffd34d"/><path stroke="#ffd34d" d="M8.5 2.5v1.4M2.5 8.5h1.4M4.3 4.3l1 1M12.7 4.3l-1 1"/><path fill="#ffffffee" d="M9 20a3.6 3.6 0 0 1-.3-7.2 5 5 0 0 1 9.5 1.2 3 3 0 0 1 .3 6z"/>'),
     partlyNight: SVG('<path fill="#f4f1c9" stroke="#f4f1c9" d="M13 8.6A4.6 4.6 0 0 1 7 2.8a4.6 4.6 0 1 0 6 5.8z"/><path fill="#ffffffee" d="M9 20a3.6 3.6 0 0 1-.3-7.2 5 5 0 0 1 9.5 1.2 3 3 0 0 1 .3 6z"/>'),
-    cloud: SVG(CLOUD.replace('<path', '<path fill="#ffffffe6"')),
+    cloud: SVG('<path fill="#ffffffe6" d="M7 18.5a4 4 0 0 1-.4-8 5.5 5.5 0 0 1 10.5 1.3 3.4 3.4 0 0 1 .4 6.7z"/>'),
     fog: SVG('<path d="M4 9h16M6 12.5h12M4 16h16M7 19.5h10"/>'),
-    rain: SVG(CLOUD.replace('<path', '<path fill="#ffffffe6"').replace('18.5', '15.5').replace('6.7z', '6.7z').replace('a4 4 0 0 1-.4-8', 'a3.5 3.5 0 0 1-.4-7').replace('M7 15.5', 'M7 14') + '<path stroke="#9fd8ff" d="M8 17.5l-1 3M12 17.5l-1 3M16 17.5l-1 3"/>'),
+    rain: SVG('<path fill="#ffffffe6" d="M7 14a3.5 3.5 0 0 1-.4-7 5.5 5.5 0 0 1 10.5 1.3 3.4 3.4 0 0 1 .4 5.7z"/><path stroke="#9fd8ff" d="M8 17.5l-1 3M12 17.5l-1 3M16 17.5l-1 3"/>'),
     snow: SVG('<path fill="#ffffffe6" d="M7 14a3.5 3.5 0 0 1-.4-7 5.5 5.5 0 0 1 10.5 1.3 3.4 3.4 0 0 1 .4 5.7z"/><path stroke="#ffffff" d="M8 17.5v3M6.7 18.2l2.6 1.6M12 17.5v3M10.7 18.2l2.6 1.6M16 17.5v3M14.7 18.2l2.6 1.6"/>'),
     storm: SVG('<path fill="#ffffffd9" d="M7 14a3.5 3.5 0 0 1-.4-7 5.5 5.5 0 0 1 10.5 1.3 3.4 3.4 0 0 1 .4 5.7z"/><path fill="#ffd34d" stroke="#ffd34d" d="M12.5 13.5l-2.5 4h2.5l-1.5 4 4-5.5h-2.6l1.6-2.5z"/>')
   };
-
   function wxInfo(code, day) {
     if (code === 0) return { t: "Clear", i: day ? "sun" : "moon", c: day ? "wx-clear-day" : "wx-clear-night" };
     if (code === 1) return { t: "Mostly clear", i: day ? "sun" : "moon", c: day ? "wx-clear-day" : "wx-clear-night" };
@@ -496,13 +756,11 @@
   }
   const WX_CLASSES = ["wx-clear-day","wx-clear-night","wx-partly-day","wx-partly-night","wx-cloud","wx-fog","wx-rain","wx-snow","wx-storm"];
   const deg = v => Math.round(v) + "°";
-
   function hourIsDay(t) {
     const d = wxData.daily, k = d.time.indexOf(t.slice(0, 10));
     if (k < 0) return true;
     return t >= d.sunrise[k] && t < d.sunset[k];
   }
-
   function hourCells(count) {
     const h = wxData.hourly, cur = wxData.current.time.slice(0, 13);
     let i = h.time.findIndex(t => t.slice(0, 13) >= cur);
@@ -516,7 +774,6 @@
     }
     return out.join("");
   }
-
   function renderWeather() {
     if (!wxData) return;
     const c = wxData.current, d = wxData.daily, inf = wxInfo(c.weather_code, !!c.is_day);
@@ -525,11 +782,10 @@
     tile.classList.add(inf.c); sheet.classList.add(inf.c);
     $("wxIcon").innerHTML = WX_ICONS[inf.i];
     $("wxTemp").textContent = deg(c.temperature_2m);
-    $("wxCond").textContent = inf.t + " · London";
+    $("wxCond").textContent = inf.t;
     $("wxMeta").textContent = "Feels " + deg(c.apparent_temperature) + "  ·  H " + deg(d.temperature_2m_max[0]) +
       "  L " + deg(d.temperature_2m_min[0]) + "  ·  Rain " + (d.precipitation_probability_max[0] || 0) + "%";
     $("wxHours").innerHTML = hourCells(4);
-
     $("wxsIcon").innerHTML = WX_ICONS[inf.i];
     $("wxsTemp").textContent = deg(c.temperature_2m);
     $("wxsCond").textContent = inf.t;
@@ -547,7 +803,6 @@
         deg(d.temperature_2m_min[k]) + ' / <b>' + deg(d.temperature_2m_max[k]) + '</b></span></div>';
     }).join("");
   }
-
   async function loadWeather() {
     try {
       const r = await fetch(WX_URL, { cache: "no-store" });
@@ -555,7 +810,7 @@
       wxData = await r.json();
       renderWeather();
     } catch (e) {
-      if (!wxData) { $("wxMeta").textContent = "Weather unavailable · tap for wttr.in"; $("wxIcon").innerHTML = WX_ICONS.cloud; }
+      if (!wxData) { $("wxCond").textContent = "Weather unavailable"; $("wxIcon").innerHTML = WX_ICONS.cloud; }
     }
   }
   $("wxTile").addEventListener("click", () => {
@@ -566,10 +821,306 @@
   loadWeather();
   setInterval(() => { if (!document.hidden) loadWeather(); }, 15 * 60 * 1000);
 
+  /* News (BBC RSS via free public converters) */
+  const FEEDS = {
+    Top: "https://feeds.bbci.co.uk/news/rss.xml",
+    UK: "https://feeds.bbci.co.uk/news/uk/rss.xml",
+    World: "https://feeds.bbci.co.uk/news/world/rss.xml",
+    Tech: "https://feeds.bbci.co.uk/news/technology/rss.xml",
+    Business: "https://feeds.bbci.co.uk/news/business/rss.xml",
+    Sport: "https://feeds.bbci.co.uk/sport/rss.xml"
+  };
+  const news = { cat: "Top", items: [], sel: 0, rot: 0 };
+  const stripTags = s => String(s || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+  const cssUrl = u => 'url("' + String(u).replace(/["\\\n\r]/g, c => encodeURIComponent(c)) + '")';
+  const bgOf = it => it.img ? cssUrl(bigImg(it.img)) + ", " + cssUrl(it.img) : "none";
+  const bigImg = u => u ? u.replace("/240/", "/624/") : "";
+  function ago(d) {
+    if (!d || isNaN(d)) return "";
+    const m = Math.max(0, Math.round((Date.now() - d) / 60000));
+    if (m < 1) return "Just now";
+    if (m < 60) return m + " min ago";
+    const h = Math.round(m / 60);
+    return h < 24 ? h + " h ago" : Math.round(h / 24) + " d ago";
+  }
+  async function fetchFeed(url) {
+    try {
+      const r = await fetch("https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(url), { cache: "no-store" });
+      const j = await r.json();
+      if (j.status !== "ok" || !j.items || !j.items.length) throw new Error("rss2json");
+      return j.items.map(it => ({
+        title: it.title, desc: stripTags(it.description), link: it.link,
+        img: it.thumbnail || (it.enclosure && (it.enclosure.thumbnail || it.enclosure.link)) || "",
+        date: new Date(String(it.pubDate || "").replace(" ", "T") + "Z")
+      }));
+    } catch (e) {
+      const r = await fetch("https://api.allorigins.win/raw?url=" + encodeURIComponent(url), { cache: "no-store" });
+      const doc = new DOMParser().parseFromString(await r.text(), "text/xml");
+      const txt = (n, t) => { const x = n.getElementsByTagName(t)[0]; return x ? x.textContent : ""; };
+      const items = [...doc.getElementsByTagName("item")].map(n => {
+        const th = n.getElementsByTagName("media:thumbnail")[0];
+        return { title: txt(n, "title"), desc: stripTags(txt(n, "description")), link: txt(n, "link"),
+          img: th ? th.getAttribute("url") : "", date: new Date(txt(n, "pubDate")) };
+      });
+      if (!items.length) throw new Error("No news");
+      return items;
+    }
+  }
+  async function loadNews(cat) {
+    cat = cat || news.cat;
+    try {
+      const items = await fetchFeed(FEEDS[cat]);
+      news.items = items.filter(i => i.title).slice(0, 30);
+      news.cat = cat; news.sel = 0; news.rot = 0;
+      renderNews(true);
+    } catch (e) {
+      if (!news.items.length) $("nwOv").innerHTML = '<div class="nw-empty">News unavailable right now</div>';
+      else toast("Couldn't load " + cat + " news");
+    }
+  }
+  function thumb(it, cls) {
+    return '<div class="' + (cls || "nw-th") + '" style="background-image:' + esc(bgOf(it)) + '"></div>';
+  }
+  function renderNews(all) {
+    const L = news.items, n = L.length;
+    if (!n) return;
+    // Overview card: 3 headlines, rotating
+    let ov = "";
+    for (let k = 0; k < Math.min(4, n); k++) {
+      const it = L[(news.rot + k) % n];
+      ov += '<div class="nw-it" style="animation-delay:' + (k * 0.08) + 's">' + thumb(it) + '<div class="nw-tx"><div class="nw-tt">' +
+        esc(it.title) + '</div><div class="nw-ago">' + ago(it.date) + '</div></div></div>';
+    }
+    $("nwOv").innerHTML = ov;
+    // Apps tile: featured
+    const f = L[news.rot % n];
+    $("ntImg").style.backgroundImage = bgOf(f);
+    $("ntBody").innerHTML = '<span class="chip">BBC NEWS</span><div class="nt-title">' + esc(f.title) + '</div><div class="nt-ago">' +
+      ago(f.date) + ' · ' + esc(news.cat) + '</div>';
+    if (all) renderNewsSheet();
+  }
+  function renderNewsSheet() {
+    $("nwCats").innerHTML = Object.keys(FEEDS).map(c =>
+      '<button type="button" data-cat="' + c + '" class="' + (c === news.cat ? "on" : "") + '">' + c + '</button>').join("");
+    const L = news.items;
+    if (!L.length) return;
+    const it = L[news.sel] || L[0];
+    const feat = $("nwFeat");
+    feat.style.backgroundImage = bgOf(it);
+    feat.innerHTML = '<div class="in"><span class="chip">BBC NEWS · ' + esc(news.cat.toUpperCase()) + '</span><h3>' + esc(it.title) +
+      '</h3><p>' + esc(it.desc) + '</p><div class="meta"><span>' + ago(it.date) + '</span>' +
+      (it.link ? '<button class="nw-open" type="button" id="nwOpen">Open on BBC ›</button>' : '') + '</div></div>';
+    $("nwList").innerHTML = L.map((x, k) => '<button type="button" class="nw-row' + (k === news.sel ? " on" : "") + '" data-i="' + k + '">' +
+      thumb(x) + '<div class="nw-tx"><div class="nw-tt">' + esc(x.title) + '</div><div class="nw-ago">' + ago(x.date) + '</div></div></button>').join("");
+  }
+  function openNews() { renderNewsSheet(); $("nwSheet").hidden = false; }
+  $("nwCard").addEventListener("click", openNews);
+  $("ntTile").addEventListener("click", openNews);
+  $("nwClose").addEventListener("click", () => { $("nwSheet").hidden = true; });
+  $("nwSheet").addEventListener("click", e => {
+    const cat = e.target.closest("[data-cat]"), row = e.target.closest("[data-i]");
+    if (cat) { $("nwList").innerHTML = '<div class="nw-empty">Loading…</div>'; loadNews(cat.getAttribute("data-cat")); }
+    else if (row) { news.sel = +row.getAttribute("data-i"); renderNewsSheet(); }
+    else if (e.target.id === "nwOpen") { const it = news.items[news.sel]; if (it && it.link) location.href = it.link; }
+  });
+  setInterval(() => { if (!document.hidden && news.items.length) { news.rot++; renderNews(false); } }, 9000);
+  loadNews();
+  setInterval(() => { if (!document.hidden) loadNews(); }, 15 * 60 * 1000);
+
+  /* Timers: Pomodoro, countdown timer, alarm (saved on this device) */
+  const PH = { work: "Focus", short: "Short break", long: "Long break" };
+  const tmDefault = () => ({
+    mode: "pomo",
+    pomo: { phase: "work", running: false, endAt: 0, remain: 25 * 60000, cycle: 0, work: 25, brk: 5 },
+    timer: { running: false, endAt: 0, remain: 5 * 60000, total: 5 * 60000 },
+    alarm: { on: false, h: 7, m: 0, at: 0 }
+  });
+  let tm = tmDefault();
+  try {
+    const saved = JSON.parse(LS("tm") || "null");
+    if (saved && saved.pomo && saved.timer && saved.alarm) tm = saved;
+  } catch (e) {}
+  const saveTm = () => SS("tm", JSON.stringify(tm));
+  const phaseMs = ph => (ph === "work" ? tm.pomo.work : ph === "short" ? tm.pomo.brk : 15) * 60000;
+  const leftMs = o => o.running ? Math.max(0, o.endAt - Date.now()) : o.remain;
+  function fmtT(ms) {
+    const s = Math.ceil(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+    return h ? h + ":" + pad(m) + ":" + pad(x) : pad(m) + ":" + pad(x);
+  }
+  function startStop(o) {
+    if (o.running) { o.remain = leftMs(o); o.running = false; }
+    else { if (o.remain <= 0) return; o.endAt = Date.now() + o.remain; o.running = true; }
+    saveTm(); renderTimers();
+  }
+  function advancePomo() {
+    const p = tm.pomo;
+    if (p.phase === "work") { p.cycle++; p.phase = p.cycle % 4 === 0 ? "long" : "short"; }
+    else p.phase = "work";
+    p.remain = phaseMs(p.phase);
+    if (p.running) p.endAt = Date.now() + p.remain;
+    saveTm();
+  }
+  function nextAlarmAt(h, m) {
+    const d = new Date(); d.setHours(h, m, 0, 0);
+    if (d.getTime() <= Date.now()) d.setDate(d.getDate() + 1);
+    return d.getTime();
+  }
+  function untilText(ms) {
+    const mins = Math.round(ms / 60000), h = Math.floor(mins / 60), m = mins % 60;
+    return h ? h + " h " + m + " min" : m + " min";
+  }
+  function activeClocks() {
+    const p = tm.pomo, t = tm.timer, a = tm.alarm, out = [];
+    if (p.running || p.remain < phaseMs(p.phase)) out.push({ mode: "pomo", label: PH[p.phase] + (p.running ? "" : " · paused"),
+      time: fmtT(leftMs(p)), frac: 1 - leftMs(p) / phaseMs(p.phase), col: p.phase === "work" ? "var(--accent)" : "#34d399" });
+    if (t.running || (t.remain > 0 && t.remain < t.total)) out.push({ mode: "timer", label: "Timer" + (t.running ? "" : " · paused"),
+      time: fmtT(leftMs(t)), frac: 1 - leftMs(t) / t.total, col: "#ffae57" });
+    if (a.on) out.push({ mode: "alarm", label: "Alarm", time: pad(a.h) + ":" + pad(a.m), frac: 0, col: "#f472b6" });
+    return out;
+  }
+
+  function renderTimers() {
+    // Overview chip + apps tile hint
+    const act = activeClocks(), chip = $("qClock");
+    chip.hidden = !act.length;
+    if (act.length) {
+      const c = act[0];
+      $("qLabel").textContent = c.label + (act.length > 1 ? "  +" + (act.length - 1) : "");
+      $("qTime").textContent = c.time;
+      $("qArc").setAttribute("stroke-dashoffset", (263.9 * (1 - Math.min(1, Math.max(0, c.frac)))).toFixed(1));
+      $("qArc").setAttribute("stroke", c.col);
+      chip.style.borderColor = c.col;
+      chip.setAttribute("data-mode", c.mode);
+      $("tmHint").textContent = c.label + " · " + c.time;
+    } else $("tmHint").textContent = "Pomodoro · Timer · Alarm";
+
+    if ($("tmSheet").hidden) return;
+    const mode = tm.mode, sheet = $("tmSheet");
+    [...sheet.querySelectorAll("[data-mode]")].forEach(b => b.classList.toggle("on", b.getAttribute("data-mode") === mode));
+    $("pnPomo").hidden = mode !== "pomo"; $("pnTimer").hidden = mode !== "timer"; $("pnAlarm").hidden = mode !== "alarm";
+    sheet.classList.remove("m-break", "m-timer", "m-alarm");
+    let frac = 0, phase = "", time = "", sub = "";
+    if (mode === "pomo") {
+      const p = tm.pomo, l = leftMs(p);
+      if (p.phase !== "work") sheet.classList.add("m-break");
+      frac = 1 - l / phaseMs(p.phase); phase = PH[p.phase]; time = fmtT(l);
+      sub = "Session " + (p.cycle % 4 + (p.phase === "work" ? 1 : 0) || 4) + " of 4";
+      [...$("pmDots").children].forEach((d, k) => d.classList.toggle("on", k < p.cycle % 4 || (p.cycle > 0 && p.cycle % 4 === 0 && p.phase === "long")));
+      $("pmGo").textContent = p.running ? "Pause" : (l < phaseMs(p.phase) ? "Resume" : "Start");
+      $("pmWork").textContent = p.work; $("pmBrk").textContent = p.brk;
+    } else if (mode === "timer") {
+      const t = tm.timer, l = leftMs(t);
+      sheet.classList.add("m-timer");
+      frac = t.total ? 1 - l / t.total : 0; phase = "Timer"; time = fmtT(l);
+      sub = t.running ? "Ends " + new Date(t.endAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : (l < t.total ? "Paused" : "Pick a time");
+      $("tGo").textContent = t.running ? "Pause" : (l < t.total && l > 0 ? "Resume" : "Start");
+    } else {
+      const a = tm.alarm;
+      sheet.classList.add("m-alarm");
+      phase = "Alarm"; time = pad(a.h) + ":" + pad(a.m);
+      if (a.on) { const rem = a.at - Date.now(); frac = 1 - Math.min(1, rem / (24 * 3600000)); sub = "Rings in " + untilText(rem); }
+      else sub = "Off";
+      $("alH").textContent = pad(a.h); $("alM").textContent = pad(a.m);
+      $("alStatus").textContent = a.on ? "Set for " + new Date(a.at).toLocaleDateString("en-GB", { weekday: "long" }) + " · rings in " + untilText(a.at - Date.now()) : "Alarm off";
+      $("alGo").textContent = a.on ? "Cancel alarm" : "Set alarm";
+    }
+    $("tmArc").setAttribute("stroke-dashoffset", (282.74 * (1 - Math.min(1, Math.max(0, frac)))).toFixed(2));
+    $("tmPhase").textContent = phase; $("tmTime").textContent = time; $("tmSub").textContent = sub;
+  }
+
+  function openTimers(mode) {
+    if (mode) { tm.mode = mode; saveTm(); }
+    $("tmSheet").hidden = false;
+    renderTimers();
+  }
+  $("tmTile").addEventListener("click", () => openTimers());
+  $("qClock").addEventListener("click", () => openTimers($("qClock").getAttribute("data-mode")));
+  $("tmClose").addEventListener("click", () => { $("tmSheet").hidden = true; });
+  $("tmSheet").addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    const p = tm.pomo, t = tm.timer, a = tm.alarm;
+    if (b.hasAttribute("data-mode")) { tm.mode = b.getAttribute("data-mode"); saveTm(); }
+    else if (b.id === "pmGo") startStop(p);
+    else if (b.id === "pmSkip") { advancePomo(); }
+    else if (b.id === "pmReset") { p.running = false; p.phase = "work"; p.cycle = 0; p.remain = phaseMs("work"); saveTm(); }
+    else if (b.hasAttribute("data-pm")) {
+      const [k, d] = b.getAttribute("data-pm").split(",");
+      p[k] = Math.min(k === "work" ? 90 : 30, Math.max(k === "work" ? 5 : 1, p[k] + +d));
+      if (!p.running && ((k === "work" && p.phase === "work") || (k === "brk" && p.phase === "short"))) p.remain = phaseMs(p.phase);
+      saveTm();
+    }
+    else if (b.hasAttribute("data-min")) { t.running = false; t.total = t.remain = +b.getAttribute("data-min") * 60000; saveTm(); }
+    else if (b.hasAttribute("data-adj")) {
+      const d = +b.getAttribute("data-adj") * 60000;
+      if (t.running) { t.endAt = Math.max(Date.now() + 1000, t.endAt + d); t.total = Math.max(t.total, t.endAt - Date.now()); }
+      else { t.remain = Math.max(0, t.remain + d); t.total = Math.max(t.remain, d > 0 ? t.total + d : t.total); if (t.remain === 0) t.total = 60000; }
+      saveTm();
+    }
+    else if (b.id === "tGo") { if (!t.running && t.remain <= 0) t.remain = t.total; startStop(t); }
+    else if (b.id === "tReset") { t.running = false; t.remain = t.total; saveTm(); }
+    else if (b.hasAttribute("data-al")) {
+      const [k, d] = b.getAttribute("data-al").split(",");
+      if (k === "h") a.h = (a.h + +d + 24) % 24; else a.m = (a.m + +d + 60) % 60;
+      if (a.on) a.at = nextAlarmAt(a.h, a.m);
+      saveTm();
+    }
+    else if (b.id === "alGo") {
+      a.on = !a.on;
+      if (a.on) { a.at = nextAlarmAt(a.h, a.m); toast("Alarm set for " + pad(a.h) + ":" + pad(a.m)); }
+      saveTm();
+    }
+    renderTimers();
+  });
+
+  /* Alert when something finishes */
+  let actx = null, beepTimer = null, beepStop = null;
+  function audio() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!actx) actx = new AC();
+    if (actx.state === "suspended") actx.resume();
+    return actx;
+  }
+  document.addEventListener("click", () => { try { audio(); } catch (e) {} }, true);
+  function beepOnce() {
+    const ac = audio();
+    if (!ac) return;
+    [[0, 880], [0.18, 1175], [0.36, 1568]].forEach(([d, f]) => {
+      const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime + d;
+      o.type = "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.35, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.16);
+      o.connect(g); g.connect(ac.destination);
+      o.start(t0); o.stop(t0 + 0.2);
+    });
+  }
+  function ring(title, sub) {
+    wake();
+    $("ringT").textContent = title; $("ringS").textContent = sub || "";
+    $("ringOv").hidden = false;
+    clearInterval(beepTimer); clearTimeout(beepStop);
+    beepOnce(); beepTimer = setInterval(beepOnce, 1400);
+    beepStop = setTimeout(() => clearInterval(beepTimer), 60000);
+  }
+  $("ringOv").addEventListener("click", () => { $("ringOv").hidden = true; clearInterval(beepTimer); clearTimeout(beepStop); });
+
+  setInterval(() => {
+    const now = Date.now(), p = tm.pomo, t = tm.timer, a = tm.alarm;
+    if (p.running && now >= p.endAt) {
+      const was = p.phase;
+      advancePomo();
+      ring(was === "work" ? "Focus done" : "Break over", was === "work" ? "Time for a " + PH[p.phase].toLowerCase() : "Back to focus");
+    }
+    if (t.running && now >= t.endAt) { t.running = false; t.remain = 0; saveTm(); ring("Time's up", fmtT(t.total) + " timer finished"); }
+    if (a.on && now >= a.at) { a.on = false; saveTm(); ring("Alarm", pad(a.h) + ":" + pad(a.m)); }
+    renderTimers();
+  }, 250);
+
   /* Spotify */
   const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)))
     .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-
   async function login() {
     const v = b64(crypto.getRandomValues(new Uint8Array(48)));
     SS("ver", v);
@@ -580,7 +1131,6 @@
       code_challenge_method: "S256", code_challenge: ch
     });
   }
-
   async function tokenReq(p) {
     const r = await fetch("https://accounts.spotify.com/api/token", {
       method: "POST",
@@ -593,7 +1143,6 @@
     SS("exp", Date.now() + d.expires_in * 1000 - 30000);
     if (d.refresh_token) SS("rt", d.refresh_token);
   }
-
   async function token() {
     if (!LS("rt")) return null;
     if (Date.now() > +LS("exp")) {
@@ -607,7 +1156,6 @@
     }
     return LS("at");
   }
-
   async function api(method, path) {
     const t = await token();
     if (!t) throw new Error("Not connected to Spotify");
@@ -623,7 +1171,6 @@
     const s = await r.text();
     try { return s ? JSON.parse(s) : null; } catch (e) { return null; }
   }
-
   function renderSetup() {
     const box = $("setup"), ready = cid() && LS("rt");
     $("player").hidden = !ready;
@@ -642,34 +1189,36 @@
         '<button class="primary" onclick="login()">Connect Spotify</button>';
     }
   }
-
   function saveCid() {
     const v = $("cidIn").value.trim();
     if (v) { SS("cid", v); renderSetup(); }
   }
-
-  let base = { ms: 0, at: 0, playing: false, dur: 0 }, volHold = 0, playing = false;
+  let base = { ms: 0, at: 0, playing: false, dur: 0 }, volHold = 0, playing = false, artUrl = "";
   const fmt = ms => {
     const s = Math.max(0, Math.floor(ms / 1000));
     return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
   };
-
+  const curMs = () => base.playing ? Math.min(base.dur, base.ms + Date.now() - base.at) : base.ms;
   function render(d) {
     const it = d && d.item;
     playing = !!(d && d.is_playing);
     $("icPlay").style.display = playing ? "none" : "";
     $("icPause").style.display = playing ? "" : "none";
     if (!it) {
+      if (d && d.keep) { base.playing = playing; base.ms = curMs(); base.at = Date.now(); return; }
       $("title").textContent = "Nothing playing";
       $("artist").textContent = "Start Spotify on this device";
       $("art").style.backgroundImage = "";
+      artUrl = "";
       base = { ms: 0, at: Date.now(), playing: false, dur: 0 };
       return;
     }
     $("title").textContent = it.name;
     $("artist").textContent = (it.artists || [{ name: it.show && it.show.name || "" }]).map(a => a.name).join(", ");
     const imgs = (it.album && it.album.images) || it.images || [];
-    $("art").style.backgroundImage = imgs[0] ? 'url("' + imgs[0].url + '")' : "";
+    artUrl = imgs[0] ? imgs[0].url : "";
+    $("art").style.backgroundImage = artUrl ? 'url("' + artUrl + '")' : "";
+    if (artUrl !== viz.url) vizArt(artUrl);
     base = { ms: d.progress_ms || 0, at: Date.now(), playing, dur: it.duration_ms };
     $("dur").textContent = fmt(it.duration_ms);
     const v = d.device && d.device.volume_percent;
@@ -679,13 +1228,11 @@
       $("volv").textContent = v;
     }
   }
-
   setInterval(() => {
-    const ms = base.playing ? Math.min(base.dur, base.ms + Date.now() - base.at) : base.ms;
+    const ms = curMs();
     $("pos").textContent = fmt(ms);
     $("bar").firstElementChild.style.width = base.dur ? (100 * ms / base.dur) + "%" : "0";
   }, 500);
-
   async function poll() {
     if (!LS("rt") || document.hidden) return;
     try {
@@ -694,14 +1241,13 @@
       if (!/Not connected/.test(e.message)) toast(e.message);
     }
   }
-
   async function act(a) {
     try {
       if (a === "prev") await api("POST", "/me/player/previous");
       if (a === "next") await api("POST", "/me/player/next");
       if (a === "toggle") {
         const was = playing;
-        render({ is_playing: !was, item: null });
+        render({ is_playing: !was, item: null, keep: true });
         await api("PUT", "/me/player/" + (was ? "pause" : "play"));
       }
       setTimeout(poll, 500);
@@ -710,7 +1256,6 @@
       poll();
     }
   }
-
   let vt;
   $("volume").addEventListener("input", e => {
     $("volv").textContent = e.target.value;
@@ -721,6 +1266,166 @@
         .catch(x => toast(x.message)), 250);
   });
   setInterval(poll, 3000);
+
+  /* Visualiser (triple-tap the space above the player) */
+  const viz = { open: false, url: "", img: null, c: [[90, 200, 250], [167, 139, 250], [244, 114, 182]],
+    tc: [[90, 200, 250], [167, 139, 250], [244, 114, 182]], e: 0, rot: 0, parts: [], last: 0, beatT: 0 };
+  const cv = $("vzCanvas"), cx2 = cv.getContext("2d");
+  const rgba = (c, a) => "rgba(" + (c[0] | 0) + "," + (c[1] | 0) + "," + (c[2] | 0) + "," + a + ")";
+  const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  function hueOf(r, g, b) {
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+    if (!d) return 0;
+    let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return (h * 60 + 360) % 360;
+  }
+  function vizArt(url) {
+    viz.url = url;
+    viz.img = null;
+    if (!url) { viz.tc = [[90, 200, 250], [167, 139, 250], [244, 114, 182]]; return; }
+    const show = new Image();
+    show.onload = () => { if (viz.url === url) viz.img = show; };
+    show.src = url;
+    const pal = new Image();
+    pal.crossOrigin = "anonymous";
+    pal.onload = () => {
+      try {
+        const c = document.createElement("canvas"); c.width = c.height = 24;
+        const x = c.getContext("2d"); x.drawImage(pal, 0, 0, 24, 24);
+        const d = x.getImageData(0, 0, 24, 24).data, px = [];
+        for (let i = 0; i < d.length; i += 4) {
+          const r = d[i], g = d[i + 1], b = d[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+          const s = mx ? (mx - mn) / mx : 0, v = mx / 255;
+          px.push({ c: [r, g, b], h: hueOf(r, g, b), score: s * 0.75 + (v > 0.25 ? v * 0.25 : 0) });
+        }
+        px.sort((a, b) => b.score - a.score);
+        const picks = [px[0]];
+        const far = (h1, h2) => { const dd = Math.abs(h1 - h2); return Math.min(dd, 360 - dd); };
+        for (const p of px) { if (picks.length < 3 && picks.every(q => far(q.h, p.h) > 35) && p.score > 0.25) picks.push(p); }
+        while (picks.length < 3) picks.push({ c: mix(picks[0].c, [255, 255, 255], 0.35 * picks.length) });
+        viz.tc = picks.map(p => {           // brighten so colours glow on black
+          const mx = Math.max(p.c[0], p.c[1], p.c[2]) || 1, k = Math.max(1, 210 / mx);
+          return p.c.map(v => Math.min(255, v * k));
+        });
+      } catch (e) { /* palette blocked: keep dashboard colours */ }
+    };
+    pal.src = url;
+  }
+  function resizeViz() { cv.width = innerWidth; cv.height = innerHeight; }
+  function openViz() {
+    $("viz").hidden = false; viz.open = true; resizeViz();
+    viz.last = 0; requestAnimationFrame(vizFrame);
+    toast("Visualiser on");
+  }
+  function closeViz() { $("viz").hidden = true; viz.open = false; }
+  onTripleTap($("npTap"), openViz);
+  onTripleTap(cv, closeViz);
+  $("vzClose").addEventListener("click", closeViz);
+  addEventListener("resize", () => { if (viz.open) resizeViz(); });
+
+  function vizFrame(ts) {
+    if (!viz.open) return;
+    requestAnimationFrame(vizFrame);
+    if (document.hidden) return;
+    const dt = viz.last ? Math.min(0.05, (ts - viz.last) / 1000) : 0.016;
+    viz.last = ts;
+    const t = ts / 1000, W = cv.width, H = cv.height, X = W / 2, Y = H * 0.45, R = Math.min(W, H) * 0.17, ctx = cx2;
+    const on = base.playing;
+    for (let k = 0; k < 3; k++) viz.c[k] = mix(viz.c[k], viz.tc[k], 0.03);
+    const [c1, c2, c3] = viz.c;
+    viz.e += ((on ? 1 : 0.1) - viz.e) * 0.035;
+    const e = viz.e;
+    // Beat follows song position so it restarts in step with each track
+    const period = 60 / 120, ph = (curMs() / 1000 % period) / period;
+    const beat = on ? Math.pow(1 - ph, 3) : 0;
+    const kick = beat * e;
+
+    ctx.globalCompositeOperation = "source-over";
+    ctx.fillStyle = "#05070c"; ctx.fillRect(0, 0, W, H);
+    const glow = (x, y, r, c, a) => {
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, rgba(c, a)); g.addColorStop(1, rgba(c, 0));
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    };
+    glow(X + Math.sin(t * 0.21) * W * 0.28, Y + Math.cos(t * 0.17) * H * 0.22, W * 0.55, c1, 0.22 + 0.14 * kick);
+    glow(X + Math.cos(t * 0.13 + 2) * W * 0.32, Y + Math.sin(t * 0.19) * H * 0.28, W * 0.5, c2, 0.2);
+    glow(X + Math.sin(t * 0.11 + 4) * W * 0.3, Y + Math.cos(t * 0.23 + 1) * H * 0.3, W * 0.45, c3, 0.14);
+
+    // Flowing waves
+    ctx.lineWidth = 2;
+    for (let k = 0; k < 3; k++) {
+      ctx.beginPath();
+      for (let x = 0; x <= W; x += 10) {
+        const y = H * (0.8 + k * 0.035) + Math.sin(x * 0.006 + t * (0.7 + k * 0.25) + k) * H * 0.028 * (0.35 + e)
+          + Math.sin(x * 0.015 - t * 1.2 + k) * H * 0.012 * (e + kick);
+        x ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      }
+      ctx.strokeStyle = rgba(viz.c[k], 0.28 - k * 0.06); ctx.stroke();
+    }
+
+    // Radial bars
+    ctx.globalCompositeOperation = "lighter";
+    const N = 84, r0 = R * 1.14;
+    ctx.lineCap = "round"; ctx.lineWidth = Math.max(2, R * 0.042);
+    for (let i = 0; i < N; i++) {
+      const a = i / N * Math.PI * 2 - Math.PI / 2, k = i <= N / 2 ? i : N - i;
+      const n = 0.5 + 0.5 * Math.sin(k * 0.42 + t * 2.2) * Math.sin(k * 0.16 - t * 1.6 + 1);
+      const spike = Math.abs(Math.sin(k * 1.73 + Math.floor(t / period) * 0.9));
+      const h = R * (0.06 + e * (0.22 * n) + kick * 0.6 * spike);
+      const col = mix(c1, c2, k / (N / 2));
+      ctx.strokeStyle = rgba(col, 0.55 + 0.4 * e);
+      ctx.beginPath();
+      ctx.moveTo(X + Math.cos(a) * r0, Y + Math.sin(a) * r0);
+      ctx.lineTo(X + Math.cos(a) * (r0 + h), Y + Math.sin(a) * (r0 + h));
+      ctx.stroke();
+    }
+    // Pulse rings
+    ctx.lineWidth = 1.5;
+    for (let k = 0; k < 2; k++) {
+      const rr = R * (1.05 + ((ph + k * 0.5) % 1) * 0.9 * e);
+      ctx.strokeStyle = rgba(k ? c2 : c1, (1 - ((ph + k * 0.5) % 1)) * 0.35 * e);
+      ctx.beginPath(); ctx.arc(X, Y, rr, 0, Math.PI * 2); ctx.stroke();
+    }
+    // Particles
+    if (on && viz.parts.length < 90 && Math.random() < 0.35 + kick) {
+      viz.parts.push({ a: Math.random() * Math.PI * 2, r: R * 1.15, v: R * (0.4 + Math.random() * 0.9), life: 1,
+        c: Math.random() < 0.5 ? 0 : (Math.random() < 0.5 ? 1 : 2), s: 1 + Math.random() * 2.4 });
+    }
+    viz.parts = viz.parts.filter(p => {
+      p.r += p.v * dt * (0.6 + 2.2 * kick + e); p.life -= dt * 0.35; p.a += dt * 0.05;
+      if (p.life <= 0) return false;
+      ctx.fillStyle = rgba(viz.c[p.c], p.life * 0.8);
+      ctx.beginPath(); ctx.arc(X + Math.cos(p.a) * p.r, Y + Math.sin(p.a) * p.r, p.s * (1 + kick), 0, Math.PI * 2); ctx.fill();
+      return true;
+    });
+    ctx.globalCompositeOperation = "source-over";
+
+    // Album art disc
+    const RR = R * (1 + 0.025 * kick);
+    ctx.save();
+    ctx.shadowColor = rgba(c1, 0.9); ctx.shadowBlur = R * (0.25 + 0.45 * kick);
+    ctx.fillStyle = rgba(mix(c2, [0, 0, 0], 0.6), 1);
+    ctx.beginPath(); ctx.arc(X, Y, RR, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    if (viz.img) {
+      viz.rot += on ? dt * 0.12 : 0;
+      ctx.save();
+      ctx.beginPath(); ctx.arc(X, Y, RR * 0.97, 0, Math.PI * 2); ctx.clip();
+      ctx.translate(X, Y); ctx.rotate(viz.rot);
+      ctx.drawImage(viz.img, -RR, -RR, RR * 2, RR * 2);
+      ctx.restore();
+    }
+    ctx.strokeStyle = "rgba(255,255,255,0.18)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(X, Y, RR, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = "rgba(5,7,12,0.85)";
+    ctx.beginPath(); ctx.arc(X, Y, R * 0.07, 0, Math.PI * 2); ctx.fill();
+
+    // Text + progress
+    $("vzTitle").textContent = $("title").textContent;
+    $("vzArtist").textContent = on ? $("artist").textContent : "Paused · " + $("artist").textContent;
+    $("vzBar").style.width = base.dur ? (100 * curMs() / base.dur) + "%" : "0";
+    $("viz").style.setProperty("--v1", rgba(c1, 1)); $("viz").style.setProperty("--v2", rgba(c2, 1));
+  }
 
   /* WSP calendar */
   const calendarEventsEl = $("calendarEvents");
@@ -735,7 +1440,6 @@
   let calView = LS("calView") === "week" ? "week" : "list";
   let weekOffset = 0;
   let calLocked = !LS("calKey");
-
   function parseCalendarDate(value, allDay) {
     if (allDay && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
       const [year, month, day] = value.split("-").map(Number);
@@ -743,22 +1447,18 @@
     }
     return new Date(value);
   }
-
   function calendarDayLabel(date) {
     return date.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
   }
-
   const hm = d => d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
   function calendarTimeLabel(start, end, allDay) {
     if (allDay) return "All day";
     return `${hm(start)} – ${hm(end)}`;
   }
-
   function showCalendarMessage(message) {
     calendarMessage = message;
     renderCalendar();
   }
-
   function renderWspEvents(payload) {
     const events = Array.isArray(payload.events) ? payload.events : [];
     calendarData = events.map(event => {
@@ -769,7 +1469,36 @@
       .sort((a, b) => a.startDate - b.startDate);
     calendarMessage = calendarData.length ? null : "No WSP events found in the next 30 days.";
     renderCalendar();
+    renderNextEvent();
   }
+
+  /* Overview: next event */
+  function dayWord(d) {
+    const a = new Date(); a.setHours(0, 0, 0, 0);
+    const b = new Date(d); b.setHours(0, 0, 0, 0);
+    const n = Math.round((b - a) / 86400000);
+    return n === 0 ? "Today" : n === 1 ? "Tomorrow" : d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+  }
+  function renderNextEvent() {
+    const T = $("neTitle"), tm1 = $("neTime"), loc = $("neLoc"), cnt = $("neCount"), nx = $("neNext");
+    nx.hidden = true; loc.textContent = ""; cnt.textContent = "";
+    if (calLocked) { tm1.textContent = "Calendar locked"; T.textContent = "Tap to unlock on the calendar page"; return; }
+    const now = new Date();
+    const up = calendarData.filter(e => !e.allDay && e.endDate > now);
+    if (!up.length) { tm1.textContent = ""; T.textContent = calendarData.length ? "Nothing else coming up" : "No upcoming events"; return; }
+    const e = up[0];
+    tm1.textContent = dayWord(e.startDate) + " · " + calendarTimeLabel(e.startDate, e.endDate, false);
+    T.textContent = e.title || "(No title)";
+    loc.textContent = e.location || "";
+    if (e.startDate <= now) cnt.textContent = "Now · " + untilText(e.endDate - now) + " left";
+    else {
+      const mins = (e.startDate - now) / 60000;
+      cnt.textContent = mins < 24 * 60 ? "in " + untilText(e.startDate - now) : dayWord(e.startDate);
+    }
+    if (up[1]) { nx.hidden = false; nx.textContent = "Then " + hm(up[1].startDate) + " · " + (up[1].title || "(No title)"); }
+  }
+  $("neCard").addEventListener("click", () => goPage(P_CAL));
+  setInterval(renderNextEvent, 30000);
 
   function renderList() {
     calendarEventsEl.replaceChildren();
@@ -811,13 +1540,11 @@
       calendarEventsEl.appendChild(card);
     }
   }
-
   function startOfWeek(d) {
     const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
     x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
     return x;
   }
-
   function eventsOnDay(dayStart) {
     const dayEnd = new Date(dayStart);
     dayEnd.setDate(dayEnd.getDate() + 1);
@@ -826,7 +1553,6 @@
       return e.startDate < dayEnd && end > dayStart;
     });
   }
-
   function renderWeek() {
     calendarWeekEl.replaceChildren();
     const start = startOfWeek(new Date());
@@ -836,7 +1562,6 @@
     const short = d => d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
     let count = 0;
     const todayKey = new Date().toDateString();
-
     for (let i = 0; i < 7; i++) {
       const day = new Date(start);
       day.setDate(start.getDate() + i);
@@ -878,7 +1603,6 @@
     }
     calendarRangeEl.textContent = `${short(start)} – ${short(end)} · ${count} event${count === 1 ? "" : "s"}`;
   }
-
   function renderCalendar() {
     $("calLock").hidden = !calLocked;
     $("segList").parentElement.hidden = calLocked;
@@ -897,7 +1621,6 @@
     calendarWeekEl.hidden = !week;
     week ? renderWeek() : renderList();
   }
-
   function setCalView(v) {
     calView = v;
     SS("calView", v);
@@ -915,7 +1638,6 @@
   const CAL_ITER = 200000;
   const toB64 = u8 => btoa(String.fromCharCode(...u8));
   const fromB64 = str => Uint8Array.from(atob(str), c => c.charCodeAt(0));
-
   async function deriveCalKey(pass) {
     const enc = new TextEncoder();
     const base = await crypto.subtle.importKey("raw", enc.encode(pass), "PBKDF2", false, ["deriveBits"]);
@@ -923,19 +1645,16 @@
       { name: "PBKDF2", salt: enc.encode(CAL_SALT), iterations: CAL_ITER, hash: "SHA-256" }, base, 256);
     return new Uint8Array(bits);
   }
-
   async function decryptCal(file, rawKey) {
     const key = await crypto.subtle.importKey("raw", rawKey, "AES-GCM", false, ["decrypt"]);
     const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromB64(file.iv) }, key, fromB64(file.data));
     return JSON.parse(new TextDecoder().decode(plain));
   }
-
   async function fetchEncryptedCal() {
     const response = await fetch(`events.enc.json?t=${Date.now()}`, { cache: "no-store" });
     if (!response.ok) throw new Error(`Calendar feed file returned ${response.status}`);
     return response.json();
   }
-
   function applyCalPayload(payload) {
     if (payload.error) throw new Error(payload.error);
     renderWspEvents(payload);
@@ -945,7 +1664,6 @@
       : "Waiting for first calendar sync";
     calendarLastLoaded = Date.now();
   }
-
   function lockCalendar(message, isError) {
     calLocked = true;
     calendarData = [];
@@ -953,8 +1671,8 @@
     $("lockMsg").textContent = message || "Enter your passcode to unlock this device";
     $("lockMsg").classList.toggle("err", !!isError);
     renderCalendar();
+    renderNextEvent();
   }
-
   async function loadWspCalendar(force = false) {
     if (calendarLoading) return;
     if (!LS("calKey")) { lockCalendar(); return; }
@@ -977,12 +1695,12 @@
     } catch (error) {
       calendarStatusEl.textContent = "Calendar unavailable";
       showCalendarMessage(`${error.message}. Check that the GitHub calendar sync has completed.`);
+      $("neTitle").textContent = "Calendar unavailable";
     } finally {
       calendarLoading = false;
       calendarRefreshButton.disabled = false;
     }
   }
-
   $("lockForm").addEventListener("submit", async e => {
     e.preventDefault();
     const pass = $("lockInput").value;
@@ -1007,7 +1725,6 @@
       msg.classList.add("err");
     }
   });
-
   /* Triple-tap the calendar title to forget this device */
   onTripleTap($("calTitle"), () => {
     SS("calKey", null);
@@ -1015,17 +1732,15 @@
     lockCalendar();
     toast("Calendar locked on this device");
   });
-
   calendarRefreshButton.addEventListener("click", () => loadWspCalendar(true));
   renderCalendar();
   loadWspCalendar(true);
-  setInterval(() => {
-    if (!document.hidden && pageIndex() === 2) loadWspCalendar();
-  }, 60 * 1000);
+  setInterval(() => { if (!document.hidden) loadWspCalendar(); }, 60 * 1000);
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && pageIndex() === 2) loadWspCalendar(true);
+    if (!document.hidden) loadWspCalendar(pageIndex() === P_CAL);
   });
 
+  renderTimers();
   (async () => {
     const code = q.get("code");
     if (code) {
@@ -1035,7 +1750,7 @@
         toast(e.message);
       }
       history.replaceState({}, "", location.pathname);
-      setTimeout(() => pager.scrollTo({ left: innerWidth }), 50);
+      setTimeout(() => pager.scrollTo({ left: P_PLAYER * innerWidth }), 50);
     }
     renderSetup();
     poll();
