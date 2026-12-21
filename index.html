@@ -111,7 +111,7 @@
   .apps-top { display:flex; align-items:baseline; justify-content:space-between; padding:0 1vw; }
   .apps-title { font-size:5.4vh; font-weight:600; letter-spacing:-.02em; }
   .apps-time { font-size:3.4vh; font-weight:300; color:var(--muted); font-variant-numeric:tabular-nums; }
-  main { flex:1; display:grid; grid-template-columns:repeat(4,1fr); grid-template-rows:repeat(2,1fr);
+  main { flex:1; display:grid; grid-template-columns:repeat(4,1fr); grid-template-rows:repeat(3,1fr);
     gap:2vh 1.4vw; min-height:0; }
   .tile { position:relative; overflow:hidden; border-radius:26px; color:#fff;
     background:linear-gradient(150deg, var(--c1), var(--c2));
@@ -129,16 +129,17 @@
   .tile .name { font-size:3.7vh; font-weight:600; letter-spacing:-.01em; position:relative; }
   .tile .hint { font-size:2.1vh; opacity:.85; position:relative; font-variant-numeric:tabular-nums; }
   /* Apps page: big centred squircle icons */
-  #apps main { gap:2.2vh 1.6vw; }
+  #apps main { gap:1.6vh 1.2vw; }
+  #apps .tile { border-radius:22px; }
   #apps .tile:not(.news-tile) { align-items:center; justify-content:center; text-align:center; gap:.4vh; padding:2.4vh 1.2vw; }
   #apps .tile:not(.news-tile)::after { width:30vh; height:30vh; right:-12vh; bottom:-14vh; }
-  #apps .tile .ic { width:17vh; height:17vh; margin:0 0 1.6vh; border-radius:30%;
+  #apps .tile .ic { width:10.5vh; height:10.5vh; margin:0 0 1vh; border-radius:30%;
     background:linear-gradient(160deg, #ffffff38, #ffffff12); box-shadow:inset 0 1px 0 #ffffff55, 0 1.2vh 2.4vh -1.2vh #0006;
     -webkit-mask:var(--sq) center/100% 100% no-repeat; mask:var(--sq) center/100% 100% no-repeat;
     --sq:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 0C90 0 100 10 100 50S90 100 50 100 0 90 0 50 10 0 50 0Z'/%3E%3C/svg%3E"); }
   #apps .tile .ic svg { width:62%; height:62%; stroke-width:1.6; filter:drop-shadow(0 .4vh .8vh #0004); }
-  #apps .tile .name { font-size:3.4vh; }
-  #apps .tile .hint { font-size:1.9vh; opacity:.8; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #apps .tile .name { font-size:2.7vh; }
+  #apps .tile .hint { font-size:1.6vh; opacity:.8; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .spotify  { --c1:#22d465; --c2:#0a5a2b; }
   .sleep    { --c1:#6d5dfc; --c2:#211b5c; }
   .chatgpt  { --c1:#16b99a; --c2:#0b4d45; }
@@ -147,6 +148,81 @@
   .claude   { --c1:#e39264; --c2:#7a3518; }
   .timer    { --c1:#ffae57; --c2:#c2365a; }
   .newsc    { --c1:#bb1919; --c2:#3a0808; }
+  .trains   { --c1:#ffb000; --c2:#7a3d00; }
+  .games    { --c1:#38d3c4; --c2:#164e8a; }
+  .sounds   { --c1:#7dd3fc; --c2:#3730a3; }
+  .power    { --c1:#4b5563; --c2:#111827; }
+  .qbtn.power { --c1:#ef4444; --c2:#5b0f16; }
+  /* Train departures board */
+  #trSheet { background:#050505; color:#ffb000; font-family:"DejaVu Sans Mono","Roboto Mono",ui-monospace,monospace; }
+  .tr-top { display:flex; align-items:center; gap:1.4vw; }
+  .tr-st { font-size:4.6vh; font-weight:700; letter-spacing:.04em; text-transform:uppercase; margin-right:auto; text-shadow:0 0 1.4vh #ffb00066; }
+  .tr-st small { display:block; font-size:1.8vh; font-weight:400; letter-spacing:.2em; opacity:.7; }
+  .tr-clock { font-size:5vh; font-variant-numeric:tabular-nums; text-shadow:0 0 1.4vh #ffb00066; }
+  #trSheet .sheet-x { background:#1a1200; color:#ffb000; border:1px solid #ffb00044; }
+  .tr-board { flex:1; min-height:0; overflow-y:auto; border:2px solid #2a1d00; border-radius:14px; padding:1vh 1.4vw;
+    background:repeating-linear-gradient(0deg, #0a0700 0 3px, #050505 3px 6px); box-shadow:inset 0 0 4vh #000; }
+  .tr-row { display:grid; grid-template-columns:9vw 1fr 7vw 12vw; gap:1.2vw; align-items:baseline; padding:1.1vh 0; border-bottom:1px dashed #ffb00026;
+    font-size:3vh; text-shadow:0 0 1vh #ffb00055; animation:fadeUp .4s both; }
+  .tr-row.hd { font-size:1.7vh; letter-spacing:.2em; opacity:.6; text-shadow:none; animation:none; }
+  .tr-row .ds { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tr-row .ds small { display:block; font-size:1.7vh; opacity:.65; }
+  .tr-row .pl { text-align:center; }
+  .tr-row .ex { text-align:right; }
+  .tr-row .ex.late { color:#ff6b3d; } .tr-row .ex.can { color:#ff3b3b; text-decoration:line-through; }
+  .tr-row .ex.ok { color:#7CFC7C; text-shadow:0 0 1vh #7CFC7C55; }
+  .tr-msg { font-size:2.2vh; opacity:.85; line-height:1.4; padding:2vh 0; }
+  .tr-foot { display:flex; align-items:center; gap:1vw; font-size:1.9vh; }
+  .tr-foot input { font:inherit; width:9vw; padding:1vh .8vw; border-radius:10px; border:1px solid #ffb00055; background:#120c00; color:#ffb000;
+    text-transform:uppercase; user-select:text; -webkit-user-select:text; }
+  .tr-foot button { padding:1vh 1.2vw; border-radius:10px; background:#2a1d00; color:#ffb000; font-weight:700; }
+  .tr-foot .tr-upd { margin-left:auto; opacity:.6; }
+  /* Games */
+  #gmSheet, #snSheet { background:radial-gradient(circle at 15% 10%, var(--glow1), transparent 50%), radial-gradient(circle at 90% 100%, var(--glow2), transparent 50%), var(--bg); color:var(--text); }
+  .gs-top { display:flex; align-items:center; justify-content:space-between; }
+  .gs-top h2 { margin:0; font-size:4.6vh; font-weight:600; letter-spacing:-.02em; }
+  .gs-top .sheet-x { background:var(--card); border:1px solid var(--line); }
+  .gm-grid { flex:1; min-height:0; display:grid; grid-template-columns:1fr 1fr; gap:2vw; }
+  .gm-card { position:relative; overflow:hidden; border-radius:26px; color:#fff; text-align:left; padding:3.4vh 2.4vw;
+    background:linear-gradient(150deg, var(--c1), var(--c2)); display:flex; flex-direction:column; gap:1vh; box-shadow:0 1.6vh 3.4vh -1.8vh var(--c2); }
+  .gm-card::after { content:""; position:absolute; width:40vh; height:40vh; right:-14vh; bottom:-18vh; border-radius:50%; border:3vh solid #ffffff14; }
+  .gm-card.krill { --c1:#22d3ee; --c2:#1e3a8a; } .gm-card.wordle { --c1:#6aaa64; --c2:#3a5a2f; }
+  .gm-card .gt { font-size:5vh; font-weight:700; letter-spacing:-.02em; }
+  .gm-card .gd { font-size:2.2vh; opacity:.85; }
+  .gm-streak { margin-top:auto; display:flex; align-items:baseline; gap:1vw; }
+  .gm-streak b { font-size:11vh; font-weight:200; line-height:.9; letter-spacing:-.04em; }
+  .gm-streak span { font-size:2.2vh; opacity:.9; }
+  .gm-badge { align-self:flex-start; font-size:1.7vh; font-weight:800; letter-spacing:.16em; padding:.7vh .9vw; border-radius:8px; background:#ffffff2a; }
+  .gm-badge.done { background:#fff; color:#14532d; }
+  .gm-tiles { display:flex; gap:.6vw; } .gm-tiles i { width:4.6vh; height:4.6vh; border-radius:8px; background:#ffffff26; }
+  .gm-tiles i.g { background:#538d4e; } .gm-tiles i.y { background:#c9b458; }
+  /* Ambient sounds */
+  .sn-grid { flex:1; min-height:0; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:1fr 1fr; gap:1.6vh 1.4vw; }
+  .sn-b { position:relative; overflow:hidden; border-radius:22px; background:var(--card); border:1px solid var(--line); display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:1vh; font-size:2.6vh; font-weight:600; transition:transform .1s; }
+  .sn-b svg { width:9vh; height:9vh; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+  .sn-b:active { transform:scale(.97); }
+  .sn-b.on { color:#fff; border-color:transparent; background:linear-gradient(150deg, var(--c1, #7dd3fc), var(--c2, #3730a3)); box-shadow:0 1.4vh 3vh -1.6vh var(--c2, #3730a3); }
+  .sn-b.on::after { content:""; position:absolute; inset:-30%; background:radial-gradient(circle, #ffffff30, transparent 60%); animation:snPulse 3s ease-in-out infinite; }
+  @keyframes snPulse { 50% { transform:scale(1.15); opacity:.4; } }
+  .sn-ctl { display:flex; align-items:center; gap:1.6vw; font-size:2.2vh; color:var(--muted); }
+  .sn-ctl input[type=range] { flex:1; height:5vh; accent-color:var(--accent); touch-action:pan-y; }
+  .sn-ctl .seg button { font-size:2vh; padding:1vh 1.3vw; }
+  /* Power off */
+  #pwOv { position:fixed; inset:0; z-index:70; pointer-events:none; }
+  #pwOv.on { pointer-events:auto; }
+  #pwOv .pw-h { position:absolute; left:0; right:0; height:50.5%; background:#000; transition:transform .38s cubic-bezier(.7,0,.9,.5); }
+  #pwOv .pw-t { top:0; transform:translateY(-101%); } #pwOv .pw-b { bottom:0; transform:translateY(101%); }
+  #pwOv.on .pw-t, #pwOv.on .pw-b { transform:none; }
+  #pwOv .pw-l { position:absolute; left:0; right:0; top:50%; height:.5vh; margin-top:-.25vh; background:#fff; opacity:0; transform:scaleX(1);
+    box-shadow:0 0 2vh #9fd8ff, 0 0 6vh #5ac8fa; border-radius:1vh; }
+  #pwOv.on .pw-l { animation:pwLine 1s .32s both; }
+  #pwOv.waking .pw-l { animation:pwLineIn .55s both; }
+  #pwOv.waking .pw-t, #pwOv.waking .pw-b { transition-delay:.4s; }
+  @keyframes pwLine { 0% { opacity:1; transform:scaleX(1); } 45% { opacity:1; transform:scaleX(.004); } 60% { opacity:1; transform:scaleX(.004) scaleY(2); } 100% { opacity:0; transform:scaleX(0); } }
+  @keyframes pwLineIn { 0% { opacity:0; transform:scaleX(0); } 30% { opacity:1; transform:scaleX(.004); } 100% { opacity:1; transform:scaleX(1); } }
+  #pwOv .pw-hint { position:absolute; left:50%; bottom:6vh; transform:translateX(-50%); color:#ffffff30; font-size:1.8vh; letter-spacing:.3em; opacity:0; transition:opacity 1s 2s; }
+  #pwOv.on:not(.waking) .pw-hint { opacity:1; }
   .news-tile { grid-column:span 2; justify-content:flex-end; padding:0; }
   .news-tile .nt-img { position:absolute; inset:0; background:center/cover no-repeat; transition:opacity .8s; }
   .news-tile .nt-shade { position:absolute; inset:0; background:linear-gradient(180deg, #0000 15%, #000b 75%, #000e); }
@@ -461,6 +537,7 @@
       <button class="qbtn youtube" type="button" aria-label="YouTube" onclick="openApp('com.google.android.youtube','YouTube','https://m.youtube.com')"><svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z"/></svg></button>
       <button class="qbtn sleep" type="button" aria-label="Sleep" onclick="sleepScreen()"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
       <button class="qbtn gear" type="button" aria-label="Settings" onclick="openApp('com.android.settings','Settings',null,'com.android.settings/.Settings')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l2.1 2.1"/></svg></button>
+      <button class="qbtn power" type="button" aria-label="Power off" onclick="powerOff()"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.8 6.3a7.5 7.5 0 1 0 10.4 0"/></svg></button>
       <button class="qclock" id="qClock" type="button" hidden>
         <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--line)" stroke-width="9"/><circle id="qArc" cx="50" cy="50" r="42" fill="none" stroke="var(--accent)" stroke-width="9" stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="263.9" transform="rotate(-90 50 50)"/></svg>
         <div><div class="ql" id="qLabel">Focus</div><div class="qt" id="qTime">25:00</div></div>
@@ -490,6 +567,18 @@
       <button class="tile timer" id="tmTile" type="button">
         <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M9.5 3h5M12 3v3"/></svg></span>
         <span class="name">Timer</span><span class="hint" id="tmHint">Pomodoro · Timer · Alarm</span></button>
+      <button class="tile trains" id="trTile" type="button">
+        <span class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="13.5" rx="3.5"/><path d="M5 10h14M9 20l-2 2M15 20l2 2M8.5 16.5 7 19.5M15.5 16.5l1.5 3"/><circle cx="8.8" cy="13.2" r=".9"/><circle cx="15.2" cy="13.2" r=".9"/></svg></span>
+        <span class="name">Trains</span><span class="hint" id="trHint">Live departures</span></button>
+      <button class="tile games" id="gmTile" type="button">
+        <span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><path d="M17 13.5v7M13.5 17h7"/></svg></span>
+        <span class="name">Games</span><span class="hint" id="gmHint">Krillion · Wordle</span></button>
+      <button class="tile sounds" id="snTile" type="button">
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="M3 12h2M7 8v8M11 4v16M15 7v10M19 10v4M21 12h0"/></svg></span>
+        <span class="name">Sounds</span><span class="hint" id="snHint">Rain · Ocean · Noise</span></button>
+      <button class="tile power" type="button" onclick="powerOff()">
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.8 6.3a7.5 7.5 0 1 0 10.4 0"/></svg></span>
+        <span class="name">Power</span><span class="hint">Stop all &amp; sleep</span></button>
       <button class="tile newsc news-tile" id="ntTile" type="button">
         <div class="nt-img" id="ntImg"></div><div class="nt-shade"></div>
         <div class="nt-body" id="ntBody"><span class="chip">BBC NEWS</span><div class="nt-title">Loading headlines…</div></div>
@@ -660,6 +749,54 @@
 </div>
 
 <div id="ringOv" hidden><div class="rt" id="ringT">Time's up</div><div class="rs" id="ringS"></div><div class="rh">Tap to dismiss</div></div>
+<!-- Trains -->
+<div id="trSheet" class="sheet" hidden>
+  <div class="tr-top">
+    <div class="tr-st" id="trName">Departures<small>LIVE DEPARTURES</small></div>
+    <div class="tr-clock" id="trClock">--:--:--</div>
+    <button class="sheet-x" id="trClose" type="button" aria-label="Close trains">&times;</button>
+  </div>
+  <div class="tr-board" id="trBoard"><div class="tr-msg">Loading…</div></div>
+  <div class="tr-foot">
+    <span>Station code</span><input id="trCrs" maxlength="3" autocomplete="off" spellcheck="false">
+    <button type="button" id="trSet">Change</button><button type="button" id="trKeyBtn">API key</button>
+    <span class="tr-upd" id="trUpd"></span>
+  </div>
+</div>
+<!-- Games -->
+<div id="gmSheet" class="sheet" hidden>
+  <div class="gs-top"><h2>Daily games</h2><button class="sheet-x" id="gmClose" type="button" aria-label="Close games">&times;</button></div>
+  <div class="gm-grid">
+    <button class="gm-card krill" type="button" data-game="krillion">
+      <span class="gm-badge" id="gbKrillion">TODAY'S DIVE</span>
+      <div class="gt">Krillion</div><div class="gd">Seven prompts · rarer answers sink deeper</div>
+      <div class="gm-streak"><b id="gsKrillion">0</b><span id="glKrillion">day streak</span></div>
+    </button>
+    <button class="gm-card wordle" type="button" data-game="wordle">
+      <span class="gm-badge" id="gbWordle">TODAY'S WORD</span>
+      <div class="gt">Wordle</div><div class="gm-tiles"><i class="g"></i><i></i><i class="y"></i><i></i><i class="g"></i></div>
+      <div class="gm-streak"><b id="gsWordle">0</b><span id="glWordle">day streak</span></div>
+    </button>
+  </div>
+</div>
+<!-- Ambient sounds -->
+<div id="snSheet" class="sheet" hidden>
+  <div class="gs-top"><h2>Ambient sounds</h2><button class="sheet-x" id="snClose" type="button" aria-label="Close sounds">&times;</button></div>
+  <div class="sn-grid" id="snGrid">
+    <button class="sn-b" type="button" data-snd="rain" style="--c1:#60a5fa;--c2:#1e3a8a"><svg viewBox="0 0 24 24"><path d="M7 14a3.5 3.5 0 0 1-.4-7 5.5 5.5 0 0 1 10.5 1.3 3.4 3.4 0 0 1 .4 5.7z"/><path d="M8 17.5l-1 3M12 17.5l-1 3M16 17.5l-1 3"/></svg>Rain</button>
+    <button class="sn-b" type="button" data-snd="ocean" style="--c1:#22d3ee;--c2:#0e7490"><svg viewBox="0 0 24 24"><path d="M2 9c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 14c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 19c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/></svg>Ocean</button>
+    <button class="sn-b" type="button" data-snd="fire" style="--c1:#fb923c;--c2:#9a3412"><svg viewBox="0 0 24 24"><path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.7 3.3-5.9 3.8-10.3 2.4 1.5 4 3.7 4.2 6.2.9-.6 1.5-1.6 1.7-2.8 2 1.6 3.3 4.1 3.3 6.9 0 3.6-2.6 6.2-6.5 6.2z"/></svg>Fireplace</button>
+    <button class="sn-b" type="button" data-snd="cafe" style="--c1:#d6a77a;--c2:#5b3a1e"><svg viewBox="0 0 24 24"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10.5h1.5a2.5 2.5 0 0 1 0 5H17M8 3.5c0 1.5 1 1.5 1 3M12 3.5c0 1.5 1 1.5 1 3"/></svg>Café</button>
+    <button class="sn-b" type="button" data-snd="white" style="--c1:#e5e7eb;--c2:#6b7280"><svg viewBox="0 0 24 24"><path d="M3 12h2l2-6 3 12 3-14 3 16 2-8h3"/></svg>White noise</button>
+    <button class="sn-b" type="button" data-snd="brown" style="--c1:#a78bfa;--c2:#4c1d95"><svg viewBox="0 0 24 24"><path d="M2 12c3-6 5 6 8 0s5 6 8 0 3-2 4 0"/></svg>Brown noise</button>
+  </div>
+  <div class="sn-ctl">
+    <span>Volume</span><input type="range" id="snVol" min="0" max="100" value="60">
+    <span>Stop after</span>
+    <div class="seg" id="snTimer"><button type="button" data-min="0">Off</button><button type="button" data-min="15">15m</button><button type="button" data-min="30">30m</button><button type="button" data-min="60">1h</button></div>
+  </div>
+</div>
+<div id="pwOv"><div class="pw-h pw-t"></div><div class="pw-h pw-b"></div><div class="pw-l"></div><div class="pw-hint">TAP TO WAKE</div></div>
 <div id="blackout" onclick="wake()"></div>
 <div id="toast"></div>
 <script>
@@ -667,7 +804,11 @@
     CLIENT_ID: "", LOCK_APP_PACKAGE: "",
     // Leave "" to use Android's default browser, or force one, e.g. "com.android.chrome",
     // "org.mozilla.firefox", "com.kiwibrowser.browser", "com.brave.browser"
-    BROWSER_PACKAGE: ""
+    BROWSER_PACKAGE: "",
+    // Trains: free Rail Data Marketplace key for "Live Departure Board" (raildata.org.uk). Can also be pasted on the Trains screen.
+    RAIL_KEY: "", RAIL_STATION: "RDT",
+    KRILLION_URL: "https://krillion.io/",
+    WORDLE_URL: "https://www.nytimes.com/games/wordle/index.html"
   };
   const P_HOME = 0, P_APPS = 1, P_PLAYER = 2, P_CAL = 3;
   const $ = id => document.getElementById(id);
@@ -727,7 +868,7 @@
     if (CONFIG.LOCK_APP_PACKAGE) return openApp(CONFIG.LOCK_APP_PACKAGE, "Lock app");
     $("blackout").classList.add("on");
   }
-  function wake() { $("blackout").classList.remove("on"); }
+  function wake() { $("blackout").classList.remove("on"); if (typeof powerWake === "function") powerWake(true); }
 
   /* Clock */
   function tick() {
@@ -763,11 +904,11 @@
     [...$("dots").children].forEach((d, n) => d.classList.toggle("on", n === i));
     if (i === P_CAL) loadWspCalendar();
   });
-  const closeSheets = () => ["wxSheet", "tmSheet", "nwSheet"].forEach(id => { $(id).hidden = true; });
+  const closeSheets = () => ["wxSheet", "tmSheet", "nwSheet", "trSheet", "gmSheet", "snSheet"].forEach(id => { $(id).hidden = true; });
 
   /* Auto-scroll (triple-tap the time) */
   let autoTimer = null;
-  const panelOpen = () => ["wxSheet", "tmSheet", "nwSheet", "viz", "ringOv"].some(id => !$(id).hidden);
+  const panelOpen = () => ["wxSheet", "tmSheet", "nwSheet", "trSheet", "gmSheet", "snSheet", "viz", "ringOv"].some(id => !$(id).hidden);
   function autoStep() {
     if (document.hidden || $("blackout").classList.contains("on") || panelOpen()) return;   // paused while a panel is open
     goPage((pageIndex() + 1) % pageCount());
@@ -782,7 +923,7 @@
     if (wasPanelOpen && !open) restartAuto();
     wasPanelOpen = open;
   });
-  ["wxSheet", "tmSheet", "nwSheet", "viz", "ringOv"].forEach(id => { const n = $(id);
+  ["wxSheet", "tmSheet", "nwSheet", "trSheet", "gmSheet", "snSheet", "viz", "ringOv"].forEach(id => { const n = $(id);
     if (n) watchPanels.observe(n, { attributes: true, attributeFilter: ["hidden"] }); });
   function toggleAutoScroll() {
     if (autoTimer) {
@@ -2066,6 +2207,233 @@
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) loadWspCalendar(pageIndex() === P_CAL);
   });
+
+
+  /* ================= Trains: live departures (National Rail / Darwin) ================= */
+  const tr = { crs: (LS("trCrs") || CONFIG.RAIL_STATION || "RDT").toUpperCase(), data: null, at: 0, err: "" };
+  const railKey = () => CONFIG.RAIL_KEY || LS("railKey") || "";
+  async function loadTrains() {
+    const key = railKey();
+    const urls = [];
+    if (key) urls.push({ u: "https://api1.raildata.org.uk/1010-live-departure-board-dep/LDBWS/api/20220120/GetDepBoardWithDetails/" + tr.crs + "?numRows=12",
+      h: { "x-apikey": key } });
+    urls.push({ u: "https://huxley2.azurewebsites.net/departures/" + tr.crs + "/12?expand=true" + (key ? "&accessToken=" + encodeURIComponent(key) : ""), h: {} });
+    let lastErr = "";
+    for (const x of urls) {
+      try {
+        const r = await fetch(x.u, { headers: x.h, cache: "no-store" });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        const j = await r.json();
+        if (!j || (!j.trainServices && !j.locationName)) throw new Error("No board");
+        tr.data = j; tr.at = Date.now(); tr.err = "";
+        renderTrains(); return;
+      } catch (e) { lastErr = e.message; }
+    }
+    tr.err = key ? "Couldn't reach the departure board (" + lastErr + ")" : "Add your free National Rail key to see live trains";
+    renderTrains();
+  }
+  const trDest = s => (s.destination || []).map(d => d.locationName).join(" & ") || "—";
+  const trVia = s => (s.destination || []).map(d => d.via).filter(Boolean).join(" ");
+  function trExpected(s) {
+    const e = String(s.etd || "");
+    if (s.isCancelled || /cancel/i.test(e)) return { t: "Cancelled", c: "can" };
+    if (/on time/i.test(e)) return { t: "On time", c: "ok" };
+    if (/delay/i.test(e)) return { t: "Delayed", c: "late" };
+    return { t: e || "—", c: /^\d/.test(e) ? "late" : "" };
+  }
+  function renderTrains() {
+    const j = tr.data, list = (j && j.trainServices) || [];
+    $("trCrs").value = tr.crs;
+    $("trName").innerHTML = esc(j && j.locationName || tr.crs) + "<small>LIVE DEPARTURES · " + esc(tr.crs) + "</small>";
+    const nx = list[0];
+    $("trHint").textContent = nx ? nx.std + " " + trDest(nx) : (tr.err ? "Tap to set up" : "Live departures");
+    if (tr.err && !list.length) { $("trBoard").innerHTML = '<div class="tr-msg">' + esc(tr.err) +
+      (railKey() ? "" : '<br><br>1. Sign up free at raildata.org.uk<br>2. Subscribe to "Live Departure Board" (free)<br>3. Tap <b>API key</b> below and paste the consumer key') + '</div>'; return; }
+    if (!list.length) { $("trBoard").innerHTML = '<div class="tr-msg">No departures in the next couple of hours</div>'; return; }
+    $("trBoard").innerHTML = '<div class="tr-row hd"><span>TIME</span><span>DESTINATION</span><span class="pl">PLAT</span><span class="ex">EXPECTED</span></div>' +
+      list.map((x, k) => { const ex = trExpected(x), via = trVia(x);
+        return '<div class="tr-row" style="animation-delay:' + (k * 0.05) + 's"><span>' + esc(x.std) + '</span><span class="ds">' + esc(trDest(x)) +
+          '<small>' + esc(via || x.operator || "") + '</small></span><span class="pl">' + esc(x.platform || "–") + '</span><span class="ex ' + ex.c + '">' + esc(ex.t) + '</span></div>'; }).join("") +
+      ((j.nrccMessages || []).length ? '<div class="tr-msg">⚠ ' + esc(stripTags(j.nrccMessages[0].value || j.nrccMessages[0].Value || "")) + '</div>' : "");
+    $("trUpd").textContent = tr.at ? "Updated " + hm(new Date(tr.at)) : "";
+  }
+  function openTrains() { $("trSheet").hidden = false; renderTrains(); loadTrains(); }
+  $("trTile").addEventListener("click", openTrains);
+  $("trClose").addEventListener("click", () => { $("trSheet").hidden = true; });
+  $("trSet").addEventListener("click", () => {
+    const v = $("trCrs").value.trim().toUpperCase();
+    if (!/^[A-Z]{3}$/.test(v)) { toast("Use a 3-letter station code, e.g. RDT, STP, CTK"); return; }
+    tr.crs = v; SS("trCrs", v); tr.data = null; $("trBoard").innerHTML = '<div class="tr-msg">Loading…</div>'; loadTrains();
+  });
+  $("trKeyBtn").addEventListener("click", () => {
+    const k = prompt("Paste your Rail Data Marketplace consumer key (leave blank to remove)", railKey());
+    if (k === null) return;
+    SS("railKey", k.trim() || null); loadTrains();
+  });
+  setInterval(() => {
+    if (!$("trSheet").hidden) $("trClock").textContent = new Date().toLocaleTimeString("en-GB");
+    if (document.hidden) return;
+    const age = Date.now() - tr.at;
+    if ((!$("trSheet").hidden && age > 30000) || age > 5 * 60000) loadTrains();
+  }, 1000);
+
+  /* ================= Daily games with streaks ================= */
+  const GAMES = { krillion: { url: () => CONFIG.KRILLION_URL, label: "Krillion", el: "Krillion" },
+                  wordle: { url: () => CONFIG.WORDLE_URL, label: "Wordle", el: "Wordle" } };
+  const dayKey = (d = new Date()) => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  const yKey = () => { const d = new Date(); d.setDate(d.getDate() - 1); return dayKey(d); };
+  function gState(g) { try { return JSON.parse(LS("game:" + g) || "null") || { last: "", streak: 0, best: 0 }; } catch (e) { return { last: "", streak: 0, best: 0 }; } }
+  function gStreak(st) { return st.last === dayKey() || st.last === yKey() ? st.streak : 0; }
+  function renderGames() {
+    let hint = [];
+    Object.keys(GAMES).forEach(g => {
+      const st = gState(g), n = gStreak(st), done = st.last === dayKey(), E = GAMES[g].el;
+      $("gs" + E).textContent = n;
+      $("gl" + E).textContent = (n === 1 ? "day streak" : "day streak") + (st.best > n ? " · best " + st.best : "");
+      $("gb" + E).textContent = done ? "✓ PLAYED TODAY" : (n ? "KEEP IT GOING" : "PLAY TODAY");
+      $("gb" + E).classList.toggle("done", done);
+      hint.push(GAMES[g].label + " " + (done ? "✓" : n ? n + "d" : ""));
+    });
+    $("gmHint").textContent = hint.join("  ");
+  }
+  function playGame(g) {
+    const st = gState(g), today = dayKey();
+    if (st.last !== today) {
+      st.streak = st.last === yKey() ? st.streak + 1 : 1;
+      st.last = today; st.best = Math.max(st.best || 0, st.streak);
+      SS("game:" + g, JSON.stringify(st));
+      toast(GAMES[g].label + " · " + st.streak + " day streak" + (st.streak > 1 ? " – nice!" : ""));
+    }
+    renderGames();
+    setTimeout(() => openInBrowser(GAMES[g].url(), GAMES[g].label), 450);
+  }
+  $("gmTile").addEventListener("click", () => { renderGames(); $("gmSheet").hidden = false; });
+  $("gmClose").addEventListener("click", () => { $("gmSheet").hidden = true; });
+  $("gmSheet").addEventListener("click", e => { const c = e.target.closest("[data-game]"); if (c) playGame(c.getAttribute("data-game")); });
+  renderGames();
+  setInterval(renderGames, 60000);
+
+  /* ================= Ambient sounds (generated on the Echo – no downloads) ================= */
+  const snd = { kind: "", nodes: [], gain: null, timers: [], stopAt: 0, vol: +(LS("snVol") || 60) };
+  function noiseBuffer(ac, type) {
+    const len = ac.sampleRate * 4, buf = ac.createBuffer(2, len, ac.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = buf.getChannelData(ch); let last = 0, b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+      for (let i = 0; i < len; i++) {
+        const w = Math.random() * 2 - 1;
+        if (type === "brown") { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; }
+        else if (type === "pink") { b0 = .99886 * b0 + w * .0555179; b1 = .99332 * b1 + w * .0750759; b2 = .969 * b2 + w * .153852;
+          b3 = .8665 * b3 + w * .3104856; b4 = .55 * b4 + w * .5329522; b5 = -.7616 * b5 - w * .016898; d[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * .5362) * .11; b6 = w * .115926; }
+        else d[i] = w * 0.5;
+      }
+    }
+    return buf;
+  }
+  function sndLoop(ac, type, out, filt) {
+    const src = ac.createBufferSource(); src.buffer = noiseBuffer(ac, type); src.loop = true;
+    let node = src;
+    (filt || []).forEach(f => { const b = ac.createBiquadFilter(); b.type = f[0]; b.frequency.value = f[1]; if (f[2]) b.Q.value = f[2]; node.connect(b); node = b; });
+    node.connect(out); src.start(); snd.nodes.push(src); return src;
+  }
+  function burst(ac, out, dur, freq, q, vol) {     // short filtered noise burst (drops, crackles, clinks)
+    const src = ac.createBufferSource(), len = Math.max(1, Math.floor(ac.sampleRate * dur));
+    const b = ac.createBuffer(1, len, ac.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+    src.buffer = b;
+    const f = ac.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = freq; f.Q.value = q;
+    const g = ac.createGain(); g.gain.value = vol;
+    const p = ac.createStereoPanner ? ac.createStereoPanner() : null;
+    src.connect(f); f.connect(g);
+    if (p) { p.pan.value = Math.random() * 1.6 - 0.8; g.connect(p); p.connect(out); } else g.connect(out);
+    src.start();
+  }
+  function every(fn, min, max) {
+    const me = snd.kind;
+    const go = () => { if (snd.kind !== me) return; fn(); snd.timers.push(setTimeout(go, min + Math.random() * (max - min))); if (snd.timers.length > 50) snd.timers.splice(0, 25); };
+    snd.timers.push(setTimeout(go, min));
+  }
+  function stopSound(quiet) {
+    snd.timers.forEach(clearTimeout); snd.timers = [];
+    const g = snd.gain, nodes = snd.nodes; snd.nodes = []; snd.gain = null;
+    if (g && actx) { try { g.gain.setTargetAtTime(0, actx.currentTime, 0.25); } catch (e) {} setTimeout(() => { nodes.forEach(n => { try { n.stop(); } catch (e) {} }); try { g.disconnect(); } catch (e) {} }, 1200); }
+    const was = snd.kind; snd.kind = ""; snd.stopAt = 0;
+    renderSounds();
+    if (was && !quiet) toast("Sound off");
+  }
+  function playSound(kind) {
+    const ac = audio(); if (!ac) { toast("Audio not supported"); return; }
+    if (snd.kind) stopSound(true);
+    const g = ac.createGain(); g.gain.value = 0; g.connect(ac.destination);
+    g.gain.setTargetAtTime(snd.vol / 100, ac.currentTime, 0.6);
+    snd.gain = g; snd.kind = kind;
+    if (kind === "rain") {
+      sndLoop(ac, "pink", g, [["highpass", 400], ["lowpass", 7000]]);
+      every(() => { for (let k = 0; k < 3; k++) burst(ac, g, 0.03 + Math.random() * 0.05, 1800 + Math.random() * 3500, 2, 0.25 + Math.random() * 0.4); }, 40, 140);
+    } else if (kind === "ocean") {
+      const sg = ac.createGain(); sg.gain.value = 0.2; sg.connect(g);
+      sndLoop(ac, "brown", sg, [["lowpass", 900]]);
+      const lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = 0.09; lg.gain.value = 0.55;
+      lfo.connect(lg); lg.connect(sg.gain); lfo.start(); snd.nodes.push(lfo);
+      sndLoop(ac, "pink", (() => { const h = ac.createGain(); h.gain.value = 0.08; h.connect(g); return h; })(), [["highpass", 2500]]);
+    } else if (kind === "fire") {
+      const lo = ac.createGain(); lo.gain.value = 0.7; lo.connect(g);
+      sndLoop(ac, "brown", lo, [["lowpass", 500]]);
+      every(() => burst(ac, g, 0.005 + Math.random() * 0.02, 2000 + Math.random() * 4000, 1, 0.5 + Math.random()), 60, 420);
+      every(() => burst(ac, g, 0.08, 700, 3, 0.9), 1500, 5000);
+    } else if (kind === "cafe") {
+      const mur = ac.createGain(); mur.gain.value = 0.55; mur.connect(g);
+      sndLoop(ac, "pink", mur, [["bandpass", 500, 0.7], ["lowpass", 1800]]);
+      const lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = 0.35; lg.gain.value = 0.18; lfo.connect(lg); lg.connect(mur.gain); lfo.start(); snd.nodes.push(lfo);
+      every(() => { const f = 2500 + Math.random() * 3000; burst(ac, g, 0.25, f, 40, 0.35); }, 1200, 5000);   // cups & spoons
+    } else if (kind === "white") {
+      sndLoop(ac, "white", g, [["lowpass", 9000]]);
+    } else {
+      sndLoop(ac, "brown", g, [["lowpass", 1200]]);
+    }
+    renderSounds();
+  }
+  function renderSounds() {
+    [...$("snGrid").children].forEach(b => b.classList.toggle("on", b.getAttribute("data-snd") === snd.kind));
+    const mins = snd.stopAt ? Math.round((snd.stopAt - Date.now()) / 60000) : 0;
+    [...$("snTimer").children].forEach(b => b.classList.toggle("on", snd.stopAt ? false : b.getAttribute("data-min") === "0"));
+    const names = { rain: "Rain", ocean: "Ocean", fire: "Fireplace", cafe: "Café", white: "White noise", brown: "Brown noise" };
+    $("snHint").textContent = snd.kind ? "♪ " + names[snd.kind] + (snd.stopAt ? " · " + Math.max(0, mins) + " min left" : "") : "Rain · Ocean · Noise";
+  }
+  $("snVol").value = snd.vol;
+  $("snVol").addEventListener("input", e => { snd.vol = +e.target.value; SS("snVol", snd.vol); if (snd.gain && actx) snd.gain.gain.setTargetAtTime(snd.vol / 100, actx.currentTime, 0.1); });
+  $("snTile").addEventListener("click", () => { $("snSheet").hidden = false; renderSounds(); });
+  $("snClose").addEventListener("click", () => { $("snSheet").hidden = true; });
+  $("snGrid").addEventListener("click", e => { const b = e.target.closest("[data-snd]"); if (!b) return; const k = b.getAttribute("data-snd"); k === snd.kind ? stopSound() : playSound(k); });
+  $("snTimer").addEventListener("click", e => {
+    const b = e.target.closest("[data-min]"); if (!b) return;
+    const m = +b.getAttribute("data-min"); snd.stopAt = m ? Date.now() + m * 60000 : 0;
+    renderSounds(); if (m) { b.classList.add("on"); toast("Sound stops in " + (m >= 60 ? "1 hour" : m + " min")); }
+  });
+  setInterval(() => { if (snd.stopAt && Date.now() >= snd.stopAt) stopSound(); else if (snd.kind) renderSounds(); }, 5000);
+
+  /* ================= Power: stop everything, CRT switch-off, tap to wake ================= */
+  let powered = false;
+  async function powerOff() {
+    if (powered) return;
+    powered = true;
+    stopSound(true);
+    if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+    closeSheets(); if (viz.open) closeViz();
+    if (playing && LS("rt")) { try { render({ is_playing: false, item: null, keep: true }); await api("PUT", "/me/player/pause"); } catch (e) {} }
+    const ov = $("pwOv"); ov.classList.remove("waking"); void ov.offsetWidth; ov.classList.add("on");
+    try { if (window.fully && fully.setScreenBrightness) { SS("pwBright", fully.getScreenBrightness ? fully.getScreenBrightness() : ""); setTimeout(() => fully.setScreenBrightness(0), 1500); } } catch (e) {}
+  }
+  function powerWake(silent) {
+    if (!powered) return;
+    powered = false;
+    const ov = $("pwOv");
+    try { if (window.fully && fully.setScreenBrightness) fully.setScreenBrightness(+(LS("pwBright") || 150)); } catch (e) {}
+    ov.classList.add("waking");
+    requestAnimationFrame(() => ov.classList.remove("on"));
+    setTimeout(() => ov.classList.remove("waking"), 1100);
+    goPage(P_HOME);
+  }
+  $("pwOv").addEventListener("click", () => powerWake());
 
   renderTimers();
   (async () => {
