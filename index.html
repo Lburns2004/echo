@@ -706,16 +706,32 @@
     #svOverlay .sv-sparks { display:none; }
   }
 
-  /* Apps only: a flat colour, an unframed logo and the app name. */
-  #apps .tile:not(.news-tile) { background:var(--c2); box-shadow:none; gap:1.3vh; padding:1.6vh 1vw; }
-  #apps .tile.screensaver { --c2:#303b69; }
+  /* Apps only: vivid gradients, large logos, no decorative circles or icon frames. */
+  #apps .tile:not(.news-tile) {
+    background:linear-gradient(148deg,var(--app-top,var(--c1)) 0%,var(--app-bottom,var(--c2)) 85%);
+    box-shadow:inset 0 1px 0 #ffffff45,0 5px 12px #0003;
+    gap:1.3vh; padding:1.6vh 1vw;
+  }
   #apps .tile::before, #apps .tile::after { content:none; }
   #apps .tile .ic { width:min(17vh,16vw); height:min(17vh,16vw); flex:0 1 auto; min-height:0; margin:0;
     background:none; box-shadow:none; -webkit-mask:none; mask:none; border-radius:0; }
-  #apps .tile .ic svg { width:92%; height:92%; min-height:0; filter:none; }
+  #apps .tile .ic svg { width:92%; height:92%; min-height:0; filter:drop-shadow(0 2px 4px #0007); }
+  #apps .tile .name { text-shadow:0 1px 3px #000b,0 2px 7px #0008; }
   #apps .tile .hint { display:none; }
   #apps .tile.power.armed .ic { box-shadow:none; }
   #apps .tile.power.armed { box-shadow:inset 0 0 0 2px var(--accent); }
+  #apps .tile.spotify { --app-top:#25d879; --app-bottom:#087244; }
+  #apps .tile.netflix { --app-top:#ff495b; --app-bottom:#a40824; }
+  #apps .tile.chatgpt { --app-top:#20d7a8; --app-bottom:#087d74; }
+  #apps .tile.youtube { --app-top:#ff5853; --app-bottom:#ba1d22; }
+  #apps .tile.claude { --app-top:#ffac70; --app-bottom:#b65032; }
+  #apps .tile.timer { --app-top:#ffba52; --app-bottom:#ce3575; }
+  #apps .tile.trains { --app-top:#ffcd45; --app-bottom:#a85a05; }
+  #apps .tile.games { --app-top:#18dfd2; --app-bottom:#205bc5; }
+  #apps .tile.sounds { --app-top:#58bdff; --app-bottom:#6940cb; }
+  #apps .tile.setts { --app-top:#a8baff; --app-bottom:#4f56a6; }
+  #apps .tile.screensaver { --app-top:#d26dff; --app-bottom:#5532ce; }
+  #apps .tile.power { --app-top:#8289a9; --app-bottom:#3c4665; }
 </style>
 </head>
 <body>
