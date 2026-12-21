@@ -25,10 +25,8 @@
     transition:background-color .4s, color .4s; }
   button { font:inherit; color:inherit; border:0; cursor:pointer; background:none; }
 
-  #pager { display:flex; height:100%; overflow-x:auto; overflow-y:hidden;
-    scroll-snap-type:x mandatory; scrollbar-width:none; }
-  #pager::-webkit-scrollbar { display:none; }
-  .page { position:relative; flex:0 0 100vw; min-width:0; max-width:100vw; height:100%; scroll-snap-align:start; scroll-snap-stop:always;
+  #pager { position:relative; height:100%; overflow:hidden; touch-action:pan-y; }
+  .page { position:absolute; top:0; left:0; width:100vw; min-width:0; max-width:100vw; height:100%; will-change:transform; backface-visibility:hidden;
     padding:2.4vh 2.4vw 5vh; display:flex; flex-direction:column; gap:2.4vh; }
 
   #dots { position:fixed; left:50%; bottom:1.5vh; transform:translateX(-50%); display:flex; gap:1vw; z-index:3; }
@@ -154,7 +152,6 @@
   .power    { --c1:#4b5563; --c2:#111827; }
   .qbtn.power { --c1:#ef4444; --c2:#5b0f16; }
   .setts    { --c1:#94a3b8; --c2:#334155; }
-  #pager.fade { transition:opacity .18s; opacity:0; }
   /* Settings */
   #stSheet { background:radial-gradient(circle at 15% 10%, var(--glow1), transparent 50%), radial-gradient(circle at 90% 100%, var(--glow2), transparent 50%), var(--bg); color:var(--text); }
   .st-body { flex:1; min-height:0; overflow-y:auto; display:grid; grid-template-columns:1fr 1fr; gap:1.6vw; align-content:start; padding-bottom:2vh; }
@@ -1082,27 +1079,81 @@
 
   /* Pager */
   const pager = $("pager");
-  const pageCount = () => pager.children.length;
-  const pageIndex = () => Math.round(pager.scrollLeft / innerWidth);
-  const goPage = i => pager.scrollTo({ left: i * innerWidth, behavior: "smooth" });
-  // Jump with a quick fade (used when looping from the last page back to the first)
-  function loopTo(i) {
-    pager.classList.add("fade");
-    setTimeout(() => { pager.scrollTo({ left: i * innerWidth, behavior: "auto" }); requestAnimationFrame(() => pager.classList.remove("fade")); }, 180);
-  }
-  // Swipe on past the last page -> back to the first
-  let sw0 = null;
-  pager.addEventListener("touchstart", e => { const t = e.touches[0]; sw0 = { x: t.clientX, y: t.clientY, atEnd: pageIndex() === pageCount() - 1 }; }, { passive: true });
-  pager.addEventListener("touchend", e => {
-    if (!sw0) return; const t = e.changedTouches[0], dx = sw0.x - t.clientX, dy = Math.abs(sw0.y - t.clientY);
-    if (sw0.atEnd && pageIndex() === pageCount() - 1 && dx > 50 && dx > dy * 1.3) loopTo(0);
-    sw0 = null;
-  }, { passive: true });
-  pager.addEventListener("scroll", () => {
+  // Endless carousel: pages sit on a loop, so going right from the last page slides straight into the first.
+  const PAGES = [...pager.children], N = PAGES.length;
+  const mod = (a, n) => ((a % n) + n) % n;
+  let pos = 0, anim = null, lastIdx = -1;
+  const pageCount = () => N;
+  const pageIndex = () => mod(Math.round(pos), N);
+  function layout() {
+    const W = innerWidth;
+    PAGES.forEach((p, i) => {
+      const o = mod(i - pos + N / 2, N) - N / 2;
+      p.style.transform = "translate3d(" + (o * W).toFixed(1) + "px,0,0)";
+      p.style.visibility = Math.abs(o) < 1 ? "visible" : "hidden";
+    });
     const i = pageIndex();
-    [...$("dots").children].forEach((d, n) => d.classList.toggle("on", n === i));
-    if (i === P_CAL) loadWspCalendar();
-  });
+    if (i !== lastIdx) {
+      lastIdx = i;
+      [...$("dots").children].forEach((d, n) => d.classList.toggle("on", n === i));
+      if (i === P_CAL) loadWspCalendar();
+    }
+  }
+  function animateTo(target, ms) {
+    cancelAnimationFrame(anim);
+    const from = pos, d = target - from, dur = ms || Math.min(800, 450 + Math.abs(d) * 120), t0 = performance.now();
+    if (Math.abs(d) < 1e-4) { pos = mod(target, N); layout(); return; }
+    const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const step = now => {
+      const t = Math.min(1, (now - t0) / dur);
+      pos = from + d * ease(t); layout();
+      if (t < 1) anim = requestAnimationFrame(step);
+      else { anim = null; pos = mod(target, N); layout(); }
+    };
+    anim = requestAnimationFrame(step);
+  }
+  const goPage = i => animateTo(Math.round(pos) + (i - pageIndex()));
+  const jumpTo = i => { cancelAnimationFrame(anim); anim = null; pos = i; layout(); };
+  const nextPage = steps => animateTo(Math.round(pos) + (steps || 1));
+  addEventListener("resize", layout);
+
+  // Finger dragging (vertical scrolling inside pages still works)
+  let drag = null, justDragged = 0;
+  const pt = e => (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || e;
+  function dStart(e) {
+    if (e.target.closest && e.target.closest("input,select,textarea")) return;
+    const t = pt(e); drag = { x: t.clientX, y: t.clientY, p: pos, on: false, hist: [] };
+  }
+  function dMove(e) {
+    if (!drag) return;
+    const t = pt(e), dx = t.clientX - drag.x, dy = t.clientY - drag.y;
+    if (!drag.on) {
+      if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.2) { if (Math.abs(dy) > 12) drag = null; return; }
+      drag.on = true; cancelAnimationFrame(anim); anim = null; drag.p = pos; drag.x = t.clientX;
+    }
+    if (e.cancelable) e.preventDefault();
+    pos = drag.p - (t.clientX - drag.x) / innerWidth; layout();
+    drag.hist.push([performance.now(), t.clientX]); if (drag.hist.length > 6) drag.hist.shift();
+  }
+  function dEnd() {
+    if (!drag) return; const d = drag; drag = null;
+    if (!d.on) return;
+    justDragged = Date.now();
+    const h = d.hist, v = h.length > 1 ? (h[h.length - 1][1] - h[0][1]) / Math.max(1, h[h.length - 1][0] - h[0][0]) : 0;
+    const base = Math.round(d.p);
+    let target = Math.round(pos);
+    if (Math.abs(v) > 0.3) target = v < 0 ? Math.floor(pos) + 1 : Math.ceil(pos) - 1;   // flick
+    target = Math.max(base - 1, Math.min(base + 1, target));
+    animateTo(target, 380);
+  }
+  pager.addEventListener("touchstart", dStart, { passive: true });
+  pager.addEventListener("touchmove", dMove, { passive: false });
+  pager.addEventListener("touchend", dEnd); pager.addEventListener("touchcancel", dEnd);
+  pager.addEventListener("mousedown", dStart);
+  addEventListener("mousemove", e => { if (drag) dMove(e); });
+  addEventListener("mouseup", dEnd);
+  pager.addEventListener("click", e => { if (Date.now() - justDragged < 300) { e.stopPropagation(); e.preventDefault(); } }, true);
+  layout();
   const closeSheets = () => ["wxSheet", "tmSheet", "nwSheet", "trSheet", "gmSheet", "snSheet", "stSheet", "plSheet"].forEach(id => { $(id).hidden = true; }); try { stopPlay(); } catch (e) {}
 
   /* Auto-scroll (triple-tap the time) */
@@ -1112,8 +1163,8 @@
   function autoStep() {
     if (document.hidden || $("blackout").classList.contains("on") || panelOpen() || powered) return;   // paused while a panel is open
     const cur = pageIndex(), list = cfg.pages.slice().sort((a, b) => a - b);
-    const next = list.find(p => p > cur);
-    if (next !== undefined) goPage(next); else if (list[0] !== cur) loopTo(list[0]);
+    const next = list.find(p => p > cur), tgt = next !== undefined ? next : list[0];
+    if (tgt !== cur) nextPage(mod(tgt - cur, N));   // always slides right, wrapping round
   }
   function startAuto(byIdle) { clearInterval(autoTimer); autoTimer = setInterval(autoStep, cfg.autoS * 1000); autoByIdle = !!byIdle; renderSettings(); }
   function stopAuto() { clearInterval(autoTimer); autoTimer = null; autoByIdle = false; renderSettings(); }
@@ -2978,7 +3029,7 @@
         toast(e.message);
       }
       history.replaceState({}, "", location.pathname);
-      setTimeout(() => pager.scrollTo({ left: P_PLAYER * innerWidth }), 50);
+      setTimeout(() => jumpTo(P_PLAYER), 50);
     }
     renderSetup();
     poll();
