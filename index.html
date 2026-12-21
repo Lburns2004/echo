@@ -37,7 +37,7 @@
 
   /* Clock */
   header { display:flex; align-items:flex-end; justify-content:space-between; padding:0 1vw; }
-  #clock { display:flex; align-items:flex-start; line-height:.9; font-weight:200; font-size:13vh;
+  #clock { display:flex; align-items:flex-start; line-height:.9; font-weight:400; font-size:13vh;
     letter-spacing:-.04em; font-variant-numeric:tabular-nums; cursor:pointer; }
   #clock .digits { background:linear-gradient(180deg, var(--clockA) 30%, var(--clockB));
     -webkit-background-clip:text; background-clip:text; color:transparent; }
@@ -89,7 +89,7 @@
   .nw-empty { color:var(--muted); font-size:2.2vh; }
   @keyframes fadeUp { from { opacity:0; transform:translateY(1vh); } to { opacity:1; transform:none; } }
 
-  .quick { flex:0 0 13vh; display:flex; align-items:center; gap:1.2vw; min-height:0; min-width:0; }
+  .quick { position:relative; flex:0 0 13vh; display:flex; align-items:center; justify-content:center; gap:1.4vw; min-height:0; min-width:0; }
   .qbtn { position:relative; flex:0 0 13vh; height:13vh; width:13vh; display:grid; place-items:center; color:#fff;
     background:linear-gradient(150deg, var(--c1), var(--c2)); transition:transform .12s, filter .12s;
     -webkit-mask:var(--sq) center/100% 100% no-repeat; mask:var(--sq) center/100% 100% no-repeat; border-radius:30%;
@@ -101,7 +101,7 @@
     filter:drop-shadow(0 .4vh .8vh #0004); }
   .qbtn.gear { --c1:#3a4656; --c2:#1c2530; }
   body.light .qbtn.gear { --c1:#9aa6b6; --c2:#5d6b7d; }
-  .qclock { margin-left:auto; height:13vh; flex:0 0 auto; display:flex; align-items:center; gap:1vw; padding:0 1.6vw; border-radius:4vh; background:var(--card);
+  .qclock { position:absolute; right:0; top:0; height:13vh; flex:0 0 auto; display:flex; align-items:center; gap:1vw; padding:0 1.6vw; border-radius:4vh; background:var(--card);
     border:1px solid var(--accent); box-shadow:0 0 2.4vh -0.6vh var(--accent); min-width:16vw; text-align:left; }
   .qclock svg { width:7vh; height:7vh; flex:0 0 auto; }
   .qclock .ql { font-size:1.7vh; color:var(--muted); font-weight:700; letter-spacing:.14em; text-transform:uppercase; }
@@ -315,6 +315,22 @@
   #viz .vz-txt { min-width:0; flex:1; }
   #viz .vz-bar { position:absolute; left:4vw; right:4vw; bottom:3vh; height:3px; border-radius:3px; background:#ffffff1f; overflow:hidden; }
   #viz .vz-bar i { display:block; height:100%; width:0; background:linear-gradient(90deg, var(--v1, #5ac8fa), var(--v2, #a78bfa)); }
+  #vzTap { position:absolute; right:4vw; bottom:7.5vh; display:flex; align-items:baseline; gap:.6vw; padding:1.4vh 1.6vw; border-radius:999px;
+    background:#ffffff14; border:1px solid #ffffff26; color:#fff; font-size:1.8vh; backdrop-filter:blur(6px); }
+  #vzTap b { font-size:3.6vh; font-weight:300; font-variant-numeric:tabular-nums; }
+  #vzTap i { font-style:normal; font-size:1.5vh; letter-spacing:.14em; text-transform:uppercase; opacity:.7; margin-left:.4vw; }
+  #vzTap.hit { background:#ffffff40; transform:scale(1.06); }
+  #vzTap { transition:background .12s, transform .12s; }
+  #vzCfg { position:absolute; top:3vh; left:3vw; width:7vh; height:7vh; border-radius:50%; background:#ffffff14; color:#fff; font-size:3vh; opacity:.5; }
+  #vzPanel { position:absolute; top:12vh; left:3vw; width:min(46vw,560px); padding:2.4vh 1.8vw; border-radius:20px; background:#0b1118f0;
+    border:1px solid #ffffff22; display:flex; flex-direction:column; gap:1.4vh; font-size:2vh; }
+  #vzPanel .vp-t { font-size:2.8vh; font-weight:600; }
+  #vzPanel p { margin:0; opacity:.75; line-height:1.4; }
+  #vzPanel input { font:inherit; padding:1.4vh 1vw; border-radius:12px; border:1px solid #ffffff2a; background:#141f2a; color:#fff; user-select:text; -webkit-user-select:text; }
+  .vp-row { display:flex; gap:.8vw; }
+  .vp-b { padding:1.2vh 1.2vw; border-radius:12px; background:#ffffff14; color:#fff; font-weight:600; }
+  .vp-b.main { background:linear-gradient(135deg,#5ac8fa,#a78bfa); }
+  .vp-s { min-height:2.4vh; opacity:.85; }
   #vzClose { position:absolute; top:3vh; right:3vw; width:7vh; height:7vh; border-radius:50%; background:#ffffff14; color:#fff; font-size:3.4vh; opacity:.6; }
 
   #blackout { position:fixed; inset:0; background:#000; display:none; z-index:35; }
@@ -378,6 +394,29 @@
   .wk-ev-time { font-size:1.55vh; color:var(--muted); font-variant-numeric:tabular-nums; }
   .wk-ev-title { font-size:1.85vh; font-weight:600; line-height:1.2; overflow:hidden; overflow-wrap:anywhere;
     display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; }
+  .cal-dayv { flex:1; min-height:0; display:flex; flex-direction:column; gap:1vh; }
+  .dv-allday { display:flex; gap:.6vw; flex-wrap:wrap; }
+  .dv-allday:empty { display:none; }
+  .dv-chip { padding:.7vh 1.1vw; border-radius:10px; background:var(--card); border:1px solid var(--line); border-left:4px solid var(--accent2);
+    font-size:1.9vh; font-weight:600; max-width:40vw; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .dv-chip i { font-style:normal; font-weight:500; color:var(--muted); margin-right:.6vw; }
+  .dv-scroll { flex:1; min-height:0; overflow-y:auto; background:var(--card); border:1px solid var(--line); border-radius:18px; padding:1.4vh 1vw 1.4vh 0; }
+  .dv-grid { position:relative; margin-left:7vw; }
+  .dv-hour { position:absolute; left:0; right:0; border-top:1px solid var(--line); }
+  .dv-hour span { position:absolute; left:-6.4vw; top:-1.2vh; font-size:1.7vh; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .dv-ev { position:absolute; box-sizing:border-box; border-radius:10px; padding:.6vh .7vw; overflow:hidden;
+    background:var(--card); border:1px solid var(--line); border-left:4px solid var(--accent); }
+  .dv-ev:nth-of-type(2n) { border-left-color:var(--accent2); }
+  .dv-ev.past { opacity:.5; }
+  .dv-ev.now { box-shadow:0 0 0 1px var(--accent), 0 0 2vh -0.6vh var(--accent); }
+  .dv-ev b { font-size:2vh; line-height:1.2; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+  .dv-ev span { display:block; font-size:1.6vh; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-variant-numeric:tabular-nums; }
+  .dv-ev.short { display:flex; align-items:center; gap:.8vw; padding:0 .7vw; }
+  .dv-ev.short b { -webkit-line-clamp:1; flex:0 1 auto; }
+  .dv-ev.short span { flex:0 1 auto; }
+  .dv-nowline { position:absolute; left:-1vw; right:0; height:2px; background:#ff5a6e; z-index:2; pointer-events:none; }
+  .dv-nowline::before { content:""; position:absolute; left:-.6vh; top:-.5vh; width:1.2vh; height:1.2vh; border-radius:50%; background:#ff5a6e; }
+  .dv-empty { color:var(--muted); font-size:2.2vh; padding:1vh 1.2vw; }
   .wk-none { color:var(--muted); font-size:2vh; text-align:center; margin-top:1vh; opacity:.6; }
 </style>
 </head>
@@ -417,8 +456,8 @@
     </div>
     <div class="quick">
       <button class="qbtn spotify" type="button" aria-label="Spotify" onclick="openApp('com.spotify.music','Spotify',null,'com.spotify.music/.MainActivity')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7 9.5c3.5-1 7-.7 10 1"/><path d="M7.5 12.5c3-.8 6-.5 8.5 1"/><path d="M8 15.3c2.4-.6 4.6-.4 6.6.7"/></svg></button>
-      <button class="qbtn netflix" type="button" aria-label="Netflix" onclick="openNetflix()"><svg viewBox="0 0 24 24"><path d="M7.5 4v16M16.5 4v16M7.5 4l9 16"/></svg></button>
-      <button class="qbtn chatgpt" type="button" aria-label="ChatGPT" onclick="openInBrowser('https://chatgpt.com/','ChatGPT')"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></button>
+      <button class="qbtn netflix" type="button" aria-label="Netflix" onclick="openNetflix()"><svg viewBox="0 0 24 24"><path d="M6.5 3.2h3.4v17.6l-3.4-.5z" fill="currentColor" stroke="none" opacity=".72"/><path d="M14.1 3.2h3.4v17.1l-3.4.5z" fill="currentColor" stroke="none" opacity=".72"/><path d="M6.5 3.2h3.4l7.6 17.1-3.4.5z" fill="currentColor" stroke="none"/></svg></button>
+      <button class="qbtn chatgpt" type="button" aria-label="ChatGPT" onclick="openInBrowser('https://chatgpt.com/','ChatGPT')"><svg viewBox="0 0 24 24"><g fill="none"><rect x="9.1" y="2.6" width="5.8" height="11.6" rx="2.9" transform="rotate(0 12 12)"/><rect x="9.1" y="2.6" width="5.8" height="11.6" rx="2.9" transform="rotate(60 12 12)"/><rect x="9.1" y="2.6" width="5.8" height="11.6" rx="2.9" transform="rotate(120 12 12)"/><rect x="9.1" y="2.6" width="5.8" height="11.6" rx="2.9" transform="rotate(180 12 12)"/><rect x="9.1" y="2.6" width="5.8" height="11.6" rx="2.9" transform="rotate(240 12 12)"/><rect x="9.1" y="2.6" width="5.8" height="11.6" rx="2.9" transform="rotate(300 12 12)"/></g></svg></button>
       <button class="qbtn youtube" type="button" aria-label="YouTube" onclick="openApp('com.google.android.youtube','YouTube','https://m.youtube.com')"><svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z"/></svg></button>
       <button class="qbtn sleep" type="button" aria-label="Sleep" onclick="sleepScreen()"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
       <button class="qbtn gear" type="button" aria-label="Settings" onclick="openApp('com.android.settings','Settings',null,'com.android.settings/.Settings')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l2.1 2.1"/></svg></button>
@@ -437,10 +476,10 @@
         <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7 9.5c3.5-1 7-.7 10 1"/><path d="M7.5 12.5c3-.8 6-.5 8.5 1"/><path d="M8 15.3c2.4-.6 4.6-.4 6.6.7"/></svg></span>
         <span class="name">Spotify</span><span class="hint">Swipe left for controls</span></button>
       <button class="tile netflix" onclick="openNetflix()">
-        <span class="ic"><svg viewBox="0 0 24 24"><path d="M7.5 4v16M16.5 4v16M7.5 4l9 16"/></svg></span>
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="M6.5 3.2h3.4v17.6l-3.4-.5z" fill="currentColor" stroke="none" opacity=".72"/><path d="M14.1 3.2h3.4v17.1l-3.4.5z" fill="currentColor" stroke="none" opacity=".72"/><path d="M6.5 3.2h3.4l7.6 17.1-3.4.5z" fill="currentColor" stroke="none"/></svg></span>
         <span class="name">Netflix</span><span class="hint">Films &amp; TV</span></button>
       <button class="tile chatgpt" onclick="openInBrowser('https://chatgpt.com/','ChatGPT')">
-        <span class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></span>
+        <span class="ic"><svg viewBox="0 0 24 24"><g fill="none"><rect x="9.1" y="2.6" width="5.8" height="11.6" rx="2.9" transform="rotate(0 12 12)"/><rect x="9.1" y="2.6" width="5.8" height="11.6" rx="2.9" transform="rotate(60 12 12)"/><rect x="9.1" y="2.6" width="5.8" height="11.6" rx="2.9" transform="rotate(120 12 12)"/><rect x="9.1" y="2.6" width="5.8" height="11.6" rx="2.9" transform="rotate(180 12 12)"/><rect x="9.1" y="2.6" width="5.8" height="11.6" rx="2.9" transform="rotate(240 12 12)"/><rect x="9.1" y="2.6" width="5.8" height="11.6" rx="2.9" transform="rotate(300 12 12)"/></g></svg></span>
         <span class="name">ChatGPT</span><span class="hint">Ask anything</span></button>
       <button class="tile youtube" onclick="openApp('com.google.android.youtube','YouTube','https://m.youtube.com')">
         <span class="ic"><svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z"/></svg></span>
@@ -497,6 +536,7 @@
           </div>
           <div class="seg" role="tablist">
             <button type="button" data-view="list" id="segList">List</button>
+            <button type="button" data-view="day" id="segDay">Day</button>
             <button type="button" data-view="week" id="segWeek">Week</button>
           </div>
           <button class="pill" id="calendarRefresh" type="button">Refresh</button>
@@ -508,6 +548,7 @@
       <div class="cal-empty">Loading your WSP events…</div>
     </div>
     <div class="cal-week" id="calendarWeek" hidden></div>
+    <div class="cal-dayv" id="calendarDay" hidden></div>
     <div class="cal-lock" id="calLock" hidden>
       <div class="lock-card">
         <div class="lock-ic"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></div>
@@ -607,6 +648,15 @@
   <div class="vz-info"><div class="vz-txt"><div class="vz-t" id="vzTitle"></div><div class="vz-a" id="vzArtist"></div></div></div>
   <div class="vz-bar"><i id="vzBar"></i></div>
   <button id="vzClose" type="button" aria-label="Close visualiser">&times;</button>
+  <button id="vzTap" type="button" aria-label="Tap in time with the music"><b id="vzBpm">120</b><span>BPM</span><i id="vzSrc">default</i></button>
+  <button id="vzCfg" type="button" aria-label="Song library settings">⚙</button>
+  <div id="vzPanel" hidden>
+    <div class="vp-t">Save songs to GitHub</div>
+    <p>Paste a fine-grained GitHub token with <b>Contents: read &amp; write</b> on the <b>echo</b> repo only. It is stored on this Echo, never in the website code.</p>
+    <input id="ghTokIn" type="password" placeholder="github_pat_…" autocomplete="off" spellcheck="false">
+    <div class="vp-row"><button class="vp-b main" id="ghSave" type="button">Save token</button><button class="vp-b" id="ghForget" type="button">Remove</button><button class="vp-b" id="vpClose" type="button">Close</button></div>
+    <div class="vp-s" id="ghStatus"></div>
+  </div>
 </div>
 
 <div id="ringOv" hidden><div class="rt" id="ringT">Time's up</div><div class="rs" id="ringS"></div><div class="rh">Tap to dismiss</div></div>
@@ -724,8 +774,16 @@
   }
   // When a panel closes, give a full 10 s before the next auto-scroll
   function restartAuto() { if (autoTimer) { clearInterval(autoTimer); autoTimer = setInterval(autoStep, 10000); } }
-  new MutationObserver(() => { if (!panelOpen()) restartAuto(); })
-    .observe(document.body, { subtree: true, attributes: true, attributeFilter: ["hidden"] });
+  // Only react when a panel goes from open -> closed (other elements toggle "hidden" every 250 ms,
+  // which used to keep resetting the 10 s timer so it never fired).
+  let wasPanelOpen = false;
+  const watchPanels = new MutationObserver(() => {
+    const open = panelOpen();
+    if (wasPanelOpen && !open) restartAuto();
+    wasPanelOpen = open;
+  });
+  ["wxSheet", "tmSheet", "nwSheet", "viz", "ringOv"].forEach(id => { const n = $(id);
+    if (n) watchPanels.observe(n, { attributes: true, attributeFilter: ["hidden"] }); });
   function toggleAutoScroll() {
     if (autoTimer) {
       clearInterval(autoTimer);
@@ -1348,8 +1406,18 @@
   $("vzClose").addEventListener("click", closeViz);
   addEventListener("resize", () => { if (viz.open) resizeViz(); });
 
-  /* Song tempo/energy/mood from ReccoBeats (free, by Spotify ID), cached on this device */
+  /* Song library: tempo / energy / mood per Spotify track.
+     Sources, best first: your taps > tempo.json on GitHub > this Echo's cache > ReccoBeats (free, by Spotify ID). */
+  const GH_REPO = "Lburns2004/echo", GH_FILE = "tempo.json";
   const feat = { id: "", bpm: 120, energy: 0.6, valence: 0.5, anchor: 0, src: "default" };
+  let library = {};
+  async function loadLibrary() {
+    try { const r = await fetch(GH_FILE + "?t=" + Date.now(), { cache: "no-store" }); if (r.ok) library = await r.json() || {}; } catch (e) {}
+    if (trackId && feat.id !== trackId) loadFeatures(trackId);
+  }
+  loadLibrary();
+  setInterval(() => { if (!document.hidden) loadLibrary(); }, 10 * 60 * 1000);
+
   function applyFeat(id, f) {
     if (id !== trackId) return;
     feat.id = id;
@@ -1357,13 +1425,17 @@
     feat.energy = f.energy != null ? f.energy : 0.6;
     feat.valence = f.valence != null ? f.valence : 0.5;
     feat.anchor = f.anchor || 0;
-    feat.src = f.src || "default";
+    feat.src = f.bpm > 40 ? (f.src || "default") : "default";
   }
+  const songInfo = () => ({ title: $("title").textContent, artist: $("artist").textContent });
   async function loadFeatures(id) {
     const tapped = JSON.parse(LS("tap:" + id) || "null");
+    const lib = library[id] && library[id].bpm ? library[id] : null;
     const cached = JSON.parse(LS("af:" + id) || "null");
-    applyFeat(id, Object.assign({ src: "default" }, cached || {}, tapped || {}));
-    if (cached) return;
+    const best = Object.assign({ src: "default" }, cached && cached.bpm ? cached : {}, lib || {}, tapped || {});
+    applyFeat(id, best);
+    if (best.bpm) { if (!lib && LS("ghTok")) ghSave(id, Object.assign(songInfo(), best)); return; }
+    if (cached && cached.failedAt && Date.now() - cached.failedAt < 12 * 3600000) return;   // retry unknown songs twice a day
     try {
       const r = await fetch("https://api.reccobeats.com/v1/audio-features?ids=" + encodeURIComponent(id), { cache: "no-store" });
       if (!r.ok) throw new Error("ReccoBeats " + r.status);
@@ -1371,30 +1443,84 @@
       const list = Array.isArray(j) ? j : (j.content || []);
       const hit = list.find(x => String(x.href || "").indexOf(id) >= 0) || list[0];
       if (!hit || !hit.tempo) throw new Error("No data");
-      const f = { bpm: hit.tempo, energy: hit.energy, valence: hit.valence, src: "reccobeats" };
+      const f = { bpm: Math.round(hit.tempo * 10) / 10, energy: hit.energy, valence: hit.valence, src: "reccobeats" };
       SS("af:" + id, JSON.stringify(f));
-      applyFeat(id, Object.assign({}, f, tapped || {}));
+      applyFeat(id, f);
+      ghSave(id, Object.assign(songInfo(), f));
     } catch (e) {
-      SS("af:" + id, JSON.stringify({ src: "default" }));   // don't keep asking for songs it doesn't know
+      SS("af:" + id, JSON.stringify({ failedAt: Date.now() }));
+      ghSave(id, Object.assign(songInfo(), { src: "pending" }));   // GitHub's sync will try ReccoBeats for you
     }
   }
-  // Tap the album disc 4+ times in time with the music to set (and line up) the beat
+
+  /* Write a song to tempo.json in your GitHub repo (only if a token is saved on this Echo) */
+  const b64utf8 = str => btoa(unescape(encodeURIComponent(str)));
+  const unb64utf8 = str => decodeURIComponent(escape(atob(String(str).replace(/\s/g, ""))));
+  let ghQueue = Promise.resolve();
+  function ghSave(id, entry) {
+    const tok = LS("ghTok");
+    if (!tok || !id) return;
+    entry = Object.assign({}, entry, { updated: new Date().toISOString() });
+    ghQueue = ghQueue.then(async () => {
+      const url = "https://api.github.com/repos/" + GH_REPO + "/contents/" + GH_FILE;
+      const H = { Authorization: "Bearer " + tok, Accept: "application/vnd.github+json" };
+      let sha, data = {};
+      const g = await fetch(url + "?t=" + Date.now(), { headers: H, cache: "no-store" });
+      if (g.ok) { const j = await g.json(); sha = j.sha; try { data = JSON.parse(unb64utf8(j.content)) || {}; } catch (e) {} }
+      else if (g.status !== 404) throw new Error("GitHub " + g.status);
+      const old = data[id] || {};
+      if (old.src === "tapped" && entry.src !== "tapped") return;          // never overwrite your own taps
+      if (old.src === "unknown" && entry.src === "pending") return;          // GitHub already tried this one
+      data[id] = Object.assign({}, old, entry);
+      const p = await fetch(url, { method: "PUT", headers: Object.assign({ "Content-Type": "application/json" }, H),
+        body: JSON.stringify({ message: "Tempo: " + (entry.title || id) + " (" + entry.src + ")", content: b64utf8(JSON.stringify(data, null, 1)), sha }) });
+      if (!p.ok) throw new Error("GitHub save " + p.status);
+      library[id] = data[id];
+      $("ghStatus").textContent = "Saved “" + (entry.title || id) + "” to GitHub";
+    }).catch(err => { $("ghStatus").textContent = err.message; if (/40[13]/.test(err.message)) toast("GitHub token rejected – check it in ⚙"); });
+  }
+
+  // Tap the BPM button (or the album disc) 4+ times in time with the music
   const taps = [];
   function tapTempo() {
+    const pill = $("vzTap");
+    pill.classList.add("hit"); setTimeout(() => pill.classList.remove("hit"), 120);
     const now = performance.now();
     if (taps.length && now - taps[taps.length - 1] > 2000) taps.length = 0;
     taps.push(now);
     if (taps.length > 8) taps.shift();
-    if (taps.length < 4) return;
+    if (taps.length < 4) { $("vzSrc").textContent = "tap " + (4 - taps.length) + " more"; return; }
     const gaps = []; for (let i = 1; i < taps.length; i++) gaps.push(taps[i] - taps[i - 1]);
     const avg = gaps.reduce((a, b) => a + b, 0) / gaps.length;
     if (avg < 250 || avg > 1500) return;
     const bpm = Math.round(60000 / avg);
-    const f = { bpm, anchor: curMs(), src: "tapped" };
-    if (trackId) SS("tap:" + trackId, JSON.stringify(f));
+    const f = { bpm, anchor: Math.round(curMs()), src: "tapped" };
+    if (!trackId) { toast("Play a song on Spotify first"); return; }
+    SS("tap:" + trackId, JSON.stringify(f));
     feat.bpm = bpm; feat.anchor = f.anchor; feat.src = "tapped"; feat.id = trackId;
-    toast("Tempo set · " + bpm + " BPM");
+    clearTimeout(tapTempo.t);
+    tapTempo.t = setTimeout(() => { toast("Tempo saved · " + bpm + " BPM"); ghSave(trackId, Object.assign(songInfo(), f)); }, 1600);
   }
+  $("vzTap").addEventListener("click", e => { e.stopPropagation(); tapTempo(); });
+  $("vzCfg").addEventListener("click", e => { e.stopPropagation(); $("vzPanel").hidden = !$("vzPanel").hidden;
+    $("ghStatus").textContent = LS("ghTok") ? "Token saved – songs are being stored on GitHub" : "No token – songs are only saved on this Echo"; });
+  $("vzPanel").addEventListener("click", e => e.stopPropagation());
+  $("vpClose").addEventListener("click", () => { $("vzPanel").hidden = true; });
+  $("ghForget").addEventListener("click", () => { SS("ghTok", null); $("ghStatus").textContent = "Token removed"; });
+  $("ghSave").addEventListener("click", async () => {
+    const t = $("ghTokIn").value.trim();
+    if (!t) return;
+    $("ghStatus").textContent = "Checking…";
+    try {
+      const r = await fetch("https://api.github.com/repos/" + GH_REPO, { headers: { Authorization: "Bearer " + t, Accept: "application/vnd.github+json" } });
+      const j = await r.json();
+      if (!r.ok || !j.permissions || !j.permissions.push) throw new Error(r.ok ? "Token can't write to the repo" : "Token rejected (" + r.status + ")");
+      SS("ghTok", t); $("ghTokIn").value = "";
+      $("ghStatus").textContent = "✓ Token saved – this song will be stored now";
+      if (trackId) ghSave(trackId, Object.assign(songInfo(), { bpm: feat.bpm, energy: feat.energy, valence: feat.valence, anchor: feat.anchor, src: feat.src === "default" ? "pending" : feat.src }));
+    } catch (err) { $("ghStatus").textContent = "✗ " + err.message; }
+  });
+
   let exitTaps = 0, exitTimer;
   cv.addEventListener("click", e => {
     const R = Math.min(cv.width, cv.height) * 0.17, dx = e.clientX - cv.width / 2, dy = e.clientY - cv.height * 0.45;
@@ -1506,8 +1632,10 @@
 
     // Text + progress
     $("vzTitle").textContent = $("title").textContent;
-    $("vzArtist").textContent = (on ? "" : "Paused · ") + $("artist").textContent +
-      (feat.src !== "default" && feat.id === trackId ? "  ·  " + Math.round(feat.bpm) + " BPM" : "");
+    $("vzArtist").textContent = (on ? "" : "Paused · ") + $("artist").textContent;
+    $("vzBpm").textContent = Math.round(feat.bpm);
+    if (!/more$/.test($("vzSrc").textContent) || performance.now() - (taps[taps.length - 1] || 0) > 2000)
+      $("vzSrc").textContent = { reccobeats: "auto", tapped: "tapped", default: "default · tap" }[feat.src] || feat.src;
     $("vzBar").style.width = base.dur ? (100 * curMs() / base.dur) + "%" : "0";
     $("viz").style.setProperty("--v1", rgba(c1, 1)); $("viz").style.setProperty("--v2", rgba(c2, 1));
   }
@@ -1522,8 +1650,8 @@
   let calendarLoading = false;
   let calendarData = [];
   let calendarMessage = "Loading your WSP events…";
-  let calView = LS("calView") === "week" ? "week" : "list";
-  let weekOffset = 0;
+  let calView = ["week", "day"].indexOf(LS("calView")) >= 0 ? LS("calView") : "list";
+  let weekOffset = 0, dayOffset = 0;
   let calLocked = !LS("calKey");
   function parseCalendarDate(value, allDay) {
     if (allDay && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
@@ -1688,6 +1816,69 @@
     }
     calendarRangeEl.textContent = `${short(start)} – ${short(end)} · ${count} event${count === 1 ? "" : "s"}`;
   }
+  /* Day view: hour-by-hour timeline */
+  function renderDay() {
+    const el = $("calendarDay");
+    el.replaceChildren();
+    const day = new Date(); day.setHours(0, 0, 0, 0); day.setDate(day.getDate() + dayOffset);
+    const dayEnd = new Date(day); dayEnd.setDate(dayEnd.getDate() + 1);
+    const list = eventsOnDay(day), allDay = list.filter(e => e.allDay), timed = list.filter(e => !e.allDay);
+    const lbl = dayOffset === 0 ? "Today" : dayOffset === 1 ? "Tomorrow" : dayOffset === -1 ? "Yesterday" : "";
+    calendarRangeEl.textContent = (lbl ? lbl + " · " : "") + calendarDayLabel(day) + " · " + list.length + " event" + (list.length === 1 ? "" : "s");
+
+    const chips = document.createElement("div"); chips.className = "dv-allday";
+    allDay.forEach(e => { const c = document.createElement("div"); c.className = "dv-chip";
+      c.innerHTML = "<i>All day</i>"; c.appendChild(document.createTextNode(e.title || "(No title)")); chips.appendChild(c); });
+    el.appendChild(chips);
+
+    const scroll = document.createElement("div"); scroll.className = "dv-scroll";
+    const grid = document.createElement("div"); grid.className = "dv-grid";
+    const H = Math.max(48, Math.round(innerHeight * 0.085));       // pixels per hour
+    grid.style.height = (24 * H) + "px";
+    for (let h = 0; h <= 24; h++) {
+      const ln = document.createElement("div"); ln.className = "dv-hour"; ln.style.top = (h * H) + "px";
+      if (h < 24) { const t = document.createElement("span"); t.textContent = String(h).padStart(2, "0") + ":00"; ln.appendChild(t); }
+      grid.appendChild(ln);
+    }
+    // Overlapping meetings sit side by side
+    const items = timed.map(e => {
+      const endD = e.endDate > e.startDate ? e.endDate : new Date(+e.startDate + 30 * 60000);
+      const s0 = (Math.max(e.startDate, day) - day) / 3600000, e0 = (Math.min(endD, dayEnd) - day) / 3600000;
+      return { e, s: s0, en: Math.max(e0, s0 + 0.35) };
+    }).sort((a, b) => a.s - b.s || b.en - a.en);
+    let cluster = [], cEnd = -1;
+    const flush = () => { const cols = Math.max(1, ...cluster.map(x => x.col + 1)); cluster.forEach(x => { x.cols = cols; }); cluster = []; };
+    items.forEach(it => {
+      if (cluster.length && it.s >= cEnd) flush();
+      const used = cluster.filter(x => x.en > it.s).map(x => x.col);
+      let c = 0; while (used.indexOf(c) >= 0) c++;
+      it.col = c; cluster.push(it); cEnd = Math.max(cEnd, it.en);
+    });
+    if (cluster.length) flush();
+    const now = new Date();
+    items.forEach(it => {
+      const box = document.createElement("div");
+      box.className = "dv-ev" + (it.e.endDate <= now ? " past" : it.e.startDate <= now ? " now" : "");
+      if ((it.en - it.s) * H < 52) box.classList.add("short");
+      box.style.top = (it.s * H + 2) + "px";
+      box.style.height = Math.max(22, (it.en - it.s) * H - 4) + "px";
+      box.style.left = "calc(" + (100 * it.col / it.cols) + "% + 4px)";
+      box.style.width = "calc(" + (100 / it.cols) + "% - 8px)";
+      const b = document.createElement("b"); b.textContent = it.e.title || "(No title)";
+      const t = document.createElement("span");
+      t.textContent = calendarTimeLabel(it.e.startDate, it.e.endDate, false) + (it.e.location ? " · " + it.e.location : "");
+      box.append(b, t); grid.appendChild(box);
+    });
+    if (dayOffset === 0) { const nl = document.createElement("div"); nl.className = "dv-nowline";
+      nl.style.top = ((now - day) / 3600000 * H) + "px"; grid.appendChild(nl); }
+    if (!items.length) { const m = document.createElement("div"); m.className = "dv-empty";
+      m.textContent = allDay.length ? "No timed events" : "Nothing on this day"; scroll.appendChild(m); }
+    scroll.appendChild(grid); el.appendChild(scroll);
+    const first = items.length ? items[0].s : 8;
+    const focus = dayOffset === 0 ? Math.min((now - day) / 3600000, first) : first;
+    requestAnimationFrame(() => { scroll.scrollTop = Math.max(0, (focus - 0.5) * H); });
+  }
+
   function renderCalendar() {
     $("calLock").hidden = !calLocked;
     $("segList").parentElement.hidden = calLocked;
@@ -1695,28 +1886,44 @@
       $("weekNav").hidden = true;
       calendarEventsEl.hidden = true;
       calendarWeekEl.hidden = true;
+      $("calendarDay").hidden = true;
       calendarRangeEl.textContent = "Locked";
       return;
     }
-    const week = calView === "week";
-    $("segList").classList.toggle("on", !week);
-    $("segWeek").classList.toggle("on", week);
-    $("weekNav").hidden = !week;
-    calendarEventsEl.hidden = week;
-    calendarWeekEl.hidden = !week;
-    week ? renderWeek() : renderList();
+    const v = calView;
+    $("segList").classList.toggle("on", v === "list");
+    $("segDay").classList.toggle("on", v === "day");
+    $("segWeek").classList.toggle("on", v === "week");
+    $("weekNav").hidden = v === "list";
+    $("wkToday").textContent = v === "day" ? "Today" : "This week";
+    $("wkPrev").setAttribute("aria-label", v === "day" ? "Previous day" : "Previous week");
+    $("wkNext").setAttribute("aria-label", v === "day" ? "Next day" : "Next week");
+    calendarEventsEl.hidden = v !== "list";
+    calendarWeekEl.hidden = v !== "week";
+    $("calendarDay").hidden = v !== "day";
+    if (v === "week") renderWeek(); else if (v === "day") renderDay(); else renderList();
   }
   function setCalView(v) {
     calView = v;
     SS("calView", v);
-    weekOffset = 0;
+    weekOffset = 0; dayOffset = 0;
     renderCalendar();
   }
   $("segList").addEventListener("click", () => setCalView("list"));
   $("segWeek").addEventListener("click", () => setCalView("week"));
-  $("wkPrev").addEventListener("click", () => { weekOffset--; renderCalendar(); });
-  $("wkNext").addEventListener("click", () => { weekOffset++; renderCalendar(); });
-  $("wkToday").addEventListener("click", () => { weekOffset = 0; renderCalendar(); });
+  $("segDay").addEventListener("click", () => setCalView("day"));
+  const shiftCal = d => { if (calView === "day") dayOffset += d; else weekOffset += d; renderCalendar(); };
+  $("wkPrev").addEventListener("click", () => shiftCal(-1));
+  $("wkNext").addEventListener("click", () => shiftCal(1));
+  $("wkToday").addEventListener("click", () => { weekOffset = 0; dayOffset = 0; renderCalendar(); });
+  // keep the red "now" line moving in day view without jumping the scroll position
+  setInterval(() => {
+    if (calView !== "day" || calLocked || pageIndex() !== P_CAL || document.hidden) return;
+    const sc = document.querySelector(".dv-scroll"), top = sc ? sc.scrollTop : 0;
+    renderDay();
+    const sc2 = document.querySelector(".dv-scroll");
+    if (sc2) requestAnimationFrame(() => requestAnimationFrame(() => { sc2.scrollTop = top; }));
+  }, 60000);
 
   /* Encrypted calendar: passcode -> key (PBKDF2), key remembered on this device */
   const CAL_SALT = "lburns2004-echo-calendar-v1";
