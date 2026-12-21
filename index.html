@@ -153,6 +153,64 @@
   .sounds   { --c1:#7dd3fc; --c2:#3730a3; }
   .power    { --c1:#4b5563; --c2:#111827; }
   .qbtn.power { --c1:#ef4444; --c2:#5b0f16; }
+  .setts    { --c1:#94a3b8; --c2:#334155; }
+  #pager.fade { transition:opacity .18s; opacity:0; }
+  /* Settings */
+  #stSheet { background:radial-gradient(circle at 15% 10%, var(--glow1), transparent 50%), radial-gradient(circle at 90% 100%, var(--glow2), transparent 50%), var(--bg); color:var(--text); }
+  .st-body { flex:1; min-height:0; overflow-y:auto; display:grid; grid-template-columns:1fr 1fr; gap:1.6vw; align-content:start; padding-bottom:2vh; }
+  .st-col { display:flex; flex-direction:column; gap:1.6vh; min-width:0; }
+  .st-card { background:var(--card); border:1px solid var(--line); border-radius:22px; padding:2vh 1.6vw; display:flex; flex-direction:column; gap:.4vh; }
+  .st-h { font-size:1.75vh; font-weight:700; letter-spacing:.22em; text-transform:uppercase; color:var(--accent); margin-bottom:.6vh; }
+  .st-row { display:flex; align-items:center; gap:1.2vw; min-height:7.5vh; border-top:1px solid var(--line); padding:.8vh 0; }
+  .st-h + .st-row { border-top:0; }
+  .st-row .tx { flex:1; min-width:0; }
+  .st-row .t1 { font-size:2.4vh; font-weight:600; }
+  .st-row .t2 { font-size:1.75vh; color:var(--muted); margin-top:.3vh; }
+  .st-row .val { font-size:2.2vh; font-weight:600; color:var(--accent); font-variant-numeric:tabular-nums; min-width:9vw; text-align:right; }
+  .st-row.col { flex-direction:column; align-items:stretch; gap:.8vh; }
+  .st-row.col .top { display:flex; align-items:center; gap:1.2vw; }
+  .st-row input[type=range] { width:100%; height:5vh; accent-color:var(--accent); touch-action:pan-y; }
+  .st-row.dim { opacity:.4; pointer-events:none; }
+  .sw { flex:0 0 auto; width:9vh; height:5vh; border-radius:5vh; background:var(--card2); border:1px solid var(--line); position:relative; transition:background .25s; }
+  .sw::after { content:""; position:absolute; top:.45vh; left:.5vh; width:3.9vh; height:3.9vh; border-radius:50%; background:#fff; box-shadow:0 .3vh .8vh #0005; transition:transform .25s; }
+  .sw.on { background:linear-gradient(135deg, var(--accent), var(--accent2)); border-color:transparent; }
+  .sw.on::after { transform:translateX(4vh); }
+  .sw.theme { background:linear-gradient(135deg,#1e293b,#0f172a); }
+  .sw.theme::after { content:"☾"; display:grid; place-items:center; font-size:2.2vh; color:#334155; }
+  .sw.theme.on { background:linear-gradient(135deg,#fde68a,#60a5fa); }
+  .sw.theme.on::after { content:"☀"; color:#f59e0b; }
+  .st-chips { display:flex; gap:.6vw; flex-wrap:wrap; }
+  .st-chips button { padding:1vh 1.2vw; border-radius:999px; background:var(--card2); border:1px solid var(--line); font-size:1.9vh; font-weight:600; color:var(--muted); }
+  .st-chips button.on { background:linear-gradient(135deg, var(--accent), var(--accent2)); color:#fff; border-color:transparent; }
+  .st-dot { width:1.2vh; height:1.2vh; border-radius:50%; background:#64748b; flex:0 0 auto; }
+  .st-dot.ok { background:#22c55e; box-shadow:0 0 1vh #22c55e; }
+  .st-btn { flex:0 0 auto; padding:1.2vh 1.4vw; border-radius:12px; background:var(--card2); border:1px solid var(--line); font-size:2vh; font-weight:600; }
+  .st-btn.red { background:#ef44441f; color:#f87171; border-color:#ef444455; }
+  .st-btn.redfill { background:linear-gradient(135deg,#ef4444,#b91c1c); color:#fff; border:0; width:100%; padding:1.8vh; font-size:2.3vh; }
+  .st-btn:active { filter:brightness(1.2); transform:scale(.97); }
+  .st-ver { font-size:1.7vh; color:var(--muted); text-align:center; }
+  /* Confirm dialog + sleep popover */
+  #cfmOv, #slpOv { position:fixed; inset:0; z-index:60; }
+  #cfmOv { background:#000a; display:grid; place-items:center; animation:fadeIn .15s; }
+  @keyframes fadeIn { from { opacity:0; } }
+  .cfm { width:min(56vw,620px); background:var(--card); border:1px solid var(--line); border-radius:24px; padding:3.4vh 2.6vw; display:flex; flex-direction:column; gap:1.6vh;
+    box-shadow:0 3vh 8vh -2vh #000c; animation:popIn .2s cubic-bezier(.2,1.4,.5,1); }
+  @keyframes popIn { from { transform:scale(.9); opacity:0; } }
+  .cfm h3 { margin:0; font-size:3.4vh; }
+  .cfm p { margin:0; color:var(--muted); font-size:2.2vh; line-height:1.45; }
+  .cfm .row { display:flex; gap:1vw; justify-content:flex-end; margin-top:1vh; }
+  .cfm .row .st-btn { padding:1.6vh 2vw; font-size:2.3vh; }
+  .cfm .row .go { background:linear-gradient(135deg,#ef4444,#b91c1c); color:#fff; border:0; }
+  #slpOv { background:#0006; animation:fadeIn .15s; }
+  .slp { position:absolute; width:min(34vw,380px); background:var(--card); border:1px solid var(--line); border-radius:22px; padding:2vh 1.4vw;
+    display:flex; flex-direction:column; gap:1vh; box-shadow:0 3vh 8vh -2vh #000c; animation:popIn .2s cubic-bezier(.2,1.4,.5,1); }
+  .slp .sh { font-size:1.75vh; font-weight:700; letter-spacing:.22em; text-transform:uppercase; color:var(--muted); display:flex; align-items:center; gap:.6vw; }
+  .slp .sh b { margin-left:auto; color:var(--accent); letter-spacing:0; text-transform:none; font-size:2vh; }
+  .slp .opts { display:grid; grid-template-columns:repeat(3,1fr); gap:.8vh .6vw; }
+  .slp .opts button { padding:1.8vh 0; border-radius:14px; background:var(--card2); border:1px solid var(--line); font-size:2.4vh; font-weight:600; }
+  .slp .opts button:active { background:linear-gradient(135deg, var(--accent), var(--accent2)); color:#fff; }
+  .slp .cx { padding:1.4vh; border-radius:12px; background:#ef44441f; color:#f87171; font-weight:600; font-size:2.1vh; }
+  .tile.power.armed .ic { box-shadow:0 0 0 .4vh var(--accent), 0 0 3vh var(--accent); }
   /* Train departures board */
   #trSheet { background:#050505; color:#ffb000; font-family:"DejaVu Sans Mono","Roboto Mono",ui-monospace,monospace; }
   .tr-top { display:flex; align-items:center; gap:1.4vw; }
@@ -223,12 +281,12 @@
   @keyframes pwLineIn { 0% { opacity:0; transform:scaleX(0); } 30% { opacity:1; transform:scaleX(.004); } 100% { opacity:1; transform:scaleX(1); } }
   #pwOv .pw-hint { position:absolute; left:50%; bottom:6vh; transform:translateX(-50%); color:#ffffff30; font-size:1.8vh; letter-spacing:.3em; opacity:0; transition:opacity 1s 2s; }
   #pwOv.on:not(.waking) .pw-hint { opacity:1; }
-  .news-tile { grid-column:span 2; justify-content:flex-end; padding:0; }
+  .news-tile { grid-column:span 1; justify-content:flex-end; padding:0; }
   .news-tile .nt-img { position:absolute; inset:0; background:center/cover no-repeat; transition:opacity .8s; }
   .news-tile .nt-shade { position:absolute; inset:0; background:linear-gradient(180deg, #0000 15%, #000b 75%, #000e); }
   .news-tile .nt-body { position:relative; padding:2.4vh 1.8vw; display:flex; flex-direction:column; gap:.8vh; width:100%; animation:fadeUp .6s both; }
   .chip { align-self:flex-start; font-size:1.6vh; font-weight:800; letter-spacing:.18em; padding:.6vh .8vw; border-radius:8px; background:#bb1919; color:#fff; }
-  .news-tile .nt-title { font-size:3.2vh; font-weight:700; line-height:1.15; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+  .news-tile .nt-title { -webkit-line-clamp:3 !important; font-size:2.3vh; font-weight:700; line-height:1.15; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
   .news-tile .nt-ago { font-size:1.8vh; opacity:.8; }
 
   /* Weather (overview card) */
@@ -576,9 +634,12 @@
       <button class="tile sounds" id="snTile" type="button">
         <span class="ic"><svg viewBox="0 0 24 24"><path d="M3 12h2M7 8v8M11 4v16M15 7v10M19 10v4M21 12h0"/></svg></span>
         <span class="name">Sounds</span><span class="hint" id="snHint">Rain · Ocean · Noise</span></button>
-      <button class="tile power" type="button" onclick="powerOff()">
+      <button class="tile setts" id="stTile" type="button">
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></span>
+        <span class="name">Settings</span><span class="hint">Dashboard &amp; logins</span></button>
+      <button class="tile power" id="pwTile" type="button">
         <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.8 6.3a7.5 7.5 0 1 0 10.4 0"/></svg></span>
-        <span class="name">Power</span><span class="hint">Stop all &amp; sleep</span></button>
+        <span class="name">Power</span><span class="hint" id="pwHint">Hold for sleep timer</span></button>
       <button class="tile newsc news-tile" id="ntTile" type="button">
         <div class="nt-img" id="ntImg"></div><div class="nt-shade"></div>
         <div class="nt-body" id="ntBody"><span class="chip">BBC NEWS</span><div class="nt-title">Loading headlines…</div></div>
@@ -796,6 +857,55 @@
     <div class="seg" id="snTimer"><button type="button" data-min="0">Off</button><button type="button" data-min="15">15m</button><button type="button" data-min="30">30m</button><button type="button" data-min="60">1h</button></div>
   </div>
 </div>
+<!-- Settings -->
+<div id="stSheet" class="sheet" hidden>
+  <div class="gs-top"><h2>Settings</h2><button class="sheet-x" id="stClose" type="button" aria-label="Close settings">&times;</button></div>
+  <div class="st-body">
+    <div class="st-col">
+      <div class="st-card">
+        <div class="st-h">Auto-scroll</div>
+        <div class="st-row"><div class="tx"><div class="t1">Auto-scroll</div><div class="t2">Also: triple-tap the clock</div></div><button class="sw" type="button" data-sw="autoOn" aria-label="Auto-scroll"></button></div>
+        <div class="st-row col"><div class="top"><div class="tx"><div class="t1">Change page every</div></div><div class="val" id="stAutoV"></div></div>
+          <input type="range" id="stAuto" min="0" max="13" step="1"></div>
+        <div class="st-row col"><div class="top"><div class="tx"><div class="t1">Pages to show</div></div></div>
+          <div class="st-chips" id="stPages"><button type="button" data-pg="0">Overview</button><button type="button" data-pg="1">Apps</button><button type="button" data-pg="2">Player</button><button type="button" data-pg="3">Calendar</button></div></div>
+        <div class="st-row"><div class="tx"><div class="t1">Start when idle</div><div class="t2">Turns auto-scroll on when nobody touches the screen · stops when you do</div></div><button class="sw" type="button" data-sw="idleOn" aria-label="Start when idle"></button></div>
+        <div class="st-row col" id="stIdleRow"><div class="top"><div class="tx"><div class="t1">Idle for</div></div><div class="val" id="stIdleV"></div></div>
+          <input type="range" id="stIdle" min="0" max="8" step="1"></div>
+      </div>
+      <div class="st-card">
+        <div class="st-h">Display</div>
+        <div class="st-row"><div class="tx"><div class="t1">Light mode</div><div class="t2">Also: triple-tap the date</div></div><button class="sw theme" type="button" data-sw="light" aria-label="Light mode"></button></div>
+        <div class="st-row"><div class="tx"><div class="t1">Match sunrise &amp; sunset</div><div class="t2">Light in the day, dark at night</div></div><button class="sw" type="button" data-sw="themeAuto" aria-label="Automatic theme"></button></div>
+        <div class="st-row"><div class="tx"><div class="t1">Show seconds</div><div class="t2">On the Overview clock</div></div><button class="sw" type="button" data-sw="secs" aria-label="Show seconds"></button></div>
+        <div class="st-row"><div class="tx"><div class="t1">Back to Overview when idle</div><div class="t2">After 5 minutes, unless auto-scroll is on</div></div><button class="sw" type="button" data-sw="homeIdle" aria-label="Back to Overview"></button></div>
+      </div>
+    </div>
+    <div class="st-col">
+      <div class="st-card">
+        <div class="st-h">Logins &amp; keys</div>
+        <div id="stLogins"></div>
+        <div class="st-row"><button class="st-btn redfill" type="button" data-reset="all">Reset all logins</button></div>
+      </div>
+      <div class="st-card">
+        <div class="st-h">Data on this Echo</div>
+        <div class="st-row"><div class="tx"><div class="t1">Game streaks</div><div class="t2">Krillion &amp; Wordle counters</div></div><button class="st-btn red" type="button" data-reset="streaks">Reset</button></div>
+        <div class="st-row"><div class="tx"><div class="t1">Timers &amp; alarm</div><div class="t2">Stops anything running</div></div><button class="st-btn red" type="button" data-reset="timers">Reset</button></div>
+        <div class="st-row"><div class="tx"><div class="t1">Dashboard settings</div><div class="t2">Back to the defaults on this page</div></div><button class="st-btn red" type="button" data-reset="settings">Reset</button></div>
+        <div class="st-row"><button class="st-btn redfill" type="button" data-reset="everything">Reset everything</button></div>
+      </div>
+      <div class="st-ver">Echo Dashboard v16</div>
+    </div>
+  </div>
+</div>
+<div id="cfmOv" hidden><div class="cfm"><h3 id="cfmT"></h3><p id="cfmP"></p>
+  <div class="row"><button class="st-btn" type="button" id="cfmNo">Cancel</button><button class="st-btn go" type="button" id="cfmYes">Reset</button></div></div></div>
+<div id="slpOv" hidden><div class="slp" id="slpCard">
+  <div class="sh">Sleep timer<b id="slpNow"></b></div>
+  <div class="opts"><button type="button" data-slp="15">15 min</button><button type="button" data-slp="30">30 min</button><button type="button" data-slp="45">45 min</button>
+    <button type="button" data-slp="60">1 hour</button><button type="button" data-slp="90">1½ hours</button><button type="button" data-slp="120">2 hours</button></div>
+  <button class="cx" type="button" id="slpCancel" hidden>Cancel sleep timer</button>
+</div></div>
 <div id="pwOv"><div class="pw-h pw-t"></div><div class="pw-h pw-b"></div><div class="pw-l"></div><div class="pw-hint">TAP TO WAKE</div></div>
 <div id="blackout" onclick="wake()"></div>
 <div id="toast"></div>
@@ -814,6 +924,15 @@
   const $ = id => document.getElementById(id);
   const LS = k => localStorage.getItem(k);
   const SS = (k, v) => v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v);
+  /* Dashboard settings (saved on this Echo) */
+  const AUTO_STEPS = [3, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 300, 420, 600];          // seconds
+  const IDLE_STEPS = [15, 30, 60, 120, 180, 300, 600, 900, 1800];                       // seconds
+  const CFG_DEFAULT = { autoOn: false, autoS: 10, pages: [0, 1, 2, 3], idleOn: false, idleS: 120, themeAuto: false, secs: true, homeIdle: false };
+  let cfg = Object.assign({}, CFG_DEFAULT);
+  try { Object.assign(cfg, JSON.parse(LS("cfg") || "{}")); } catch (e) {}
+  if (!Array.isArray(cfg.pages) || !cfg.pages.length) cfg.pages = [0, 1, 2, 3];
+  const saveCfg = () => SS("cfg", JSON.stringify(cfg));
+  const durTxt = s => s < 60 ? s + " s" : s % 60 ? Math.floor(s / 60) + " min " + (s % 60) + " s" : (s / 60) + " min";
   const q = new URLSearchParams(location.search);
   if (q.get("cid")) SS("cid", q.get("cid").trim());
   const cid = () => CONFIG.CLIENT_ID || LS("cid") || "";
@@ -899,22 +1018,40 @@
   const pageCount = () => pager.children.length;
   const pageIndex = () => Math.round(pager.scrollLeft / innerWidth);
   const goPage = i => pager.scrollTo({ left: i * innerWidth, behavior: "smooth" });
+  // Jump with a quick fade (used when looping from the last page back to the first)
+  function loopTo(i) {
+    pager.classList.add("fade");
+    setTimeout(() => { pager.scrollTo({ left: i * innerWidth, behavior: "auto" }); requestAnimationFrame(() => pager.classList.remove("fade")); }, 180);
+  }
+  // Swipe on past the last page -> back to the first
+  let sw0 = null;
+  pager.addEventListener("touchstart", e => { const t = e.touches[0]; sw0 = { x: t.clientX, y: t.clientY, atEnd: pageIndex() === pageCount() - 1 }; }, { passive: true });
+  pager.addEventListener("touchend", e => {
+    if (!sw0) return; const t = e.changedTouches[0], dx = sw0.x - t.clientX, dy = Math.abs(sw0.y - t.clientY);
+    if (sw0.atEnd && pageIndex() === pageCount() - 1 && dx > 50 && dx > dy * 1.3) loopTo(0);
+    sw0 = null;
+  }, { passive: true });
   pager.addEventListener("scroll", () => {
     const i = pageIndex();
     [...$("dots").children].forEach((d, n) => d.classList.toggle("on", n === i));
     if (i === P_CAL) loadWspCalendar();
   });
-  const closeSheets = () => ["wxSheet", "tmSheet", "nwSheet", "trSheet", "gmSheet", "snSheet"].forEach(id => { $(id).hidden = true; });
+  const closeSheets = () => ["wxSheet", "tmSheet", "nwSheet", "trSheet", "gmSheet", "snSheet", "stSheet"].forEach(id => { $(id).hidden = true; });
 
   /* Auto-scroll (triple-tap the time) */
   let autoTimer = null;
-  const panelOpen = () => ["wxSheet", "tmSheet", "nwSheet", "trSheet", "gmSheet", "snSheet", "viz", "ringOv"].some(id => !$(id).hidden);
+  const panelOpen = () => ["wxSheet", "tmSheet", "nwSheet", "trSheet", "gmSheet", "snSheet", "stSheet", "viz", "ringOv"].some(id => !$(id).hidden);
+  let autoByIdle = false;
   function autoStep() {
-    if (document.hidden || $("blackout").classList.contains("on") || panelOpen()) return;   // paused while a panel is open
-    goPage((pageIndex() + 1) % pageCount());
+    if (document.hidden || $("blackout").classList.contains("on") || panelOpen() || powered) return;   // paused while a panel is open
+    const cur = pageIndex(), list = cfg.pages.slice().sort((a, b) => a - b);
+    const next = list.find(p => p > cur);
+    if (next !== undefined) goPage(next); else if (list[0] !== cur) loopTo(list[0]);
   }
-  // When a panel closes, give a full 10 s before the next auto-scroll
-  function restartAuto() { if (autoTimer) { clearInterval(autoTimer); autoTimer = setInterval(autoStep, 10000); } }
+  function startAuto(byIdle) { clearInterval(autoTimer); autoTimer = setInterval(autoStep, cfg.autoS * 1000); autoByIdle = !!byIdle; renderSettings(); }
+  function stopAuto() { clearInterval(autoTimer); autoTimer = null; autoByIdle = false; renderSettings(); }
+  // When a panel closes, give a full interval before the next auto-scroll
+  function restartAuto() { if (autoTimer) { clearInterval(autoTimer); autoTimer = setInterval(autoStep, cfg.autoS * 1000); } }
   // Only react when a panel goes from open -> closed (other elements toggle "hidden" every 250 ms,
   // which used to keep resetting the 10 s timer so it never fired).
   let wasPanelOpen = false;
@@ -923,29 +1060,26 @@
     if (wasPanelOpen && !open) restartAuto();
     wasPanelOpen = open;
   });
-  ["wxSheet", "tmSheet", "nwSheet", "trSheet", "gmSheet", "snSheet", "viz", "ringOv"].forEach(id => { const n = $(id);
+  ["wxSheet", "tmSheet", "nwSheet", "trSheet", "gmSheet", "snSheet", "stSheet", "viz", "ringOv"].forEach(id => { const n = $(id);
     if (n) watchPanels.observe(n, { attributes: true, attributeFilter: ["hidden"] }); });
-  function toggleAutoScroll() {
-    if (autoTimer) {
-      clearInterval(autoTimer);
-      autoTimer = null;
-      toast("Auto-scroll off");
-    } else {
-      autoTimer = setInterval(autoStep, 10000);
-      toast("Auto-scroll on · every 10 seconds");
-    }
+  function setAutoOn(on, quiet) {
+    cfg.autoOn = !!on; saveCfg();
+    on ? startAuto(false) : stopAuto();
+    if (!quiet) toast(on ? "Auto-scroll on · every " + durTxt(cfg.autoS) : "Auto-scroll off");
   }
+  function toggleAutoScroll() { setAutoOn(!(autoTimer && !autoByIdle)); }
   onTripleTap($("clock"), toggleAutoScroll);
 
   /* Dark / light mode (triple-tap the date) */
   function applyTheme(mode) { document.body.classList.toggle("light", mode === "light"); }
   applyTheme(LS("theme") || "dark");
-  onTripleTap($("dateBox"), () => {
-    const mode = document.body.classList.contains("light") ? "dark" : "light";
-    SS("theme", mode);
-    applyTheme(mode);
-    toast(mode === "light" ? "Light mode on" : "Dark mode on");
-  });
+  function setTheme(mode, quiet) {
+    SS("theme", mode); applyTheme(mode);
+    if (cfg.themeAuto) { cfg.themeAuto = false; saveCfg(); }
+    if (!quiet) toast(mode === "light" ? "Light mode on" : "Dark mode on");
+    renderSettings();
+  }
+  onTripleTap($("dateBox"), () => setTheme(document.body.classList.contains("light") ? "dark" : "light"));
 
   /* Weather (Open-Meteo, free, no key) */
   const WX_URL = "https://api.open-meteo.com/v1/forecast?latitude=51.5072&longitude=-0.1276" +
@@ -2417,7 +2551,7 @@
     if (powered) return;
     powered = true;
     stopSound(true);
-    if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+    clearInterval(autoTimer); autoTimer = null; autoByIdle = false; sleepAt = 0; renderSleep();
     closeSheets(); if (viz.open) closeViz();
     if (playing && LS("rt")) { try { render({ is_playing: false, item: null, keep: true }); await api("PUT", "/me/player/pause"); } catch (e) {} }
     const ov = $("pwOv"); ov.classList.remove("waking"); void ov.offsetWidth; ov.classList.add("on");
@@ -2432,8 +2566,143 @@
     requestAnimationFrame(() => ov.classList.remove("on"));
     setTimeout(() => ov.classList.remove("waking"), 1100);
     goPage(P_HOME);
+    lastTouch = Date.now();
+    if (cfg.autoOn) startAuto(false);
   }
   $("pwOv").addEventListener("click", () => powerWake());
+
+
+  /* ================= Settings app ================= */
+  let lastTouch = Date.now();
+  ["pointerdown", "touchstart", "keydown"].forEach(ev => document.addEventListener(ev, () => {
+    lastTouch = Date.now();
+    if (autoByIdle && autoTimer) stopAuto();               // idle auto-scroll ends as soon as someone touches the screen
+  }, { capture: true, passive: true }));
+  function isDaytime() {
+    const now = new Date();
+    if (wxData && wxData.daily) {
+      const k = wxData.daily.time.indexOf(dayKey(now));
+      if (k >= 0) { const hm2 = pad(now.getHours()) + ":" + pad(now.getMinutes()); return hm2 >= wxData.daily.sunrise[k].slice(11, 16) && hm2 < wxData.daily.sunset[k].slice(11, 16); }
+    }
+    return now.getHours() >= 7 && now.getHours() < 19;
+  }
+  function applyAutoTheme() { if (cfg.themeAuto) applyTheme(isDaytime() ? "light" : "dark"); }
+  setInterval(() => {
+    applyAutoTheme();
+    if (document.hidden || powered || $("blackout").classList.contains("on")) return;
+    const idle = Date.now() - lastTouch;
+    if (cfg.idleOn && !autoTimer && !panelOpen() && idle >= cfg.idleS * 1000) { startAuto(true); toast("Auto-scroll on"); }
+    if (cfg.homeIdle && !autoTimer && !panelOpen() && idle >= 300000 && pageIndex() !== P_HOME && idle < 302000) goPage(P_HOME);
+  }, 1000);
+
+  const LOGINS = [
+    { id: "spotify", name: "Spotify", sub: "Player controls", keys: ["rt", "at", "exp", "ver", "cid"], ok: () => !!LS("rt"), after: () => { renderSetup(); render(null); } },
+    { id: "calendar", name: "Calendar passcode", sub: "Remembered on this Echo", keys: ["calKey"], ok: () => !!LS("calKey"), after: () => { calendarLastLoaded = 0; lockCalendar(); } },
+    { id: "trains", name: "Trains API key", sub: "Rail Data Marketplace", keys: ["railKey", "trCrs"], ok: () => !!LS("railKey"), after: () => { tr.crs = CONFIG.RAIL_STATION || "RDT"; tr.data = null; tr.at = 0; loadTrains(); } },
+    { id: "github", name: "GitHub token", sub: "Song tempo library", keys: ["ghTok"], ok: () => !!LS("ghTok"), after: () => {} }
+  ];
+  function renderSettings() {
+    if (!$("stSheet") || $("stSheet").hidden) return;
+    const on = { autoOn: !!(autoTimer && !autoByIdle), idleOn: cfg.idleOn, light: document.body.classList.contains("light"), themeAuto: cfg.themeAuto, secs: cfg.secs, homeIdle: cfg.homeIdle };
+    document.querySelectorAll("#stSheet [data-sw]").forEach(b => { const k = b.getAttribute("data-sw"); b.classList.toggle("on", !!on[k]); b.setAttribute("aria-pressed", !!on[k]); });
+    const ai = Math.max(0, AUTO_STEPS.indexOf(cfg.autoS)); $("stAuto").value = ai; $("stAutoV").textContent = durTxt(AUTO_STEPS[ai]);
+    const ii = Math.max(0, IDLE_STEPS.indexOf(cfg.idleS)); $("stIdle").value = ii; $("stIdleV").textContent = durTxt(IDLE_STEPS[ii]);
+    $("stIdleRow").classList.toggle("dim", !cfg.idleOn);
+    document.querySelectorAll("#stPages [data-pg]").forEach(b => b.classList.toggle("on", cfg.pages.indexOf(+b.getAttribute("data-pg")) >= 0));
+    $("stLogins").innerHTML = LOGINS.map(l => '<div class="st-row"><i class="st-dot' + (l.ok() ? " ok" : "") + '"></i><div class="tx"><div class="t1">' + l.name +
+      '</div><div class="t2">' + (l.ok() ? "Connected" : "Not set") + " · " + l.sub + '</div></div><button class="st-btn red" type="button" data-reset="' + l.id + '">Reset</button></div>').join("");
+  }
+  $("ss").hidden = !cfg.secs;
+  $("stTile").addEventListener("click", () => { $("stSheet").hidden = false; renderSettings(); });
+  $("stClose").addEventListener("click", () => { $("stSheet").hidden = true; });
+  $("stSheet").addEventListener("click", e => {
+    const sw = e.target.closest("[data-sw]"), pg = e.target.closest("[data-pg]"), rs = e.target.closest("[data-reset]");
+    if (sw) {
+      const k = sw.getAttribute("data-sw");
+      if (k === "autoOn") setAutoOn(!(autoTimer && !autoByIdle));
+      else if (k === "light") setTheme(document.body.classList.contains("light") ? "dark" : "light", true);
+      else {
+        cfg[k] = !cfg[k]; saveCfg();
+        if (k === "themeAuto") { if (cfg.themeAuto) applyAutoTheme(); else applyTheme(LS("theme") || "dark"); }
+        if (k === "secs") $("ss").hidden = !cfg.secs;
+        if (k === "idleOn") lastTouch = Date.now();
+      }
+      renderSettings();
+    } else if (pg) {
+      const p = +pg.getAttribute("data-pg"), i = cfg.pages.indexOf(p);
+      if (i >= 0) { if (cfg.pages.length === 1) { toast("Keep at least one page"); return; } cfg.pages.splice(i, 1); } else cfg.pages.push(p);
+      saveCfg(); renderSettings();
+    } else if (rs) askReset(rs.getAttribute("data-reset"));
+  });
+  $("stAuto").addEventListener("input", e => { cfg.autoS = AUTO_STEPS[+e.target.value]; saveCfg(); $("stAutoV").textContent = durTxt(cfg.autoS); restartAuto(); });
+  $("stIdle").addEventListener("input", e => { cfg.idleS = IDLE_STEPS[+e.target.value]; saveCfg(); $("stIdleV").textContent = durTxt(cfg.idleS); lastTouch = Date.now(); });
+
+  // Confirm before any reset
+  const RESETS = {
+    all: ["Reset all logins?", "Spotify, the calendar passcode, the trains API key and the GitHub token will be removed from this Echo. You'll need to enter them again.", () => LOGINS.forEach(clearLogin)],
+    streaks: ["Reset game streaks?", "Your Krillion and Wordle streaks and best scores go back to 0.", () => { SS("game:krillion", null); SS("game:wordle", null); renderGames(); }],
+    timers: ["Reset timers & alarm?", "Any running Pomodoro, timer, alarm or sleep timer will be stopped and cleared.", () => { tm = tmDefault(); saveTm(); renderTimers(); sleepAt = 0; renderSleep(); }],
+    settings: ["Reset dashboard settings?", "Auto-scroll, theme and display settings go back to the defaults. Logins are kept.", () => { cfg = Object.assign({}, CFG_DEFAULT, { pages: [0, 1, 2, 3] }); saveCfg(); stopAuto(); setTheme("dark", true); $("ss").hidden = false; }],
+    everything: ["Reset everything?", "This clears every login, setting, streak, timer and saved song on this Echo, then reloads the page. Your GitHub files aren't touched.", () => { localStorage.clear(); setTimeout(() => location.reload(), 600); }]
+  };
+  const LOGIN_MSG = {
+    spotify: "This signs Spotify out on this Echo and removes the Client ID. You'll need to connect again to use the player controls.",
+    calendar: "This forgets the calendar passcode on this Echo. You'll need to enter it again to see your WSP calendar.",
+    trains: "This removes the Rail Data Marketplace key and resets the station to the default. Live trains will stop until you add the key again.",
+    github: "This removes the GitHub token from this Echo. New song tempos won't be saved to GitHub until you add it again."
+  };
+  LOGINS.forEach(l => { RESETS[l.id] = ["Reset " + l.name + "?", LOGIN_MSG[l.id], () => clearLogin(l)]; });
+  function clearLogin(l) { l.keys.forEach(k => SS(k, null)); try { l.after(); } catch (e) {} }
+  let pendingReset = null;
+  function askReset(id) {
+    const r = RESETS[id]; if (!r) return;
+    pendingReset = id; $("cfmT").textContent = r[0]; $("cfmP").textContent = r[1]; $("cfmOv").hidden = false;
+  }
+  $("cfmNo").addEventListener("click", () => { $("cfmOv").hidden = true; pendingReset = null; });
+  $("cfmOv").addEventListener("click", e => { if (e.target.id === "cfmOv") { $("cfmOv").hidden = true; pendingReset = null; } });
+  $("cfmYes").addEventListener("click", () => {
+    const r = RESETS[pendingReset]; $("cfmOv").hidden = true; pendingReset = null;
+    if (r) { r[2](); toast("Done – " + r[0].replace(/^Reset /, "").replace("?", "") + " reset"); renderSettings(); }
+  });
+
+  /* ================= Power tile: tap = off, long-press = sleep timer ================= */
+  let sleepAt = +(LS("sleepAt") || 0);
+  if (sleepAt && sleepAt < Date.now()) sleepAt = 0;
+  function renderSleep() {
+    SS("sleepAt", sleepAt || null);
+    const left = sleepAt ? Math.max(0, Math.ceil((sleepAt - Date.now()) / 60000)) : 0;
+    $("pwHint").textContent = sleepAt ? "Sleeps in " + (left >= 60 ? Math.floor(left / 60) + " h " + (left % 60) + " min" : left + " min") : "Hold for sleep timer";
+    $("pwTile").classList.toggle("armed", !!sleepAt);
+    $("slpNow").textContent = sleepAt ? "in " + left + " min" : "";
+    $("slpCancel").hidden = !sleepAt;
+  }
+  setInterval(() => { if (sleepAt && Date.now() >= sleepAt) { sleepAt = 0; powerOff(); } if (sleepAt) renderSleep(); }, 5000);
+  function openSleep() {
+    const r = $("pwTile").getBoundingClientRect(), c = $("slpCard");
+    $("slpOv").hidden = false; renderSleep();
+    const w = c.offsetWidth, h = c.offsetHeight;
+    c.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + "px";
+    c.style.top = Math.max(8, r.top - h - 10) + "px";
+  }
+  const closeSleep = () => { $("slpOv").hidden = true; };
+  $("slpOv").addEventListener("click", e => {
+    const b = e.target.closest("[data-slp]");
+    if (b) { const m = +b.getAttribute("data-slp"); sleepAt = Date.now() + m * 60000; renderSleep(); toast("Sleeping in " + (m >= 60 ? (m / 60) + " h" : m + " min")); closeSleep(); }
+    else if (e.target.id === "slpCancel") { sleepAt = 0; renderSleep(); toast("Sleep timer cancelled"); closeSleep(); }
+    else if (!e.target.closest("#slpCard")) closeSleep();          // tapped to the side: ignore
+  });
+  (() => {
+    const t = $("pwTile"); let hold = null, longed = false, p0 = null;
+    const cancel = () => { clearTimeout(hold); hold = null; };
+    t.addEventListener("pointerdown", e => { longed = false; p0 = { x: e.clientX, y: e.clientY }; cancel(); hold = setTimeout(() => { longed = true; hold = null; if (navigator.vibrate) navigator.vibrate(20); openSleep(); }, 550); });
+    t.addEventListener("pointermove", e => { if (hold && p0 && Math.hypot(e.clientX - p0.x, e.clientY - p0.y) > 12) cancel(); });
+    ["pointerup", "pointercancel", "pointerleave"].forEach(ev => t.addEventListener(ev, cancel));
+    t.addEventListener("contextmenu", e => e.preventDefault());
+    t.addEventListener("click", e => { if (longed) { longed = false; e.preventDefault(); return; } powerOff(); });
+  })();
+  renderSleep();
+  applyAutoTheme();
+  if (cfg.autoOn) startAuto(false);
 
   renderTimers();
   (async () => {
