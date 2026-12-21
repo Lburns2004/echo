@@ -317,11 +317,15 @@
   #pwOv.on .pw-t, #pwOv.on .pw-b { transform:none; }
   #pwOv .pw-l { position:absolute; left:0; right:0; top:50%; height:.5vh; margin-top:-.25vh; background:#fff; opacity:0; transform:scaleX(1);
     box-shadow:0 0 2vh #9fd8ff, 0 0 6vh #5ac8fa; border-radius:1vh; }
-  #pwOv.on .pw-l { animation:pwLine 1s .32s both; }
-  #pwOv.waking .pw-l { animation:pwLineIn .55s both; }
-  #pwOv.waking .pw-t, #pwOv.waking .pw-b { transition-delay:.4s; }
-  @keyframes pwLine { 0% { opacity:1; transform:scaleX(1); } 45% { opacity:1; transform:scaleX(.004); } 60% { opacity:1; transform:scaleX(.004) scaleY(2); } 100% { opacity:0; transform:scaleX(0); } }
-  @keyframes pwLineIn { 0% { opacity:0; transform:scaleX(0); } 30% { opacity:1; transform:scaleX(.004); } 100% { opacity:1; transform:scaleX(1); } }
+  /* Off: the two halves close, a glowing line flashes where they meet, shrinks to a dot and fades out.
+     On:  a dot appears, stretches into a line, then the halves open and the line fades away with them. */
+  #pwOv.on .pw-l { animation:pwLine .95s .3s both; }
+  #pwOv.waking .pw-l { animation:pwLineIn .95s both; }
+  #pwOv.waking .pw-t, #pwOv.waking .pw-b { transition:transform .42s cubic-bezier(.2,.6,.3,1) .45s; }
+  @keyframes pwLine { 0% { opacity:0; transform:scaleX(1); } 8% { opacity:1; transform:scaleX(1); }
+    50% { opacity:1; transform:scaleX(.004); } 65% { opacity:1; transform:scaleX(.004) scaleY(2); } 100% { opacity:0; transform:scaleX(0); } }
+  @keyframes pwLineIn { 0% { opacity:0; transform:scaleX(0); } 12% { opacity:1; transform:scaleX(.004); }
+    48% { opacity:1; transform:scaleX(1); } 82% { opacity:0; transform:scaleX(1) scaleY(.4); } 100% { opacity:0; transform:scaleX(1); } }
   #pwOv .pw-hint { position:absolute; left:50%; bottom:6vh; transform:translateX(-50%); color:#ffffff30; font-size:1.8vh; letter-spacing:.3em; opacity:0; transition:opacity 1s 2s; }
   #pwOv.on:not(.waking) .pw-hint { opacity:1; }
   .news-tile { grid-column:span 1; justify-content:flex-end; padding:0; }
@@ -595,6 +599,32 @@
   .dv-nowline::before { content:""; position:absolute; left:-.6vh; top:-.5vh; width:1.2vh; height:1.2vh; border-radius:50%; background:#ff5a6e; }
   .dv-empty { color:var(--muted); font-size:2.2vh; padding:1vh 1.2vw; }
   .wk-none { color:var(--muted); font-size:2vh; text-align:center; margin-top:1vh; opacity:.6; }
+  /* Profile switch */
+  #home header { position:relative; }
+  #profSw { position:absolute; left:50%; top:0; transform:translateX(-50%); z-index:6; }
+  #profSw svg { fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  #profBtn { display:flex; align-items:center; gap:1vw; padding:.7vh 1.4vw .7vh .7vh; border-radius:99px; font-size:2.6vh; font-weight:600;
+    background:var(--card, rgba(127,140,160,.14)); border:1px solid var(--line, rgba(127,140,160,.25)); transition:filter .15s; }
+  #profBtn:active { filter:brightness(1.2); }
+  #profSw .av { width:4.6vh; height:4.6vh; border-radius:50%; display:grid; place-items:center; flex:0 0 auto; color:#fff;
+    background:linear-gradient(135deg, var(--accent), var(--accent2)); }
+  #profSw .av.g { background:linear-gradient(135deg, #64748b, #334155); }
+  body.guest #profBtn .av { background:linear-gradient(135deg, #64748b, #334155); }
+  #profSw .av svg { width:62%; height:62%; }
+  #profBtn .chev { width:2.6vh; height:2.6vh; opacity:.7; transition:transform .2s; }
+  #profSw.open #profBtn .chev { transform:rotate(180deg); }
+  #profMenu { position:absolute; top:calc(100% + 1vh); left:50%; transform:translateX(-50%); min-width:24vw; padding:.8vh; border-radius:2.4vh;
+    background:var(--bg); border:1px solid var(--line, rgba(127,140,160,.25)); box-shadow:0 2vh 5vh rgba(0,0,0,.45);
+    display:flex; flex-direction:column; gap:.4vh; animation:pmIn .18s ease-out; }
+  #profMenu[hidden] { display:none; }
+  @keyframes pmIn { from { opacity:0; transform:translate(-50%,-1vh); } to { opacity:1; transform:translate(-50%,0); } }
+  #profMenu button { display:flex; align-items:center; gap:1.2vw; padding:1vh 1vw; border-radius:1.6vh; font-size:2.6vh; font-weight:600; text-align:left; }
+  #profMenu button:active, #profMenu button.on { background:rgba(127,140,160,.16); }
+  #profMenu .tick { width:2.8vh; height:2.8vh; margin-left:auto; color:var(--accent); visibility:hidden; }
+  #profMenu button.on .tick { visibility:visible; }
+  body.guest #neCard, body.guest #stTile, body.guest .qbtn.gear { display:none !important; }
+  body.guest .ov-right > .nw-card { flex:1; }
+  body.guest #spHint { font-size:0; } body.guest #spHint::after { content:"Opens Spotify Web"; font-size:2.2vh; }
 </style>
 </head>
 <body>
@@ -604,6 +634,13 @@
   <section class="page" id="home">
     <header>
       <div id="clock"><span class="digits" id="hh">--</span><span class="digits colon">:</span><span class="digits" id="mm">--</span><span id="ss">--</span></div>
+      <div id="profSw">
+        <button type="button" id="profBtn" aria-haspopup="true" aria-expanded="false"><span class="av"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg></span><span id="profName">Louie</span><svg class="chev" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></button>
+        <div id="profMenu" role="menu" hidden>
+          <button type="button" role="menuitem" data-prof="louie"><span class="av"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg></span>Louie<svg class="tick" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+          <button type="button" role="menuitem" data-prof="guest"><span class="av g"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg></span>Guest<svg class="tick" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+        </div>
+      </div>
       <div id="dateBox"><div id="dow"></div><div id="dmy"></div></div>
     </header>
     <div class="ov">
@@ -632,12 +669,12 @@
       </div>
     </div>
     <div class="quick">
-      <button class="qbtn spotify" type="button" aria-label="Spotify" onclick="openApp('com.spotify.music','Spotify',null,'com.spotify.music/.MainActivity')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7 9.5c3.5-1 7-.7 10 1"/><path d="M7.5 12.5c3-.8 6-.5 8.5 1"/><path d="M8 15.3c2.4-.6 4.6-.4 6.6.7"/></svg></button>
+      <button class="qbtn spotify" type="button" aria-label="Spotify" onclick="openSpotify()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7 9.5c3.5-1 7-.7 10 1"/><path d="M7.5 12.5c3-.8 6-.5 8.5 1"/><path d="M8 15.3c2.4-.6 4.6-.4 6.6.7"/></svg></button>
       <button class="qbtn netflix" type="button" aria-label="Netflix" onclick="openNetflix()"><svg viewBox="0 0 24 24"><path d="M6.5 3.2h3.4v17.6l-3.4-.5z" fill="currentColor" stroke="none" opacity=".72"/><path d="M14.1 3.2h3.4v17.1l-3.4.5z" fill="currentColor" stroke="none" opacity=".72"/><path d="M6.5 3.2h3.4l7.6 17.1-3.4.5z" fill="currentColor" stroke="none"/></svg></button>
       <button class="qbtn chatgpt" type="button" aria-label="ChatGPT" onclick="openInBrowser('https://chatgpt.com/','ChatGPT')"><svg viewBox="0 0 24 24"><g fill="none"><rect x="9.1" y="2.6" width="5.8" height="11.6" rx="2.9" transform="rotate(0 12 12)"/><rect x="9.1" y="2.6" width="5.8" height="11.6" rx="2.9" transform="rotate(60 12 12)"/><rect x="9.1" y="2.6" width="5.8" height="11.6" rx="2.9" transform="rotate(120 12 12)"/><rect x="9.1" y="2.6" width="5.8" height="11.6" rx="2.9" transform="rotate(180 12 12)"/><rect x="9.1" y="2.6" width="5.8" height="11.6" rx="2.9" transform="rotate(240 12 12)"/><rect x="9.1" y="2.6" width="5.8" height="11.6" rx="2.9" transform="rotate(300 12 12)"/></g></svg></button>
       <button class="qbtn youtube" type="button" aria-label="YouTube" onclick="openApp('com.google.android.youtube','YouTube','https://m.youtube.com')"><svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z"/></svg></button>
       <button class="qbtn sleep" type="button" aria-label="Sleep" onclick="sleepScreen()"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
-      <button class="qbtn gear" type="button" aria-label="Settings" onclick="openApp('com.android.settings','Settings',null,'com.android.settings/.Settings')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l2.1 2.1"/></svg></button>
+      <button class="qbtn gear" type="button" aria-label="Settings" onclick="openDashSettings()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l2.1 2.1"/></svg></button>
       <button class="qbtn power" type="button" aria-label="Power off" onclick="powerOff()"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.8 6.3a7.5 7.5 0 1 0 10.4 0"/></svg></button>
       <button class="qclock" id="qClock" type="button" hidden>
         <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--line)" stroke-width="9"/><circle id="qArc" cx="50" cy="50" r="42" fill="none" stroke="var(--accent)" stroke-width="9" stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="263.9" transform="rotate(-90 50 50)"/></svg>
@@ -650,9 +687,9 @@
   <section class="page" id="apps">
     <div class="apps-top"><div class="apps-title">Apps</div><div class="apps-time" id="appsTime"></div></div>
     <main>
-      <button class="tile spotify" onclick="openApp('com.spotify.music','Spotify',null,'com.spotify.music/.MainActivity')">
+      <button class="tile spotify" onclick="openSpotify()">
         <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7 9.5c3.5-1 7-.7 10 1"/><path d="M7.5 12.5c3-.8 6-.5 8.5 1"/><path d="M8 15.3c2.4-.6 4.6-.4 6.6.7"/></svg></span>
-        <span class="name">Spotify</span><span class="hint">Swipe left for controls</span></button>
+        <span class="name">Spotify</span><span class="hint" id="spHint">Swipe left for controls</span></button>
       <button class="tile netflix" onclick="openNetflix()">
         <span class="ic"><svg viewBox="0 0 24 24"><path d="M6.5 3.2h3.4v17.6l-3.4-.5z" fill="currentColor" stroke="none" opacity=".72"/><path d="M14.1 3.2h3.4v17.1l-3.4.5z" fill="currentColor" stroke="none" opacity=".72"/><path d="M6.5 3.2h3.4l7.6 17.1-3.4.5z" fill="currentColor" stroke="none"/></svg></span>
         <span class="name">Netflix</span><span class="hint">Films &amp; TV</span></button>
@@ -756,7 +793,7 @@
   </section>
 </div>
 
-<div id="dots"><i class="on"></i><i></i><i></i><i></i></div>
+<div id="dots"></div>
 
 <!-- Weather forecast -->
 <div id="wxSheet" class="sheet wx-cloud" hidden>
@@ -1079,28 +1116,37 @@
 
   /* Pager */
   const pager = $("pager");
-  // Endless carousel: pages sit on a loop, so going right from the last page slides straight into the first.
-  const PAGES = [...pager.children], N = PAGES.length;
+  // Endless carousel over the pages available to the current profile (Louie = all, Guest = Overview + Apps).
+  const PAGES = [...pager.children];
   const mod = (a, n) => ((a % n) + n) % n;
+  let ACT = PAGES.map((_, i) => i);
   let pos = 0, anim = null, lastIdx = -1;
-  const pageCount = () => N;
-  const pageIndex = () => mod(Math.round(pos), N);
+  const pageCount = () => ACT.length;
+  const pageIndex = () => ACT[mod(Math.round(pos), ACT.length)];
   function layout() {
-    const W = innerWidth;
+    const W = innerWidth, N = ACT.length;
     PAGES.forEach((p, i) => {
-      const o = mod(i - pos + N / 2, N) - N / 2;
+      const k = ACT.indexOf(i);
+      if (k < 0) { p.style.visibility = "hidden"; p.style.transform = "translate3d(" + (3 * W) + "px,0,0)"; return; }
+      const o = N === 1 ? 0 : mod(k - pos + N / 2, N) - N / 2;
       p.style.transform = "translate3d(" + (o * W).toFixed(1) + "px,0,0)";
       p.style.visibility = Math.abs(o) < 1 ? "visible" : "hidden";
     });
     const i = pageIndex();
     if (i !== lastIdx) {
       lastIdx = i;
-      [...$("dots").children].forEach((d, n) => d.classList.toggle("on", n === i));
+      [...$("dots").children].forEach(d => d.classList.toggle("on", +d.dataset.pg === i));
       if (i === P_CAL) loadWspCalendar();
     }
   }
+  function buildDots() {
+    $("dots").innerHTML = ACT.map(i => '<i data-pg="' + i + '"></i>').join("");
+    lastIdx = -1; layout();
+  }
   function animateTo(target, ms) {
     cancelAnimationFrame(anim);
+    const N = ACT.length;
+    if (N < 2) { pos = 0; layout(); return; }
     const from = pos, d = target - from, dur = ms || Math.min(800, 450 + Math.abs(d) * 120), t0 = performance.now();
     if (Math.abs(d) < 1e-4) { pos = mod(target, N); layout(); return; }
     const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -1112,15 +1158,19 @@
     };
     anim = requestAnimationFrame(step);
   }
-  const goPage = i => animateTo(Math.round(pos) + (i - pageIndex()));
-  const jumpTo = i => { cancelAnimationFrame(anim); anim = null; pos = i; layout(); };
+  const goPage = i => { const k = ACT.indexOf(i); if (k >= 0) animateTo(Math.round(pos) + (k - mod(Math.round(pos), ACT.length))); };
+  const jumpTo = i => { const k = ACT.indexOf(i); if (k < 0) return; cancelAnimationFrame(anim); anim = null; pos = k; layout(); };
   const nextPage = steps => animateTo(Math.round(pos) + (steps || 1));
   addEventListener("resize", layout);
+  // Never let the browser scroll the page strip itself (focus/scrollIntoView can nudge it sideways)
+  pager.addEventListener("scroll", () => { if (pager.scrollLeft || pager.scrollTop) { pager.scrollLeft = 0; pager.scrollTop = 0; } });
+  addEventListener("scroll", () => { if (scrollX || scrollY) scrollTo(0, 0); });
 
   // Finger dragging (vertical scrolling inside pages still works)
   let drag = null, justDragged = 0;
   const pt = e => (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || e;
   function dStart(e) {
+    if (ACT.length < 2) return;
     if (e.target.closest && e.target.closest("input,select,textarea")) return;
     const t = pt(e); drag = { x: t.clientX, y: t.clientY, p: pos, on: false, hist: [] };
   }
@@ -1142,7 +1192,7 @@
     const h = d.hist, v = h.length > 1 ? (h[h.length - 1][1] - h[0][1]) / Math.max(1, h[h.length - 1][0] - h[0][0]) : 0;
     const base = Math.round(d.p);
     let target = Math.round(pos);
-    if (Math.abs(v) > 0.3) target = v < 0 ? Math.floor(pos) + 1 : Math.ceil(pos) - 1;   // flick
+    if (Math.abs(v) > 0.3) target = v < 0 ? Math.floor(pos) + 1 : Math.ceil(pos) - 1;
     target = Math.max(base - 1, Math.min(base + 1, target));
     animateTo(target, 380);
   }
@@ -1153,7 +1203,37 @@
   addEventListener("mousemove", e => { if (drag) dMove(e); });
   addEventListener("mouseup", dEnd);
   pager.addEventListener("click", e => { if (Date.now() - justDragged < 300) { e.stopPropagation(); e.preventDefault(); } }, true);
-  layout();
+
+  /* Profiles: Louie (everything) / Guest (no calendar, no Now Playing, no dashboard settings) */
+  const LOUIE_PAGES = [P_HOME, P_APPS, P_PLAYER, P_CAL], GUEST_PAGES = [P_HOME, P_APPS];
+  let profile = localStorage.getItem("profile") === "guest" ? "guest" : "louie";
+  const isGuest = () => profile === "guest";
+  function applyProfile(announce) {
+    const cur = pageIndex();
+    document.body.classList.toggle("guest", isGuest());
+    document.querySelectorAll("#profMenu [data-prof]").forEach(b => b.classList.toggle("on", b.dataset.prof === profile));
+    $("profName").textContent = isGuest() ? "Guest" : "Louie";
+    if (isGuest()) $("stSheet").hidden = true;
+    ACT = isGuest() ? GUEST_PAGES.slice() : LOUIE_PAGES.slice();
+    cancelAnimationFrame(anim); anim = null;
+    pos = Math.max(0, ACT.indexOf(cur));
+    buildDots();
+    if (announce) toast(isGuest() ? "Guest mode" : "Welcome back, Louie");
+  }
+  function setProfile(p) {
+    if (p === profile) return;
+    profile = p; localStorage.setItem("profile", p); applyProfile(true);
+  }
+  function openSpotify() {
+    if (isGuest()) openInBrowser("https://open.spotify.com/", "Spotify");
+    else openApp("com.spotify.music", "Spotify", null, "com.spotify.music/.MainActivity");
+  }
+  function openDashSettings() { if (isGuest()) return; $("stSheet").hidden = false; renderSettings(); }
+  function profMenu(open) { $("profMenu").hidden = !open; $("profSw").classList.toggle("open", open); $("profBtn").setAttribute("aria-expanded", open); }
+  $("profBtn").addEventListener("click", e => { e.stopPropagation(); profMenu($("profMenu").hidden); });
+  document.querySelectorAll("#profMenu [data-prof]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); profMenu(false); setProfile(b.dataset.prof); }));
+  document.addEventListener("click", e => { if (!$("profMenu").hidden && !e.target.closest("#profSw")) { e.stopPropagation(); e.preventDefault(); profMenu(false); } }, true);
+  applyProfile(false);
   const closeSheets = () => ["wxSheet", "tmSheet", "nwSheet", "trSheet", "gmSheet", "snSheet", "stSheet", "plSheet"].forEach(id => { $(id).hidden = true; }); try { stopPlay(); } catch (e) {}
 
   /* Auto-scroll (triple-tap the time) */
@@ -1162,9 +1242,11 @@
   let autoByIdle = false;
   function autoStep() {
     if (document.hidden || $("blackout").classList.contains("on") || panelOpen() || powered) return;   // paused while a panel is open
-    const cur = pageIndex(), list = cfg.pages.slice().sort((a, b) => a - b);
-    const next = list.find(p => p > cur), tgt = next !== undefined ? next : list[0];
-    if (tgt !== cur) nextPage(mod(tgt - cur, N));   // always slides right, wrapping round
+    const N = ACT.length, k0 = mod(Math.round(pos), N);
+    let list = ACT.filter(p => cfg.pages.indexOf(p) >= 0); if (!list.length) list = ACT;
+    for (let s = 1; s <= N; s++) {                       // always slides right, wrapping round
+      if (list.indexOf(ACT[mod(k0 + s, N)]) >= 0) { if (s < N) nextPage(s); return; }
+    }
   }
   function startAuto(byIdle) { clearInterval(autoTimer); autoTimer = setInterval(autoStep, cfg.autoS * 1000); autoByIdle = !!byIdle; renderSettings(); }
   function stopAuto() { clearInterval(autoTimer); autoTimer = null; autoByIdle = false; renderSettings(); }
@@ -2927,7 +3009,7 @@
       '</div><div class="t2">' + (l.ok() ? "Connected" : "Not set") + " · " + l.sub + '</div></div><button class="st-btn red" type="button" data-reset="' + l.id + '">Reset</button></div>').join("");
   }
   $("ss").hidden = !cfg.secs;
-  $("stTile").addEventListener("click", () => { $("stSheet").hidden = false; renderSettings(); });
+  $("stTile").addEventListener("click", openDashSettings);
   $("stClose").addEventListener("click", () => { $("stSheet").hidden = true; });
   $("stSheet").addEventListener("click", e => {
     const sw = e.target.closest("[data-sw]"), pg = e.target.closest("[data-pg]"), rs = e.target.closest("[data-reset]");
