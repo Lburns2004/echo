@@ -841,6 +841,12 @@
   .gm-favourite select { flex:1; min-width:min(140px,100%); }
   .gm-favourite button { min-height:42px; }
   .gm-favourite button:disabled { opacity:.45; }
+#apps main { grid-template-rows:repeat(4,minmax(86px,1fr)); overflow-y:auto; overscroll-behavior:contain; padding-bottom:2px; }
+#apps .tile { min-height:0; }
+#apps .tile .ic { width:min(13vh,16vw); height:min(13vh,16vw); }
+#apps .tile.browser { --app-top:#358bfc; --app-bottom:#243fad; text-decoration:none; }
+#apps .tile.newsc { --app-top:#ff596d; --app-bottom:#a91b48; }
+#apps .tile:focus-visible { outline:2px solid white; outline-offset:-4px; }
 </style>
 </head>
 <body>
@@ -942,6 +948,8 @@
       <button class="tile power" id="pwTile" type="button">
         <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.8 6.3a7.5 7.5 0 1 0 10.4 0"/></svg></span>
         <span class="name">Power</span><span class="hint" id="pwHint">Hold for sleep timer</span></button>
+      <a class="tile browser" id="browserTile" href="https://www.google.com/" target="_blank" rel="noopener noreferrer"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 7.5h14M5 16.5h14"/></svg></span><span class="name">Browser</span></a>
+  <button class="tile newsc" id="newsAppTile" type="button" aria-controls="nwSheet"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M7 8h10M7 15.5h5M14.5 12h2.5m-2.5 3.5H17"/><rect x="7" y="11" width="4.5" height="2" rx=".4"/></svg></span><span class="name">News</span></button>
     </main>
   </section>
 
@@ -1813,6 +1821,12 @@
   }
   function openNews() { renderNewsSheet(); $("nwSheet").hidden = false; }
   $("nwCard").addEventListener("click", openNews);
+  $("newsAppTile").addEventListener("click", openNews);
+  $("browserTile").addEventListener("click", e => {
+    if (!/Android/i.test(navigator.userAgent || "")) return;
+    e.preventDefault();
+    openInBrowser(e.currentTarget.href, "Browser");
+  });
   $("nwClose").addEventListener("click", () => { $("nwSheet").hidden = true; });
   $("nwSheet").addEventListener("click", e => {
     const cat = e.target.closest("[data-cat]"), row = e.target.closest("[data-i]");
