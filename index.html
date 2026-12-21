@@ -1079,9 +1079,11 @@
           <input type="range" id="stAuto" min="0" max="13" step="1"></div>
         <div class="st-row col"><div class="top"><div class="tx"><div class="t1">Pages to show</div></div></div>
           <div class="st-chips" id="stPages"><button type="button" data-pg="0">Overview</button><button type="button" data-pg="1">Apps</button><button type="button" data-pg="2">Player</button><button type="button" data-pg="3">Calendar</button></div></div>
-        <div class="st-row"><div class="tx"><label class="t1" for="stIdleMode">After inactivity</label><div class="t2">Choose what Echo does when you stop using it</div></div><select id="stIdleMode" class="st-idle-mode"><option value="off">Off</option><option value="saver">Screensaver</option><option value="scroll">Auto-scroll</option></select></div>
-        <div class="st-row col" id="stIdleRow"><div class="top"><div class="tx"><div class="t1">Idle for</div></div><div class="val" id="stIdleV"></div></div>
-          <input aria-label="Inactivity delay" type="range" id="stIdle" min="0" max="8" step="1"></div>
+        <div class="st-row col st-idle-heading"><div class="tx"><div class="t1">After inactivity</div><div class="t2" id="stIdleInfo" aria-live="polite">Enable either action or both. Screensaver starts after auto-scroll.</div></div></div>
+        <div class="st-row"><div class="tx"><div class="t1">Auto-scroll when idle</div></div><button class="sw" type="button" data-sw="idleScrollOn" aria-label="Auto-scroll when idle"></button></div>
+        <div class="st-row" id="stIdleScrollRow"><label for="stIdleScroll" class="tx t2">Start auto-scroll after</label><select id="stIdleScroll" class="st-idle-mode"></select></div>
+        <div class="st-row"><div class="tx"><div class="t1">Screensaver when idle</div></div><button class="sw" type="button" data-sw="idleSaverOn" aria-label="Screensaver when idle"></button></div>
+        <div class="st-row" id="stIdleSaverRow"><label for="stIdleSaver" class="tx t2">Start screensaver after</label><select id="stIdleSaver" class="st-idle-mode"></select></div>
       </div>
       <div class="st-card">
         <div class="st-h">Display</div>
@@ -1175,7 +1177,15 @@
   const LOUIE_PAGES = [P_HOME,P_APPS,P_PLAYER,P_CAL], GUEST_PAGES = [P_HOME,P_APPS];
   const AUTO_STEPS = [3, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 300, 420, 600];          // seconds
   const IDLE_STEPS = [15, 30, 60, 120, 180, 300, 600, 900, 1800];                       // seconds
-  const CFG_DEFAULT = { autoOn: false, autoS: 10, pages: [0, 1, 2, 3], idleMode: "off", idleS: 120, themeAuto: false, secs: true, homeIdle: false };
+  const SAVER_IDLE_STEPS = IDLE_STEPS.concat(3600);
+  const CFG_DEFAULT = { autoOn:false, autoS:10, pages:[0,1,2,3], idleScrollOn:false, idleScrollS:60, idleSaverOn:false, idleSaverS:300, themeAuto:false, secs:true, homeIdle:false };
+  function normalizeIdle(c) {
+    if (!IDLE_STEPS.includes(c.idleScrollS)) c.idleScrollS = CFG_DEFAULT.idleScrollS;
+    if (!SAVER_IDLE_STEPS.includes(c.idleSaverS)) c.idleSaverS = CFG_DEFAULT.idleSaverS;
+    if (c.idleScrollOn && c.idleSaverOn && c.idleSaverS <= c.idleScrollS) {
+      c.idleSaverS = SAVER_IDLE_STEPS.find(n => n > c.idleScrollS);
+    }
+  }
   function loadCfg(who) {
     const allowed = who === "guest" ? GUEST_PAGES : LOUIE_PAGES;
     const next = {...CFG_DEFAULT, pages:allowed.slice()};
@@ -1183,11 +1193,16 @@
       const saved = JSON.parse(LS(prefKey("cfg",who)) || "{}");
       if (saved && typeof saved === "object") {
         Object.keys(CFG_DEFAULT).forEach(k => { if (Object.prototype.hasOwnProperty.call(saved,k)) next[k] = saved[k]; });
-        if (!saved.idleMode && saved.idleOn) next.idleMode = "scroll";
+        const prior = saved.idleMode || (saved.idleOn ? "scroll" : "off");
+        if (!("idleScrollOn" in saved) && prior === "scroll") {
+          next.idleScrollOn = true; next.idleScrollS = IDLE_STEPS.includes(saved.idleS) ? saved.idleS : 120;
+        }
+        if (!("idleSaverOn" in saved) && prior === "saver") {
+          next.idleSaverOn = true; next.idleSaverS = SAVER_IDLE_STEPS.includes(saved.idleS) ? saved.idleS : 120;
+        }
       }
     } catch (_) {}
-    if (!["off","saver","scroll"].includes(next.idleMode)) next.idleMode = "off";
-    if (!IDLE_STEPS.includes(next.idleS)) next.idleS = CFG_DEFAULT.idleS;
+    normalizeIdle(next);
     if (!AUTO_STEPS.includes(next.autoS)) next.autoS = CFG_DEFAULT.autoS;
     next.pages = Array.isArray(next.pages) ? [...new Set(next.pages.filter(p => allowed.includes(p)))] : [];
     if (!next.pages.length) next.pages = allowed.slice();
@@ -3382,9 +3397,13 @@
     applyAutoTheme();
     if (document.hidden || powered || $("blackout").classList.contains("on")) return;
     const idle = Date.now() - lastTouch;
-    if (!panelOpen() && idle >= cfg.idleS * 1000) {
-      if (cfg.idleMode === "saver") showSaver();
-      else if (cfg.idleMode === "scroll" && !autoTimer) { startAuto(true); toast("Auto-scroll on"); }
+    if (!panelOpen()) {
+      if (cfg.idleSaverOn && idle >= cfg.idleSaverS * 1000) {
+        if (autoByIdle) stopAuto();
+        showSaver();
+      } else if (cfg.idleScrollOn && idle >= cfg.idleScrollS * 1000 && !autoTimer) {
+        startAuto(true); autoStep(); toast("Auto-scroll on");
+      }
     }
     if (cfg.homeIdle && !autoTimer && !panelOpen() && idle >= 300000 && pageIndex() !== P_HOME && idle < 302000) goPage(P_HOME);
   }, 1000);
@@ -3395,15 +3414,32 @@
     { id: "trains", name: "Trains API key", sub: "Rail Data Marketplace", keys: ["railKey", "trCrs"], ok: () => !!LS("railKey"), after: () => { tr.crs = CONFIG.RAIL_STATION || "RDT"; tr.data = null; tr.at = 0; loadTrains(); } },
     { id: "github", name: "GitHub token", sub: "Song tempo library", keys: ["ghTok"], ok: () => !!LS("ghTok"), after: () => {} }
   ];
+  function renderIdleSettings() {
+    const both = cfg.idleScrollOn && cfg.idleSaverOn;
+    const choices = (id, options, value, on) => {
+      const el = $(id), key = options.join(",");
+      if (el.dataset.options !== key) {
+        el.innerHTML = options.map(n => '<option value="' + n + '">' + durTxt(n) + '</option>').join("");
+        el.dataset.options = key;
+      }
+      el.value = value; el.disabled = !on;
+      $(id + "Row").classList.toggle("dim", !on);
+    };
+    choices("stIdleScroll", IDLE_STEPS, cfg.idleScrollS, cfg.idleScrollOn);
+    choices("stIdleSaver", SAVER_IDLE_STEPS.filter(n => !both || n > cfg.idleScrollS), cfg.idleSaverS, cfg.idleSaverOn);
+    $("stIdleInfo").textContent = both ? "Auto-scroll after " + durTxt(cfg.idleScrollS) + "; screensaver after " + durTxt(cfg.idleSaverS) + "." : "Enable either action or both. Screensaver starts after auto-scroll when both are on.";
+  }
+  function saveIdleSettings() {
+    normalizeIdle(cfg); saveCfg(); lastTouch = Date.now();
+    if (autoByIdle) stopAuto();
+    renderSettings();
+  }
   function renderSettings() {
     if (!$("stSheet") || $("stSheet").hidden) return;
-    const on = { autoOn: !!(autoTimer && !autoByIdle), light: document.body.classList.contains("light"), themeAuto: cfg.themeAuto, secs: cfg.secs, homeIdle: cfg.homeIdle };
+    const on = { autoOn: !!(autoTimer && !autoByIdle), light: document.body.classList.contains("light"), themeAuto: cfg.themeAuto, secs: cfg.secs, homeIdle: cfg.homeIdle, idleScrollOn:cfg.idleScrollOn, idleSaverOn:cfg.idleSaverOn };
     document.querySelectorAll("#stSheet [data-sw]").forEach(b => { const k = b.getAttribute("data-sw"); b.classList.toggle("on", !!on[k]); b.setAttribute("aria-pressed", !!on[k]); });
     const ai = Math.max(0, AUTO_STEPS.indexOf(cfg.autoS)); $("stAuto").value = ai; $("stAutoV").textContent = durTxt(AUTO_STEPS[ai]);
-    const ii = Math.max(0, IDLE_STEPS.indexOf(cfg.idleS)); $("stIdle").value = ii; $("stIdleV").textContent = durTxt(IDLE_STEPS[ii]);
-    $("stIdleMode").value = cfg.idleMode;
-    $("stIdle").disabled = cfg.idleMode === "off";
-    $("stIdleRow").classList.toggle("dim", cfg.idleMode === "off");
+    renderIdleSettings();
     document.querySelectorAll("#stPages [data-pg]").forEach(b => b.classList.toggle("on", cfg.pages.indexOf(+b.getAttribute("data-pg")) >= 0));
     if (isGuest()) return;
     $("stLogins").innerHTML = LOGINS.map(l => '<div class="st-row"><i class="st-dot' + (l.ok() ? " ok" : "") + '"></i><div class="tx"><div class="t1">' + l.name +
@@ -3418,6 +3454,7 @@
       const k = sw.getAttribute("data-sw");
       if (k === "autoOn") setAutoOn(!(autoTimer && !autoByIdle));
       else if (k === "light") setTheme(document.body.classList.contains("light") ? "dark" : "light", true);
+      else if (k === "idleScrollOn" || k === "idleSaverOn") { cfg[k] = !cfg[k]; saveIdleSettings(); return; }
       else {
         cfg[k] = !cfg[k]; saveCfg();
         if (k === "themeAuto") { if (cfg.themeAuto) applyAutoTheme(); else applyTheme(readPref("theme") || "dark"); }
@@ -3432,12 +3469,16 @@
     } else if (rs && !isGuest()) askReset(rs.getAttribute("data-reset"));
   });
   $("stAuto").addEventListener("input", e => { cfg.autoS = AUTO_STEPS[+e.target.value]; saveCfg(); $("stAutoV").textContent = durTxt(cfg.autoS); restartAuto(); });
-  $("stIdleMode").addEventListener("change", e => {
-    cfg.idleMode = e.target.value; saveCfg(); lastTouch = Date.now();
-    if (autoByIdle) stopAuto();
-    renderSettings();
+  $("stIdleScroll").addEventListener("change", e => {
+    const value = +e.target.value;
+    if (IDLE_STEPS.includes(value)) { cfg.idleScrollS = value; saveIdleSettings(); }
   });
-  $("stIdle").addEventListener("input", e => { cfg.idleS = IDLE_STEPS[+e.target.value]; saveCfg(); $("stIdleV").textContent = durTxt(cfg.idleS); lastTouch = Date.now(); });
+  $("stIdleSaver").addEventListener("change", e => {
+    const value = +e.target.value;
+    if (SAVER_IDLE_STEPS.includes(value) && (!cfg.idleScrollOn || value > cfg.idleScrollS)) {
+      cfg.idleSaverS = value; saveIdleSettings();
+    } else renderIdleSettings();
+  });
 
   // Confirm before any reset
   const RESETS = {
