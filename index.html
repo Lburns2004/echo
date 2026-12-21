@@ -1,54 +1,101 @@
-
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
 <meta charset="utf-8">
 <title>Echo Dashboard</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <style>
-  :root { --bg:#101820; --text:#eef2f5; --muted:#8fa1b0; --green:#1db954; }
+  :root {
+    --bg:#0a1017; --text:#eef2f5; --muted:#8fa1b0; --green:#1db954; --accent:#5ac8fa; --accent2:#a78bfa;
+    --card:#141f2a; --card2:#1c2a37; --line:#ffffff14; --glow1:#1d4ed855; --glow2:#7c3aed40;
+    --clockA:#ffffff; --clockB:#9fd8ff; --toast:#0b1118ee; --evbg:#1c2a37; --dot:#ffffff44; --doton:#ffffffdd;
+  }
+  body.light {
+    --bg:#eef3f8; --text:#13202b; --muted:#5b6b78; --accent:#0a84ff; --accent2:#7c3aed;
+    --card:#ffffff; --card2:#e4ebf2; --line:#0f172a1a; --glow1:#60a5fa55; --glow2:#c4b5fd66;
+    --clockA:#0f172a; --clockB:#2563eb; --toast:#ffffffee; --evbg:#eef3f9; --dot:#0f172a33; --doton:#0f172acc;
+  }
+  [hidden] { display:none !important; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; }
-  html, body { margin:0; height:100%; background:var(--bg); color:var(--text);
-    font-family:"Roboto","Segoe UI",system-ui,sans-serif; overflow:hidden; }
-  button { font:inherit; color:inherit; border:0; cursor:pointer; }
+  html, body { margin:0; height:100%; color:var(--text); overflow:hidden;
+    font-family:"Roboto","Segoe UI",system-ui,sans-serif; }
+  body { background:
+      radial-gradient(circle at 12% -5%, var(--glow1), transparent 45%),
+      radial-gradient(circle at 105% 110%, var(--glow2), transparent 45%), var(--bg);
+    transition:background-color .4s, color .4s; }
+  button { font:inherit; color:inherit; border:0; cursor:pointer; background:none; }
 
   #pager { display:flex; height:100%; overflow-x:auto; overflow-y:hidden;
     scroll-snap-type:x mandatory; scrollbar-width:none; }
   #pager::-webkit-scrollbar { display:none; }
   .page { flex:0 0 100vw; height:100%; scroll-snap-align:start; scroll-snap-stop:always;
-    padding:2.2vh 2.2vw 5vh; display:flex; flex-direction:column; gap:2.2vh; }
+    padding:2.4vh 2.4vw 5vh; display:flex; flex-direction:column; gap:2.4vh; }
 
-  #dots { position:fixed; left:50%; bottom:1.4vh; transform:translateX(-50%); display:flex; gap:1.2vw; z-index:3; }
-  #dots i { width:1.1vh; height:1.1vh; border-radius:50%; background:#fff4; }
-  #dots i.on { background:#fffd; }
+  #dots { position:fixed; left:50%; bottom:1.5vh; transform:translateX(-50%); display:flex; gap:1vw; z-index:3; }
+  #dots i { width:1.1vh; height:1.1vh; border-radius:1vh; background:var(--dot); transition:width .25s, background .25s; }
+  #dots i.on { width:3.4vh; background:var(--doton); }
 
-  header { display:flex; align-items:baseline; justify-content:space-between; padding:0 1vw; }
-  #time { font-size:9vh; font-weight:300; letter-spacing:-.02em; line-height:1; }
-  #date { font-size:3.4vh; color:var(--muted); }
-  main { flex:1; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(2,1fr);
-    gap:2.2vh 1.6vw; min-height:0; }
-  .tile { border-radius:22px; display:flex; flex-direction:column; align-items:flex-start;
-    justify-content:flex-end; padding:3vh 2vw; gap:1.2vh; text-align:left; transition:transform .08s, filter .08s; }
-  .tile:active { transform:scale(.97); filter:brightness(1.2); }
-  .tile svg { width:9vh; height:9vh; fill:none; stroke:currentColor; stroke-width:1.7;
-    stroke-linecap:round; stroke-linejoin:round; margin-bottom:auto; }
-  .tile .name { font-size:4.2vh; font-weight:500; }
-  .tile .hint { font-size:2.4vh; opacity:.75; }
-  .spotify{background:#14532d} .sleep{background:#1e2a4a} .chatgpt{background:#1f3b36}
-  .youtube{background:#4a1d1d} .weather{background:#2a3f55} .settings{background:#2b2f36}
+  /* Clock */
+  header { display:flex; align-items:flex-end; justify-content:space-between; padding:0 1vw; }
+  #clock { display:flex; align-items:flex-start; line-height:.9; font-weight:200; font-size:14vh;
+    letter-spacing:-.04em; font-variant-numeric:tabular-nums; cursor:pointer; }
+  #clock .digits { background:linear-gradient(180deg, var(--clockA) 30%, var(--clockB));
+    -webkit-background-clip:text; background-clip:text; color:transparent; }
+  #clock .colon { animation:blink 2s steps(1) infinite; margin:0 .02em; }
+  #ss { font-size:3.6vh; font-weight:500; letter-spacing:.05em; color:var(--accent);
+    margin:1.6vh 0 0 1vw; font-variant-numeric:tabular-nums; }
+  @keyframes blink { 50% { opacity:.25; } }
+  #dateBox { text-align:right; padding-bottom:1.2vh; cursor:pointer; }
+  #dow { font-size:2.3vh; font-weight:700; letter-spacing:.32em; text-transform:uppercase;
+    background:linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip:text;
+    background-clip:text; color:transparent; }
+  #dmy { font-size:4.4vh; font-weight:300; margin-top:.6vh; }
+  #dateBox::after { content:""; display:block; height:3px; width:40%; margin:1vh 0 0 auto; border-radius:3px;
+    background:linear-gradient(90deg, var(--accent), var(--accent2)); }
 
+  /* Tiles */
+  main { flex:1; display:grid; grid-template-columns:1.25fr repeat(3,1fr); grid-template-rows:repeat(2,1fr);
+    gap:2vh 1.4vw; min-height:0; }
+  .tile { position:relative; overflow:hidden; border-radius:26px; color:#fff;
+    background:linear-gradient(150deg, var(--c1), var(--c2));
+    box-shadow:0 1.4vh 3.2vh -1.6vh var(--c2), inset 0 1px 0 #ffffff38;
+    display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-end;
+    padding:2.6vh 1.8vw; gap:.6vh; text-align:left; transition:transform .1s, filter .1s; }
+  .tile::before { content:""; position:absolute; inset:0; pointer-events:none;
+    background:radial-gradient(circle at 100% 0%, #ffffff40, transparent 55%); }
+  .tile::after { content:""; position:absolute; width:26vh; height:26vh; right:-9vh; bottom:-11vh;
+    border-radius:50%; border:2.4vh solid #ffffff12; pointer-events:none; }
+  .tile:active { transform:scale(.96); filter:brightness(1.15); }
+  .tile .ic { width:9.5vh; height:9.5vh; border-radius:30%; background:#ffffff26; display:grid; place-items:center;
+    margin-bottom:auto; box-shadow:inset 0 1px 0 #ffffff40; }
+  .tile svg { width:60%; height:60%; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .tile .name { font-size:3.7vh; font-weight:600; letter-spacing:-.01em; position:relative; }
+  .tile .hint { font-size:2.1vh; opacity:.8; position:relative; }
+  .tile.big { grid-row:span 2; }
+  .tile.big .ic { width:13vh; height:13vh; }
+  .tile.big .name { font-size:5vh; }
+  .spotify  { --c1:#22d465; --c2:#0a5a2b; }
+  .sleep    { --c1:#6d5dfc; --c2:#211b5c; }
+  .chatgpt  { --c1:#16b99a; --c2:#0b4d45; }
+  .youtube  { --c1:#ff4d4d; --c2:#7d1111; }
+  .netflix  { --c1:#e50914; --c2:#2a0204; }
+  .weather  { --c1:#4db2ff; --c2:#173f74; }
+  .settings { --c1:#8a96a8; --c2:#2a3039; }
+
+  /* Now playing */
   #np { flex-direction:row; align-items:center; gap:4vw; padding:4vh 4vw 6vh; }
-  #art { height:66vh; aspect-ratio:1; border-radius:20px; background:#1b2733 center/cover no-repeat; flex:0 0 auto; }
+  #art { height:66vh; aspect-ratio:1; border-radius:22px; background:var(--card2) center/cover no-repeat; flex:0 0 auto;
+    box-shadow:0 2vh 5vh -2vh #0008; }
   #info { flex:1; min-width:0; display:flex; flex-direction:column; gap:2.6vh; }
   #title { font-size:5.4vh; font-weight:600; line-height:1.15; overflow:hidden; text-overflow:ellipsis;
     display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
   #artist { font-size:3.4vh; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  #bar { height:1vh; border-radius:1vh; background:#fff2; overflow:hidden; }
+  #bar { height:1vh; border-radius:1vh; background:var(--line); overflow:hidden; }
   #bar i { display:block; height:100%; width:0; background:var(--green); }
   #times { display:flex; justify-content:space-between; font-size:2.4vh; color:var(--muted); margin-top:-1.4vh; }
   #ctrl { display:flex; align-items:center; justify-content:center; gap:4vw; }
-  .cbtn { width:13vh; height:13vh; border-radius:50%; background:#1b2733; display:grid; place-items:center; }
-  .cbtn.big { width:17vh; height:17vh; background:var(--green); color:#04210f; }
+  .cbtn { width:13vh; height:13vh; border-radius:50%; background:var(--card2); display:grid; place-items:center; }
+  .cbtn.big { width:17vh; height:17vh; background:var(--green); color:#04210f; box-shadow:0 1.4vh 3vh -1.2vh var(--green); }
   .cbtn svg { width:55%; height:55%; fill:currentColor; }
   .cbtn:active { filter:brightness(1.3); }
   #vol { display:flex; align-items:center; gap:1.6vw; font-size:3vh; color:var(--muted); }
@@ -58,35 +105,61 @@
   #setup h2 { margin:0; font-size:5vh; font-weight:600; }
   #setup p { margin:0; color:var(--muted); line-height:1.4; }
   #setup code { color:var(--text); word-break:break-all; user-select:text; }
-  #setup input { font:inherit; padding:1.6vh 1.4vw; border-radius:12px; border:1px solid #fff3; background:#1b2733; color:var(--text); user-select:text; }
+  #setup input { font:inherit; padding:1.6vh 1.4vw; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--text); user-select:text; }
   .primary { background:var(--green); color:#04210f; padding:2vh 2.4vw; border-radius:14px; font-size:3.2vh; font-weight:600; align-self:flex-start; }
 
   #blackout { position:fixed; inset:0; background:#000; display:none; z-index:10; }
   #blackout.on { display:block; }
-  #toast { position:fixed; left:50%; bottom:4vh; transform:translateX(-50%); background:#000d; padding:1.2vh 2vw;
-    border-radius:12px; font-size:2.4vh; opacity:0; transition:opacity .2s; pointer-events:none; z-index:5; max-width:80vw; }
-  #toast.on { opacity:1; }
+  #toast { position:fixed; left:50%; top:3vh; transform:translate(-50%,-2vh); background:var(--toast); color:var(--text);
+    padding:1.4vh 2.2vw; border-radius:999px; font-size:2.5vh; font-weight:500; opacity:0; transition:opacity .25s, transform .25s;
+    pointer-events:none; z-index:20; max-width:80vw; border:1px solid var(--line); box-shadow:0 1.6vh 4vh -1.6vh #0009; }
+  #toast.on { opacity:1; transform:translate(-50%,0); }
 
   /* WSP calendar */
   #calendar { gap:1.4vh; }
-  #calendar .cal-top { display:flex; align-items:flex-end; justify-content:space-between; gap:2vw; }
-  #calendar .cal-title { font-size:6vh; line-height:1; font-weight:600; }
-  #calendar .cal-subtitle { color:var(--muted); font-size:2.3vh; margin-top:.8vh; }
-  #calendar .cal-refresh { background:#263544; border-radius:12px; padding:1.4vh 1.8vw; font-size:2.4vh; }
-  #calendar .cal-status { color:var(--muted); font-size:2vh; text-align:right; }
-  #calendar .cal-list { flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column; gap:.7vh; padding-bottom:2vh; }
-  #calendar .cal-day { color:#c9d7e0; font-size:2.5vh; font-weight:700; margin:1.3vh 0 .2vh; }
-  #calendar .cal-event { display:grid; grid-template-columns:minmax(15vw,.32fr) 1fr; align-items:center; gap:1.6vw;
-    padding:1.35vh 1.5vw; background:#1b2733; border:1px solid #ffffff12; border-radius:14px; }
-  #calendar .cal-event-time { color:#b6c6d1; font-size:2.25vh; white-space:nowrap; }
-  #calendar .cal-event-title { color:var(--text); font-size:2.75vh; font-weight:600; line-height:1.15; overflow-wrap:anywhere; }
-  #calendar .cal-event-location { color:var(--muted); font-size:1.9vh; margin-top:.45vh; overflow-wrap:anywhere; }
-  #calendar .cal-empty { color:var(--muted); font-size:2.7vh; padding:2vh 0; }
-  #calendar .cal-footer { color:var(--muted); font-size:1.8vh; }
+  .cal-top { display:flex; align-items:flex-end; justify-content:space-between; gap:2vw; }
+  .cal-title { font-size:5.6vh; line-height:1; font-weight:600; letter-spacing:-.02em; }
+  .cal-subtitle { color:var(--muted); font-size:2.3vh; margin-top:.8vh; }
+  .cal-actions { display:flex; align-items:center; gap:1vw; }
+  .seg { display:flex; background:var(--card); border:1px solid var(--line); border-radius:999px; padding:.5vh; }
+  .seg button { padding:1.1vh 1.8vw; border-radius:999px; font-size:2.3vh; font-weight:600; color:var(--muted); transition:background .2s, color .2s; }
+  .seg button.on { background:linear-gradient(135deg, var(--accent), var(--accent2)); color:#fff; }
+  .pill { background:var(--card); border:1px solid var(--line); border-radius:999px; padding:1.4vh 1.8vw; font-size:2.3vh; font-weight:500; }
+  .pill:active, .seg button:active { filter:brightness(1.2); }
+  .cal-status { color:var(--muted); font-size:1.9vh; text-align:right; margin-top:.6vh; }
+  .cal-list { flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column; gap:.8vh; padding-bottom:2vh; }
+  .cal-day { color:var(--accent); font-size:2.2vh; font-weight:700; letter-spacing:.12em; text-transform:uppercase; margin:1.4vh 0 .2vh; }
+  .cal-event { position:relative; display:grid; grid-template-columns:minmax(15vw,.32fr) 1fr; align-items:center; gap:1.6vw;
+    padding:1.35vh 1.5vw 1.35vh 2vw; background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+  .cal-event::before { content:""; position:absolute; left:0; top:0; bottom:0; width:.5vw; min-width:4px;
+    background:linear-gradient(180deg, var(--accent), var(--accent2)); }
+  .cal-event-time { color:var(--muted); font-size:2.25vh; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .cal-event-title { font-size:2.75vh; font-weight:600; line-height:1.15; overflow-wrap:anywhere; }
+  .cal-event-location { color:var(--muted); font-size:1.9vh; margin-top:.45vh; overflow-wrap:anywhere; }
+  .cal-empty { color:var(--muted); font-size:2.7vh; padding:2vh 0; }
+  .cal-footer { color:var(--muted); font-size:1.8vh; }
+
+  .wk-nav { display:flex; align-items:center; gap:1vw; }
+  .wk-nav .label { font-size:2.6vh; font-weight:600; min-width:22vw; text-align:center; }
+  .wk-nav .arrow { width:6vh; height:6vh; border-radius:50%; background:var(--card); border:1px solid var(--line); font-size:3vh; line-height:1; }
+  .cal-week { flex:1; min-height:0; display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); gap:.8vw; padding-bottom:1vh; }
+  .wk-col { background:var(--card); border:1px solid var(--line); border-radius:16px; display:flex; flex-direction:column; min-height:0; overflow:hidden; }
+  .wk-col.today { border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); }
+  .wk-head { padding:1vh .4vw .8vh; text-align:center; border-bottom:1px solid var(--line); }
+  .wk-dow { font-size:1.7vh; font-weight:700; letter-spacing:.18em; color:var(--muted); text-transform:uppercase; }
+  .wk-num { display:inline-grid; place-items:center; width:5vh; height:5vh; margin-top:.4vh; border-radius:50%; font-size:2.8vh; font-weight:600; }
+  .wk-col.today .wk-num { background:linear-gradient(135deg, var(--accent), var(--accent2)); color:#fff; }
+  .wk-body { flex:1; min-height:0; overflow-y:auto; padding:.7vh .45vw; display:flex; flex-direction:column; gap:.6vh; }
+  .wk-ev { background:var(--evbg); border-left:3px solid var(--accent); border-radius:8px; padding:.6vh .5vw; }
+  .wk-ev.allday { border-left-color:var(--accent2); }
+  .wk-ev-time { font-size:1.55vh; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .wk-ev-title { font-size:1.85vh; font-weight:600; line-height:1.2; overflow:hidden; overflow-wrap:anywhere;
+    display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; }
+  .wk-none { color:var(--muted); font-size:2vh; text-align:center; margin-top:1vh; opacity:.6; }
   @media (max-width:700px) {
-    #calendar .cal-top { align-items:flex-start; }
-    #calendar .cal-event { grid-template-columns:1fr; gap:.5vh; }
-    #calendar .cal-status { text-align:left; }
+    .cal-top { align-items:flex-start; flex-direction:column; }
+    .cal-event { grid-template-columns:1fr; gap:.5vh; }
+    .cal-status { text-align:left; }
   }
 </style>
 </head>
@@ -94,25 +167,31 @@
 
 <div id="pager">
   <section class="page" id="home">
-    <header><div id="time">--:--</div><div id="date"></div></header>
+    <header>
+      <div id="clock"><span class="digits" id="hh">--</span><span class="digits colon">:</span><span class="digits" id="mm">--</span><span id="ss">--</span></div>
+      <div id="dateBox"><div id="dow"></div><div id="dmy"></div></div>
+    </header>
     <main>
-      <button class="tile spotify" onclick="openApp('com.spotify.music','Spotify',null,'com.spotify.music/.MainActivity')">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7 9.5c3.5-1 7-.7 10 1"/><path d="M7.5 12.5c3-.8 6-.5 8.5 1"/><path d="M8 15.3c2.4-.6 4.6-.4 6.6.7"/></svg>
+      <button class="tile spotify big" onclick="openApp('com.spotify.music','Spotify',null,'com.spotify.music/.MainActivity')">
+        <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7 9.5c3.5-1 7-.7 10 1"/><path d="M7.5 12.5c3-.8 6-.5 8.5 1"/><path d="M8 15.3c2.4-.6 4.6-.4 6.6.7"/></svg></span>
         <span class="name">Spotify</span><span class="hint">Swipe left for controls</span></button>
-      <button class="tile sleep" onclick="sleepScreen()">
-        <svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
-        <span class="name">Sleep</span><span class="hint">Touch to wake</span></button>
-      <button class="tile chatgpt" onclick="openApp('com.openai.chatgpt','ChatGPT','https://chatgpt.com')">
-        <svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>
-        <span class="name">ChatGPT</span><span class="hint">Ask anything</span></button>
+      <button class="tile netflix" onclick="openApp('com.netflix.mediaclient','Netflix','https://www.netflix.com')">
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="M7.5 4v16M16.5 4v16M7.5 4l9 16"/></svg></span>
+        <span class="name">Netflix</span><span class="hint">Films &amp; TV</span></button>
       <button class="tile youtube" onclick="openApp('com.google.android.youtube','YouTube','https://m.youtube.com')">
-        <svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z"/></svg>
+        <span class="ic"><svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z"/></svg></span>
         <span class="name">YouTube</span><span class="hint">Videos</span></button>
+      <button class="tile chatgpt" onclick="openApp('com.openai.chatgpt','ChatGPT','https://chatgpt.com')">
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></span>
+        <span class="name">ChatGPT</span><span class="hint">Ask anything</span></button>
       <button class="tile weather" onclick="location.href='https://wttr.in/London'">
-        <svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 8.5a4.8 4.8 0 0 1 0 9.5z"/></svg>
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 8.5a4.8 4.8 0 0 1 0 9.5z"/></svg></span>
         <span class="name">Weather</span><span class="hint">London</span></button>
+      <button class="tile sleep" onclick="sleepScreen()">
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></span>
+        <span class="name">Sleep</span><span class="hint">Touch to wake</span></button>
       <button class="tile settings" onclick="openApp('com.android.settings','Settings',null,'com.android.settings/.Settings')">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l2.1 2.1"/></svg>
+        <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l2.1 2.1"/></svg></span>
         <span class="name">Settings</span><span class="hint">Wi-Fi, display</span></button>
     </main>
   </section>
@@ -145,13 +224,25 @@
         <div class="cal-subtitle" id="calendarRange">Upcoming 30 days</div>
       </div>
       <div>
-        <button class="cal-refresh" id="calendarRefresh" type="button">Refresh</button>
+        <div class="cal-actions">
+          <div class="wk-nav" id="weekNav" hidden>
+            <button class="arrow" id="wkPrev" type="button" aria-label="Previous week">&#8249;</button>
+            <button class="pill" id="wkToday" type="button">This week</button>
+            <button class="arrow" id="wkNext" type="button" aria-label="Next week">&#8250;</button>
+          </div>
+          <div class="seg" role="tablist">
+            <button type="button" data-view="list" id="segList">List</button>
+            <button type="button" data-view="week" id="segWeek">Week</button>
+          </div>
+          <button class="pill" id="calendarRefresh" type="button">Refresh</button>
+        </div>
         <div class="cal-status" id="calendarStatus">Loading calendar…</div>
       </div>
     </div>
     <div class="cal-list" id="calendarEvents" aria-live="polite">
       <div class="cal-empty">Loading your WSP events…</div>
     </div>
+    <div class="cal-week" id="calendarWeek" hidden></div>
     <div class="cal-footer">Read-only copy · refreshed automatically</div>
   </section>
 </div>
@@ -192,21 +283,70 @@
   }
   function wake() { $("blackout").classList.remove("on"); }
 
+  /* Clock */
+  const pad = n => String(n).padStart(2, "0");
   function tick() {
     const d = new Date();
-    $("time").textContent = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-    $("date").textContent = d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+    $("hh").textContent = pad(d.getHours());
+    $("mm").textContent = pad(d.getMinutes());
+    $("ss").textContent = pad(d.getSeconds());
+    $("dow").textContent = d.toLocaleDateString("en-GB", { weekday: "long" });
+    $("dmy").textContent = d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
   }
   tick();
-  setInterval(tick, 10000);
+  setInterval(tick, 1000);
 
+  /* Triple-tap helper */
+  function onTripleTap(el, fn) {
+    let count = 0, timer;
+    el.addEventListener("click", () => {
+      count++;
+      clearTimeout(timer);
+      if (count >= 3) { count = 0; fn(); return; }
+      timer = setTimeout(() => { count = 0; }, 700);
+    });
+  }
+
+  /* Pager */
   const pager = $("pager");
+  const pageCount = () => pager.children.length;
+  const pageIndex = () => Math.round(pager.scrollLeft / innerWidth);
   pager.addEventListener("scroll", () => {
-    const i = Math.round(pager.scrollLeft / innerWidth);
+    const i = pageIndex();
     [...$("dots").children].forEach((d, n) => d.classList.toggle("on", n === i));
     if (i === 2) loadWspCalendar();
   });
 
+  /* Auto-scroll (triple-tap the time) */
+  let autoTimer = null;
+  function autoStep() {
+    if (document.hidden || $("blackout").classList.contains("on")) return;
+    const next = (pageIndex() + 1) % pageCount();
+    pager.scrollTo({ left: next * innerWidth, behavior: "smooth" });
+  }
+  function toggleAutoScroll() {
+    if (autoTimer) {
+      clearInterval(autoTimer);
+      autoTimer = null;
+      toast("Auto-scroll off");
+    } else {
+      autoTimer = setInterval(autoStep, 10000);
+      toast("Auto-scroll on · every 10 seconds");
+    }
+  }
+  onTripleTap($("clock"), toggleAutoScroll);
+
+  /* Dark / light mode (triple-tap the date) */
+  function applyTheme(mode) { document.body.classList.toggle("light", mode === "light"); }
+  applyTheme(LS("theme") || "dark");
+  onTripleTap($("dateBox"), () => {
+    const mode = document.body.classList.contains("light") ? "dark" : "light";
+    SS("theme", mode);
+    applyTheme(mode);
+    toast(mode === "light" ? "Light mode on" : "Dark mode on");
+  });
+
+  /* Spotify */
   const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)))
     .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 
@@ -364,11 +504,16 @@
 
   /* WSP calendar */
   const calendarEventsEl = $("calendarEvents");
+  const calendarWeekEl = $("calendarWeek");
   const calendarStatusEl = $("calendarStatus");
   const calendarRangeEl = $("calendarRange");
   const calendarRefreshButton = $("calendarRefresh");
   let calendarLastLoaded = 0;
   let calendarLoading = false;
+  let calendarData = [];
+  let calendarMessage = "Loading your WSP events…";
+  let calView = LS("calView") === "week" ? "week" : "list";
+  let weekOffset = 0;
 
   function parseCalendarDate(value, allDay) {
     if (allDay && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
@@ -379,44 +524,44 @@
   }
 
   function calendarDayLabel(date) {
-    return date.toLocaleDateString("en-GB", {
-      weekday: "long", day: "numeric", month: "long"
-    });
+    return date.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
   }
 
+  const hm = d => d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
   function calendarTimeLabel(start, end, allDay) {
     if (allDay) return "All day";
-    const opts = { hour: "2-digit", minute: "2-digit", hour12: false };
-    return `${start.toLocaleTimeString("en-GB", opts)} – ${end.toLocaleTimeString("en-GB", opts)}`;
+    return `${hm(start)} – ${hm(end)}`;
   }
 
   function showCalendarMessage(message) {
-    calendarEventsEl.replaceChildren();
-    const el = document.createElement("div");
-    el.className = "cal-empty";
-    el.textContent = message;
-    calendarEventsEl.appendChild(el);
+    calendarMessage = message;
+    renderCalendar();
   }
 
   function renderWspEvents(payload) {
     const events = Array.isArray(payload.events) ? payload.events : [];
-    const valid = events.map(event => {
+    calendarData = events.map(event => {
       const start = parseCalendarDate(event.start, !!event.allDay);
       const end = parseCalendarDate(event.end || event.start, !!event.allDay);
       return { ...event, startDate: start, endDate: end };
     }).filter(event => !Number.isNaN(event.startDate.getTime()))
       .sort((a, b) => a.startDate - b.startDate);
+    calendarMessage = calendarData.length ? null : "No WSP events found in the next 30 days.";
+    renderCalendar();
+  }
 
+  function renderList() {
     calendarEventsEl.replaceChildren();
-    calendarRangeEl.textContent = `Next 30 days · ${valid.length} event${valid.length === 1 ? "" : "s"}`;
-
-    if (!valid.length) {
-      showCalendarMessage("No WSP events found in the next 30 days.");
+    calendarRangeEl.textContent = `Next 30 days · ${calendarData.length} event${calendarData.length === 1 ? "" : "s"}`;
+    if (calendarMessage) {
+      const el = document.createElement("div");
+      el.className = "cal-empty";
+      el.textContent = calendarMessage;
+      calendarEventsEl.appendChild(el);
       return;
     }
-
     let currentDay = "";
-    for (const event of valid) {
+    for (const event of calendarData) {
       const dayKey = `${event.startDate.getFullYear()}-${event.startDate.getMonth()}-${event.startDate.getDate()}`;
       if (dayKey !== currentDay) {
         currentDay = dayKey;
@@ -425,7 +570,6 @@
         heading.textContent = calendarDayLabel(event.startDate);
         calendarEventsEl.appendChild(heading);
       }
-
       const card = document.createElement("article");
       card.className = "cal-event";
       const time = document.createElement("div");
@@ -437,15 +581,104 @@
       title.textContent = event.title || "(No title)";
       details.appendChild(title);
       if (event.location) {
-        const location = document.createElement("div");
-        location.className = "cal-event-location";
-        location.textContent = event.location;
-        details.appendChild(location);
+        const loc = document.createElement("div");
+        loc.className = "cal-event-location";
+        loc.textContent = event.location;
+        details.appendChild(loc);
       }
       card.append(time, details);
       calendarEventsEl.appendChild(card);
     }
   }
+
+  function startOfWeek(d) {
+    const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
+    return x;
+  }
+
+  function eventsOnDay(dayStart) {
+    const dayEnd = new Date(dayStart);
+    dayEnd.setDate(dayEnd.getDate() + 1);
+    return calendarData.filter(e => {
+      const end = e.endDate > e.startDate ? e.endDate : new Date(e.startDate.getTime() + 1);
+      return e.startDate < dayEnd && end > dayStart;
+    });
+  }
+
+  function renderWeek() {
+    calendarWeekEl.replaceChildren();
+    const start = startOfWeek(new Date());
+    start.setDate(start.getDate() + weekOffset * 7);
+    const end = new Date(start);
+    end.setDate(end.getDate() + 6);
+    const short = d => d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+    let count = 0;
+    const todayKey = new Date().toDateString();
+
+    for (let i = 0; i < 7; i++) {
+      const day = new Date(start);
+      day.setDate(start.getDate() + i);
+      const col = document.createElement("div");
+      col.className = "wk-col" + (day.toDateString() === todayKey ? " today" : "");
+      const head = document.createElement("div");
+      head.className = "wk-head";
+      const dow = document.createElement("div");
+      dow.className = "wk-dow";
+      dow.textContent = day.toLocaleDateString("en-GB", { weekday: "short" });
+      const num = document.createElement("div");
+      num.className = "wk-num";
+      num.textContent = day.getDate();
+      head.append(dow, num);
+      const body = document.createElement("div");
+      body.className = "wk-body";
+      const list = eventsOnDay(day);
+      count += list.length;
+      if (!list.length) {
+        const none = document.createElement("div");
+        none.className = "wk-none";
+        none.textContent = "–";
+        body.appendChild(none);
+      }
+      for (const e of list) {
+        const ev = document.createElement("div");
+        ev.className = "wk-ev" + (e.allDay ? " allday" : "");
+        const t = document.createElement("div");
+        t.className = "wk-ev-time";
+        t.textContent = e.allDay ? "All day" : hm(e.startDate);
+        const ti = document.createElement("div");
+        ti.className = "wk-ev-title";
+        ti.textContent = e.title || "(No title)";
+        ev.append(t, ti);
+        body.appendChild(ev);
+      }
+      col.append(head, body);
+      calendarWeekEl.appendChild(col);
+    }
+    calendarRangeEl.textContent = `${short(start)} – ${short(end)} · ${count} event${count === 1 ? "" : "s"}`;
+  }
+
+  function renderCalendar() {
+    const week = calView === "week";
+    $("segList").classList.toggle("on", !week);
+    $("segWeek").classList.toggle("on", week);
+    $("weekNav").hidden = !week;
+    calendarEventsEl.hidden = week;
+    calendarWeekEl.hidden = !week;
+    week ? renderWeek() : renderList();
+  }
+
+  function setCalView(v) {
+    calView = v;
+    SS("calView", v);
+    weekOffset = 0;
+    renderCalendar();
+  }
+  $("segList").addEventListener("click", () => setCalView("list"));
+  $("segWeek").addEventListener("click", () => setCalView("week"));
+  $("wkPrev").addEventListener("click", () => { weekOffset--; renderCalendar(); });
+  $("wkNext").addEventListener("click", () => { weekOffset++; renderCalendar(); });
+  $("wkToday").addEventListener("click", () => { weekOffset = 0; renderCalendar(); });
 
   async function loadWspCalendar(force = false) {
     if (calendarLoading) return;
@@ -461,7 +694,7 @@
       renderWspEvents(payload);
       const updated = payload.updatedAt ? new Date(payload.updatedAt) : null;
       calendarStatusEl.textContent = updated && !Number.isNaN(updated.getTime())
-        ? `Updated ${updated.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`
+        ? `Updated ${hm(updated)}`
         : "Waiting for first calendar sync";
       calendarLastLoaded = Date.now();
     } catch (error) {
@@ -474,14 +707,13 @@
   }
 
   calendarRefreshButton.addEventListener("click", () => loadWspCalendar(true));
+  renderCalendar();
   loadWspCalendar(true);
   setInterval(() => {
-    const pageIndex = Math.round(pager.scrollLeft / innerWidth);
-    if (!document.hidden && pageIndex === 2) loadWspCalendar();
+    if (!document.hidden && pageIndex() === 2) loadWspCalendar();
   }, 60 * 1000);
   document.addEventListener("visibilitychange", () => {
-    const pageIndex = Math.round(pager.scrollLeft / innerWidth);
-    if (!document.hidden && pageIndex === 2) loadWspCalendar(true);
+    if (!document.hidden && pageIndex() === 2) loadWspCalendar(true);
   });
 
   (async () => {
