@@ -515,7 +515,6 @@
             <svg id="icPause" viewBox="0 0 24 24" style="display:none"><path d="M6 4.5h4.2v15H6zM13.8 4.5H18v15h-4.2z"/></svg></button>
           <button class="cbtn" onclick="act('next')" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M15.5 5H18v14h-2.5zM4 5v14l10.5-7z"/></svg></button>
         </div>
-        <div id="vol"><span>Vol</span><input id="volume" type="range" min="0" max="100" value="50"><span id="volv">50</span></div>
       </div>
     </div>
   </section>
@@ -1306,12 +1305,6 @@
     if (it.id && it.id !== trackId) { trackId = it.id; loadFeatures(trackId); }
     base = { ms: d.progress_ms || 0, at: Date.now(), playing, dur: it.duration_ms };
     $("dur").textContent = fmt(it.duration_ms);
-    const v = d.device && d.device.volume_percent;
-    $("volume").disabled = !!(d.device && d.device.supports_volume === false);
-    if (v != null && Date.now() > volHold) {
-      $("volume").value = v;
-      $("volv").textContent = v;
-    }
   }
   setInterval(() => {
     const ms = curMs();
@@ -1341,15 +1334,6 @@
       poll();
     }
   }
-  let vt;
-  $("volume").addEventListener("input", e => {
-    $("volv").textContent = e.target.value;
-    volHold = Date.now() + 2500;
-    clearTimeout(vt);
-    vt = setTimeout(() =>
-      api("PUT", "/me/player/volume?volume_percent=" + e.target.value)
-        .catch(x => toast(x.message)), 250);
-  });
   setInterval(poll, 3000);
 
   /* Visualiser (triple-tap the space above the player) */
