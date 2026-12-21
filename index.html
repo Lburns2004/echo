@@ -128,6 +128,7 @@
   .pill:active, .seg button:active { filter:brightness(1.2); }
   .cal-status { color:var(--muted); font-size:1.9vh; text-align:right; margin-top:.6vh; }
   .cal-list { flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column; gap:.8vh; padding-bottom:2vh; }
+  .cal-list > *, .wk-body > * { flex-shrink:0; }
   .cal-day { color:var(--accent); font-size:2.2vh; font-weight:700; letter-spacing:.12em; text-transform:uppercase; margin:1.4vh 0 .2vh; }
   .cal-event { position:relative; display:grid; grid-template-columns:minmax(15vw,.32fr) 1fr; align-items:center; gap:1.6vw;
     padding:1.35vh 1.5vw 1.35vh 2vw; background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
@@ -175,7 +176,7 @@
       <button class="tile spotify big" onclick="openApp('com.spotify.music','Spotify',null,'com.spotify.music/.MainActivity')">
         <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7 9.5c3.5-1 7-.7 10 1"/><path d="M7.5 12.5c3-.8 6-.5 8.5 1"/><path d="M8 15.3c2.4-.6 4.6-.4 6.6.7"/></svg></span>
         <span class="name">Spotify</span><span class="hint">Swipe left for controls</span></button>
-      <button class="tile netflix" onclick="openApp('com.netflix.mediaclient','Netflix','https://www.netflix.com')">
+      <button class="tile netflix" onclick="openNetflix()">
         <span class="ic"><svg viewBox="0 0 24 24"><path d="M7.5 4v16M16.5 4v16M7.5 4l9 16"/></svg></span>
         <span class="name">Netflix</span><span class="hint">Films &amp; TV</span></button>
       <button class="tile youtube" onclick="openApp('com.google.android.youtube','YouTube','https://m.youtube.com')">
@@ -275,6 +276,22 @@
     setTimeout(() => {
       if (!document.hidden) web ? (location.href = web) : toast(label + " couldn't open");
     }, 1200);
+  }
+
+  function openNetflix() {
+    const pkg = "com.netflix.mediaclient";
+    const tries = [
+      "intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;component=" + pkg + "/.ui.launch.UIWebViewActivity;end",
+      "intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=" + pkg + ";end",
+      "intent://www.netflix.com/browse#Intent;scheme=https;package=" + pkg + ";end"
+    ];
+    let i = 0;
+    const next = () => {
+      if (document.hidden) return;
+      if (i < tries.length) { window.location.href = tries[i++]; setTimeout(next, 900); }
+      else toast("Netflix app not found on this Echo");
+    };
+    next();
   }
 
   function sleepScreen() {
