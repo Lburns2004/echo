@@ -98,12 +98,24 @@
   .qbtn svg { position:relative; width:58%; height:58%; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round;
     filter:drop-shadow(0 .4vh .8vh #0004); }
   .qbtn.gear { --c1:#94a3b8; --c2:#334155; }
-  .qclock { position:absolute; right:0; top:0; height:13vh; flex:0 0 auto; display:flex; align-items:center; gap:1vw; padding:0 1.6vw; border-radius:4vh; background:var(--card);
-    border:1px solid var(--accent); box-shadow:0 0 2.4vh -0.6vh var(--accent); min-width:16vw; text-align:left; }
-  .qclock svg { width:7vh; height:7vh; flex:0 0 auto; }
-  .qclock .ql { font-size:1.7vh; color:var(--muted); font-weight:700; letter-spacing:.14em; text-transform:uppercase; }
-  .qclock .qt { font-size:3.8vh; font-weight:300; font-variant-numeric:tabular-nums; line-height:1; }
-
+  /* Floating timer: outside the swipe carousel, underneath alerts and blackout. */
+  #qFloat { position:fixed; z-index:34; right:12px; bottom:12px; display:flex; align-items:stretch;
+    max-width:calc(100vw - 16px); background:var(--card); color:var(--text); border:1px solid var(--q-accent,var(--accent));
+    border-radius:18px; box-shadow:0 8px 24px #0006; overflow:hidden; }
+  #qFloat .qclock { display:flex; align-items:center; gap:9px; padding:7px 10px; min-height:54px;
+    text-align:left; touch-action:none; cursor:grab; }
+  #qFloat .qclock:active { cursor:grabbing; }
+  #qFloat .qclock svg { width:28px; height:28px; flex:none; pointer-events:none; }
+  #qFloat .q-read { display:grid; gap:2px; min-width:9ch; pointer-events:none; }
+  #qFloat .ql { font-size:11px; color:var(--muted); font-weight:700; white-space:nowrap; }
+  #qFloat .qt { font-size:23px; font-weight:650; font-variant-numeric:tabular-nums; line-height:1; }
+  #qWall { font-size:11px; color:var(--muted); white-space:nowrap; }
+  #qDock, #qRestore { min-width:44px; min-height:44px; font-size:24px; line-height:1; }
+  #qDock { border-left:1px solid var(--line); }
+  #qFloat[data-edge="left"] { border-radius:0 15px 15px 0; }
+  #qFloat[data-edge="right"] { border-radius:15px 0 0 15px; }
+  #qFloat button:focus-visible { outline:2px solid var(--accent); outline-offset:-4px; }
+  #qFloat[data-urgent] .qt { color:var(--text); text-decoration:underline; text-decoration-color:var(--q-accent); text-underline-offset:3px; }
   /* Tiles (apps page) */
   .apps-top { display:flex; align-items:baseline; justify-content:space-between; padding:0 1vw; }
   .apps-title { font-size:5.4vh; font-weight:600; letter-spacing:-.02em; }
@@ -624,6 +636,47 @@
   body.guest #neCard, body.guest #stTile, body.guest .qbtn.gear { display:none !important; }
   body.guest .ov-right > .nw-card { flex:1; }
   body.guest #spHint { font-size:0; } body.guest #spHint::after { content:"Opens Spotify Web"; font-size:2.2vh; }
+
+  #tmSheet .seg button { white-space:nowrap; }
+  #tmSheet.m-stopwatch { --t1:#49bba7; --t2:#537ee0; }
+  #tmSheet.m-stopwatch .tm-time { font-size:clamp(23px,7vh,64px); }
+  #tmSheet .tm-body > div:nth-child(2) { min-width:0; max-height:100%; overflow:auto; }
+  .al-form { display:flex; align-items:flex-end; gap:8px; flex-wrap:wrap; }
+  .al-form label { display:grid; gap:4px; color:var(--muted); font-size:clamp(12px,2.2vh,16px); }
+  .al-form input,.al-form select,.st-idle-mode { background:var(--card2); color:var(--text); border:1px solid var(--line); border-radius:12px; min-height:42px; padding:6px 10px; font:inherit; }
+  .al-form input { color-scheme:dark; } body.light .al-form input { color-scheme:light; }
+  .clock-list { display:grid; gap:6px; max-height:35vh; margin:0; padding:0; overflow:auto; list-style:none; touch-action:pan-y; }
+  .clock-list:empty { display:none; }
+  .clock-list li { display:flex; align-items:center; gap:7px; padding:7px 9px; background:var(--card); border:1px solid var(--line); border-radius:12px; font-size:clamp(12px,2.3vh,18px); }
+  .clock-list li > span:first-child { flex:1; } .clock-list small { color:var(--muted); display:block; }
+  .clock-list button { padding:7px; min-height:38px; background:var(--card2); border:1px solid var(--line); border-radius:9px; }
+  .clock-list button[aria-pressed=true] { border-color:var(--t1); }
+  .tm-btn:disabled { opacity:.45; }
+  @media (max-width:640px) { #tmSheet .seg button { padding-inline:8px; font-size:clamp(11px,3vw,16px); } #tmSheet .tm-body { grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); } }
+  .tile.screensaver { background:radial-gradient(ellipse at 12% 15%,#2b8e9060,transparent 60%),linear-gradient(145deg,#1c354f,#272346); color:#fff; }
+  .tile.screensaver .hint { color:#e3efffcc; }
+  body.saver-open #qFloat { visibility:hidden; }
+  #svOverlay { position:fixed; inset:0; z-index:33; overflow:hidden; isolation:isolate; touch-action:none; color:#eef5ff;
+    --sb:#07101e; --sa:#477cff; --sc:#47f2bb; --sd:#795dec; --se:#1ca8c2; background:var(--sb); }
+  #svOverlay[data-scene="1"] { --sb:#170d24; --sa:#ee715a; --sc:#fcb47a; --sd:#9e55e6; --se:#dc5688; }
+  #svOverlay[data-scene="2"] { --sb:#050d18; --sa:#2e96ee; --sc:#27bcce; --sd:#4370de; --se:#7cf4d6; }
+  .sv-art { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+  .sv-art i { position:absolute; width:88vmax; height:68vmax; border-radius:50%; opacity:.74; background:radial-gradient(ellipse,var(--sa),transparent 69%); animation:sv-drift 24s ease-in-out infinite alternate; }
+  .sv-art i:nth-child(1) { left:-29vmax; top:-29vmax; }
+  .sv-art i:nth-child(2) { right:-26vmax; top:-17vmax; background:radial-gradient(ellipse,var(--sc),transparent 69%); animation-duration:31s; animation-delay:-13s; }
+  .sv-art i:nth-child(3) { left:-9vmax; bottom:-42vmax; background:radial-gradient(ellipse,var(--sd),transparent 68%); animation-duration:29s; animation-delay:-19s; }
+  .sv-art i:nth-child(4) { right:-14vmax; bottom:-39vmax; background:radial-gradient(ellipse,var(--se),transparent 70%); animation-duration:36s; animation-delay:-24s; }
+  #svOverlay[data-scene="1"] .sv-art i { width:92vmax; height:50vmax; }
+  #svOverlay[data-scene="2"] .sv-art i { width:74vmax; height:74vmax; }
+  .sv-art::after { content:""; position:absolute; inset:0; background:radial-gradient(ellipse at 50% 50%,#0408177d,transparent 71%); }
+  @keyframes sv-drift { from { transform:translate3d(-5vw,-3vh,0) rotate(-14deg) scale(.87); } to { transform:translate3d(18vw,11vh,0) rotate(20deg) scale(1.22); } }
+  #svExit { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:center; width:100%; gap:6px; color:inherit; background:transparent; text-shadow:0 2px 20px #030616; touch-action:none; }
+  #svTime { font-size:clamp(64px,16vmin,160px); font-weight:200; letter-spacing:-.06em; line-height:1; font-variant-numeric:tabular-nums; }
+  #svDate,#svClock { font-size:clamp(14px,3.2vmin,25px); } #svClock { margin-top:8px; padding:7px 13px; border-radius:999px; background:#0a12209e; font-variant-numeric:tabular-nums; }
+  .sv-hint { position:absolute; left:16px; bottom:22px; color:#e5f2ffdf; font-size:clamp(12px,2.1vmin,16px); }
+  #svNext { position:absolute; right:16px; bottom:12px; min-height:44px; padding:8px 14px; border:1px solid #ffffff55; border-radius:999px; background:#0a11269c; color:#fff; font-size:clamp(13px,2.5vmin,18px); }
+  #svOverlay :focus-visible { outline:2px solid #fff; outline-offset:-4px; }
+  @media (prefers-reduced-motion:reduce) { .sv-art i { animation:none; } }
 </style>
 </head>
 <body>
@@ -675,10 +728,6 @@
       <button class="qbtn sleep" type="button" aria-label="Sleep" onclick="sleepScreen()"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
       <button class="qbtn gear setts" type="button" aria-label="Settings" onclick="openDashSettings()"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
       <button class="qbtn power" type="button" aria-label="Power off" onclick="powerOff()"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.8 6.3a7.5 7.5 0 1 0 10.4 0"/></svg></button>
-      <button class="qclock" id="qClock" type="button" hidden>
-        <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--line)" stroke-width="9"/><circle id="qArc" cx="50" cy="50" r="42" fill="none" stroke="var(--accent)" stroke-width="9" stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="263.9" transform="rotate(-90 50 50)"/></svg>
-        <div><div class="ql" id="qLabel">Focus</div><div class="qt" id="qTime">25:00</div></div>
-      </button>
     </div>
   </section>
 
@@ -703,7 +752,7 @@
         <span class="name">Claude</span><span class="hint">Think it through</span></button>
       <button class="tile timer" id="tmTile" type="button">
         <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M9.5 3h5M12 3v3"/></svg></span>
-        <span class="name">Timer</span><span class="hint" id="tmHint">Pomodoro · Timer · Alarm</span></button>
+        <span class="name">Clock</span><span class="hint" id="tmHint">Timer · Stopwatch · Alarms</span></button>
       <button class="tile trains" id="trTile" type="button">
         <span class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="13.5" rx="3.5"/><path d="M5 10h14M9 20l-2 2M15 20l2 2M8.5 16.5 7 19.5M15.5 16.5l1.5 3"/><circle cx="8.8" cy="13.2" r=".9"/><circle cx="15.2" cy="13.2" r=".9"/></svg></span>
         <span class="name">Trains</span><span class="hint" id="trHint">Live departures</span></button>
@@ -719,10 +768,7 @@
       <button class="tile power" id="pwTile" type="button">
         <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.8 6.3a7.5 7.5 0 1 0 10.4 0"/></svg></span>
         <span class="name">Power</span><span class="hint" id="pwHint">Hold for sleep timer</span></button>
-      <button class="tile newsc news-tile" id="ntTile" type="button">
-        <div class="nt-img" id="ntImg"></div><div class="nt-shade"></div>
-        <div class="nt-body" id="ntBody"><span class="chip">BBC NEWS</span><div class="nt-title">Loading headlines…</div></div>
-      </button>
+      <button class="tile screensaver" id="svTile" type="button"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M9 21h6M6 14c3-5 5 1 8-3 1-1 2-2 4-2"/></svg></span><span class="name">Screensaver</span><span class="hint">Full-screen ambient scenes</span></button>
     </main>
   </section>
 
@@ -793,6 +839,14 @@
 </div>
 
 <div id="dots"></div>
+<div id="qFloat" role="group" aria-label="Floating timer" hidden>
+      <button class="qclock" id="qClock" type="button" aria-controls="tmSheet" title="Tap for timer controls; drag to move or flick to an edge">
+        <svg aria-hidden="true" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--line)" stroke-width="9"/><circle id="qArc" cx="50" cy="50" r="42" fill="none" stroke="var(--accent)" stroke-width="9" stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="263.9" transform="rotate(-90 50 50)"/></svg>
+        <span class="q-read"><span class="ql" id="qLabel">Focus</span><span class="qt" id="qTime">25:00</span><span id="qWall"></span></span>
+      </button>
+  <button id="qDock" type="button" aria-label="Tuck timer to the nearest edge" title="Tuck timer">&#8250;</button>
+  <button id="qRestore" type="button" aria-label="Restore timer" title="Restore timer" hidden>&#8249;</button>
+</div>
 
 <!-- Weather forecast -->
 <div id="wxSheet" class="sheet wx-cloud" hidden>
@@ -818,7 +872,8 @@
     <div class="seg">
       <button type="button" data-mode="pomo">Pomodoro</button>
       <button type="button" data-mode="timer">Timer</button>
-      <button type="button" data-mode="alarm">Alarm</button>
+      <button type="button" data-mode="stopwatch">Stopwatch</button>
+      <button type="button" data-mode="alarm">Alarms</button>
     </div>
     <button class="sheet-x" id="tmClose" type="button" aria-label="Close timers">&times;</button>
   </div>
@@ -844,14 +899,14 @@
         <div class="tm-row"><button class="tm-btn" type="button" data-adj="-1">−1 min</button><button class="tm-btn" type="button" data-adj="1">+1 min</button></div>
         <div class="tm-row"><button class="tm-btn main" id="tGo" type="button">Start</button><button class="tm-btn" id="tReset" type="button">Reset</button></div>
       </div>
+      <div class="tm-panel" id="pnStopwatch" hidden>
+        <div class="tm-row"><button class="tm-btn main" id="swGo" type="button">Start</button><button class="tm-btn" id="swLap" type="button" disabled>Lap</button><button class="tm-btn" id="swReset" type="button" disabled>Reset</button></div>
+        <ol id="swLaps" class="clock-list" aria-label="Stopwatch laps"></ol>
+      </div>
       <div class="tm-panel" id="pnAlarm" hidden>
-        <div class="al-set">
-          <div class="al-col"><button type="button" data-al="h,1">▲</button><b id="alH">07</b><button type="button" data-al="h,-1">▼</button></div>
-          <b class="al-colon">:</b>
-          <div class="al-col"><button type="button" data-al="m,5">▲</button><b id="alM">00</b><button type="button" data-al="m,-5">▼</button></div>
-        </div>
-        <div class="al-status" id="alStatus">Off</div>
-        <div class="tm-row"><button class="tm-btn main" id="alGo" type="button">Set alarm</button></div>
+        <form id="alForm" class="al-form"><label>Time <input type="time" id="alInput" value="07:00" required></label><label>Repeat <select id="alRepeat"><option value="once">Once</option><option value="daily">Daily</option></select></label><button class="tm-btn main" type="submit">Add alarm</button></form>
+        <ul id="alList" class="clock-list" aria-label="Saved alarms"></ul>
+        <div class="al-status">Keep Echo open. Device sleep may prevent alarm sounds.</div>
       </div>
     </div>
   </div>
@@ -968,9 +1023,9 @@
           <input type="range" id="stAuto" min="0" max="13" step="1"></div>
         <div class="st-row col"><div class="top"><div class="tx"><div class="t1">Pages to show</div></div></div>
           <div class="st-chips" id="stPages"><button type="button" data-pg="0">Overview</button><button type="button" data-pg="1">Apps</button><button type="button" data-pg="2">Player</button><button type="button" data-pg="3">Calendar</button></div></div>
-        <div class="st-row"><div class="tx"><div class="t1">Start when idle</div><div class="t2">Turns auto-scroll on when nobody touches the screen · stops when you do</div></div><button class="sw" type="button" data-sw="idleOn" aria-label="Start when idle"></button></div>
+        <div class="st-row"><div class="tx"><label class="t1" for="stIdleMode">After inactivity</label><div class="t2">Choose what Echo does when you stop using it</div></div><select id="stIdleMode" class="st-idle-mode"><option value="off">Off</option><option value="saver">Screensaver</option><option value="scroll">Auto-scroll</option></select></div>
         <div class="st-row col" id="stIdleRow"><div class="top"><div class="tx"><div class="t1">Idle for</div></div><div class="val" id="stIdleV"></div></div>
-          <input type="range" id="stIdle" min="0" max="8" step="1"></div>
+          <input aria-label="Inactivity delay" type="range" id="stIdle" min="0" max="8" step="1"></div>
       </div>
       <div class="st-card">
         <div class="st-h">Display</div>
@@ -1006,6 +1061,11 @@
   <button class="cx" type="button" id="slpCancel" hidden>Cancel sleep timer</button>
 </div></div>
 <div id="pwOv"><div class="pw-h pw-t"></div><div class="pw-h pw-b"></div><div class="pw-l"></div><div class="pw-hint">TAP TO WAKE</div></div>
+<div id="svOverlay" role="dialog" aria-modal="true" aria-label="Screensaver" hidden data-scene="0">
+  <div class="sv-art" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <button id="svExit" type="button" aria-label="Exit screensaver"><span id="svTime"></span><span id="svDate"></span><span id="svClock" hidden></span><span class="sv-hint">Tap or swipe to exit</span></button>
+  <button id="svNext" type="button" aria-label="Next screensaver scene"><span id="svScene">Aurora</span> &#8250;</button>
+</div>
 <div id="blackout" onclick="wake()"></div>
 <div id="toast"></div>
 <script>
@@ -1027,9 +1087,16 @@
   /* Dashboard settings (saved on this Echo) */
   const AUTO_STEPS = [3, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 300, 420, 600];          // seconds
   const IDLE_STEPS = [15, 30, 60, 120, 180, 300, 600, 900, 1800];                       // seconds
-  const CFG_DEFAULT = { autoOn: false, autoS: 10, pages: [0, 1, 2, 3], idleOn: false, idleS: 120, themeAuto: false, secs: true, homeIdle: false };
+  const CFG_DEFAULT = { autoOn: false, autoS: 10, pages: [0, 1, 2, 3], idleMode: "off", idleS: 120, themeAuto: false, secs: true, homeIdle: false };
   let cfg = Object.assign({}, CFG_DEFAULT);
-  try { Object.assign(cfg, JSON.parse(LS("cfg") || "{}")); } catch (e) {}
+  try {
+    const savedCfg = JSON.parse(LS("cfg") || "{}");
+    Object.assign(cfg, savedCfg);
+    if (!savedCfg.idleMode && savedCfg.idleOn) cfg.idleMode = "scroll";
+  } catch (e) {}
+  delete cfg.idleOn;
+  if (!["off","saver","scroll"].includes(cfg.idleMode)) cfg.idleMode = "off";
+  if (!IDLE_STEPS.includes(cfg.idleS)) cfg.idleS = CFG_DEFAULT.idleS;
   if (!Array.isArray(cfg.pages) || !cfg.pages.length) cfg.pages = [0, 1, 2, 3];
   const saveCfg = () => SS("cfg", JSON.stringify(cfg));
   const durTxt = s => s < 60 ? s + " s" : s % 60 ? Math.floor(s / 60) + " min " + (s % 60) + " s" : (s / 60) + " min";
@@ -1237,7 +1304,7 @@
 
   /* Auto-scroll (triple-tap the time) */
   let autoTimer = null;
-  const panelOpen = () => ["wxSheet", "tmSheet", "nwSheet", "trSheet", "gmSheet", "snSheet", "stSheet", "plSheet", "viz", "ringOv"].some(id => !$(id).hidden);
+  const panelOpen = () => ["wxSheet", "tmSheet", "nwSheet", "trSheet", "gmSheet", "snSheet", "stSheet", "plSheet", "viz", "ringOv", "svOverlay", "slpOv", "cfmOv"].some(id => !$(id).hidden);
   let autoByIdle = false;
   function autoStep() {
     if (document.hidden || $("blackout").classList.contains("on") || panelOpen() || powered) return;   // paused while a panel is open
@@ -1259,7 +1326,7 @@
     if (wasPanelOpen && !open) restartAuto();
     wasPanelOpen = open;
   });
-  ["wxSheet", "tmSheet", "nwSheet", "trSheet", "gmSheet", "snSheet", "stSheet", "plSheet", "viz", "ringOv"].forEach(id => { const n = $(id);
+  ["wxSheet", "tmSheet", "nwSheet", "trSheet", "gmSheet", "snSheet", "stSheet", "plSheet", "viz", "ringOv", "svOverlay", "slpOv", "cfmOv"].forEach(id => { const n = $(id);
     if (n) watchPanels.observe(n, { attributes: true, attributeFilter: ["hidden"] }); });
   function setAutoOn(on, quiet) {
     cfg.autoOn = !!on; saveCfg();
@@ -1449,11 +1516,6 @@
         esc(it.title) + '</div><div class="nw-ago">' + ago(it.date) + '</div></div></div>';
     }
     $("nwOv").innerHTML = ov;
-    // Apps tile: featured
-    const f = L[news.rot % n];
-    $("ntImg").style.backgroundImage = bgOf(f);
-    $("ntBody").innerHTML = '<span class="chip">BBC NEWS</span><div class="nt-title">' + esc(f.title) + '</div><div class="nt-ago">' +
-      ago(f.date) + ' · ' + esc(news.cat) + '</div>';
     if (all) renderNewsSheet();
   }
   function renderNewsSheet() {
@@ -1472,7 +1534,6 @@
   }
   function openNews() { renderNewsSheet(); $("nwSheet").hidden = false; }
   $("nwCard").addEventListener("click", openNews);
-  $("ntTile").addEventListener("click", openNews);
   $("nwClose").addEventListener("click", () => { $("nwSheet").hidden = true; });
   $("nwSheet").addEventListener("click", e => {
     const cat = e.target.closest("[data-cat]"), row = e.target.closest("[data-i]");
@@ -1486,16 +1547,34 @@
 
   /* Timers: Pomodoro, countdown timer, alarm (saved on this device) */
   const PH = { work: "Focus", short: "Short break", long: "Long break" };
+  const newStopwatch = () => ({ started:0, elapsed:0, laps:[] });
+  const swMs = w => w.elapsed + (w.started ? Math.max(0, Date.now() - w.started) : 0);
+  function fmtSW(ms) {
+    const t = Math.floor(ms/100), sec = Math.floor(t/10), h = Math.floor(sec/3600);
+    return (h ? h + ":" : "") + pad(Math.floor(sec/60)%60) + ":" + pad(sec%60) + "." + t%10;
+  }
+  const alarmTime = a => pad(a.h) + ":" + pad(a.m);
+  const nextAlarms = () => tm.alarms.filter(a => a.on).sort((a,b) => a.at-b.at);
+  let alSerial = 0;
   const tmDefault = () => ({
     mode: "pomo",
     pomo: { phase: "work", running: false, endAt: 0, remain: 25 * 60000, cycle: 0, work: 25, brk: 5 },
     timer: { running: false, endAt: 0, remain: 5 * 60000, total: 5 * 60000 },
-    alarm: { on: false, h: 7, m: 0, at: 0 }
+    alarms: [], stopwatch: newStopwatch()
   });
   let tm = tmDefault();
   try {
     const saved = JSON.parse(LS("tm") || "null");
-    if (saved && saved.pomo && saved.timer && saved.alarm) tm = saved;
+    if (saved && saved.pomo && saved.timer) {
+      tm = Object.assign(tmDefault(), saved);
+      if (!Array.isArray(saved.alarms)) {
+        const a = saved.alarm;
+        if (a) $("alInput").value = alarmTime(a);
+        tm.alarms = a && (a.on || a.at) ? [{...a, id:"legacy", daily:false}] : [];
+      }
+      delete tm.alarm;
+      if (!["pomo","timer","stopwatch","alarm"].includes(tm.mode)) tm.mode = "pomo";
+    }
   } catch (e) {}
   const saveTm = () => SS("tm", JSON.stringify(tm));
   const phaseMs = ph => (ph === "work" ? tm.pomo.work : ph === "short" ? tm.pomo.brk : 15) * 60000;
@@ -1517,45 +1596,154 @@
     if (p.running) p.endAt = Date.now() + p.remain;
     saveTm();
   }
-  function nextAlarmAt(h, m) {
-    const d = new Date(); d.setHours(h, m, 0, 0);
-    if (d.getTime() <= Date.now()) d.setDate(d.getDate() + 1);
-    return d.getTime();
+  function nextAlarmAt(h, m, now = Date.now()) {
+    const d = new Date(now); d.setHours(h,m,0,0);
+    if (+d <= now) { d.setDate(d.getDate()+1); d.setHours(h,m,0,0); }
+    return +d;
+  }
+  let alarmListKey = "", lapListKey = "";
+  function renderAlarms() {
+    const key = JSON.stringify(tm.alarms);
+    if (key === alarmListKey) return;
+    alarmListKey = key;
+    const list = $("alList"), focus = document.activeElement;
+    const keep = focus && list.contains(focus) ? focus.dataset : null;
+    list.innerHTML = tm.alarms.slice().sort((a,b) => (a.h-b.h)*60+a.m-b.m).map(a => {
+      const hm = alarmTime(a), id = esc(a.id), when = a.on ? ' · ' + new Date(a.at).toLocaleDateString('en-GB',{weekday:'short'}) : '';
+      return '<li><span><b>'+hm+'</b><small>'+(a.daily?'Daily':'Once')+when+'</small></span>' +
+        '<button type="button" data-al-action="toggle" data-id="'+id+'" aria-pressed="'+a.on+'" aria-label="Alarm '+hm+' enabled">'+(a.on?'On':'Off')+'</button>'+
+        '<button type="button" data-al-action="delete" data-id="'+id+'" aria-label="Delete alarm '+hm+'">Delete</button></li>';
+    }).join('') || '<li><span>No alarms set</span></li>';
+    if (keep) ([...list.querySelectorAll('button')].find(b => b.dataset.id === keep.id && b.dataset.alAction === keep.alAction) || $("alInput")).focus({preventScroll:true});
+  }
+  function renderLaps(w) {
+    const key = w.laps.join(',');
+    if (key === lapListKey) return;
+    lapListKey = key;
+    $("swLaps").innerHTML = w.laps.map((at,i) => '<li><span>Lap '+(i+1)+'</span><b>'+fmtSW(at-(w.laps[i-1]||0))+'</b><small>'+fmtSW(at)+' total</small></li>').reverse().join('');
   }
   function untilText(ms) {
     const mins = Math.round(ms / 60000), h = Math.floor(mins / 60), m = mins % 60;
     return h ? h + " h " + m + " min" : m + " min";
   }
   function activeClocks() {
-    const p = tm.pomo, t = tm.timer, a = tm.alarm, out = [];
+    const p = tm.pomo, t = tm.timer, w = tm.stopwatch, alarms = nextAlarms(), out = [];
     if (p.running || p.remain < phaseMs(p.phase)) out.push({ mode: "pomo", label: PH[p.phase] + (p.running ? "" : " · paused"),
       time: fmtT(leftMs(p)), frac: 1 - leftMs(p) / phaseMs(p.phase), col: p.phase === "work" ? "var(--accent)" : "#34d399" });
-    if (t.running || (t.remain > 0 && t.remain < t.total)) out.push({ mode: "timer", label: "Timer" + (t.running ? "" : " · paused"),
+    if (t.running || (t.remain > 0 && (t.endAt > 0 || t.remain < t.total))) out.push({ mode: "timer", label: "Timer" + (t.running ? "" : " · paused"),
       time: fmtT(leftMs(t)), frac: 1 - leftMs(t) / t.total, col: "#ffae57" });
-    if (a.on) out.push({ mode: "alarm", label: "Alarm", time: pad(a.h) + ":" + pad(a.m), frac: 0, col: "#f472b6" });
+    if (w.started || w.elapsed) out.push({ mode:"stopwatch", label:w.started ? "Stopwatch" : "Stopwatch · paused", time:fmtSW(swMs(w)), frac:swMs(w)%60000/60000, col:"#49bba7" });
+    if (alarms.length) out.push({ mode:"alarm", label:alarms.length > 1 ? "Next alarm · " + alarms.length + " set" : "Alarm", time:alarmTime(alarms[0]), frac:0, col:"#f472b6" });
+    if (out[1] && out[1].mode === "timer") out.unshift(out.splice(1, 1)[0]);
     return out;
   }
 
+  const qFloat = $("qFloat"), qChip = $("qClock"), qDock = $("qDock"), qRestore = $("qRestore");
+  const qClamp = (n, max) => Math.max(0, Math.min(max, n));
+  let qPos = { x: 1, y: 0.95, edge: "" }, qDrag = null, qSuppressClick = 0;
+  try {
+    const saved = JSON.parse(LS("echoTimerFloat") || "null");
+    if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
+      qPos = { x: qClamp(saved.x, 1), y: qClamp(saved.y, 1), edge: ["left", "right"].includes(saved.edge) ? saved.edge : "" };
+    }
+  } catch (e) {}
+  const qSave = () => { try { SS("echoTimerFloat", JSON.stringify(qPos)); } catch (e) {} };
+  function qBounds() {
+    return { x: Math.max(0, innerWidth - qFloat.offsetWidth - 16), y: Math.max(0, innerHeight - qFloat.offsetHeight - 16) };
+  }
+  function qPlace() {
+    if (qFloat.hidden) return;
+    qFloat.dataset.edge = qPos.edge;
+    qChip.hidden = qDock.hidden = !!qPos.edge;
+    qRestore.hidden = !qPos.edge;
+    qRestore.textContent = qPos.edge === "left" ? "\u203A" : "\u2039";
+    const b = qBounds();
+    qFloat.style.right = qFloat.style.bottom = "auto";
+    qFloat.style.left = (qPos.edge === "left" ? 0 : qPos.edge === "right" ? Math.max(0, innerWidth - qFloat.offsetWidth) : 8 + qPos.x * b.x) + "px";
+    qFloat.style.top = (8 + qPos.y * b.y) + "px";
+    qDock.textContent = qPos.x < .5 ? "\u2039" : "\u203A";
+  }
+  function qSetEdge(edge, focus) {
+    qPos.edge = edge;
+    qSave(); qPlace();
+    if (focus) (edge ? qRestore : qChip).focus({ preventScroll: true });
+  }
+  qDock.addEventListener("click", () => qSetEdge(qPos.x < .5 ? "left" : "right", true));
+  qRestore.addEventListener("click", () => {
+    qPos.x = qPos.edge === "left" ? 0 : 1;
+    qSetEdge("", true);
+  });
+  qChip.addEventListener("pointerdown", e => {
+    if (!e.isPrimary || e.button !== 0 || qDrag) return;
+    qSuppressClick = 0;
+    const r = qFloat.getBoundingClientRect();
+    qDrag = { id:e.pointerId, x:e.clientX, y:e.clientY, left:r.left, top:r.top,
+      samples:[[e.timeStamp, e.clientX]], moved:false };
+    qChip.setPointerCapture(e.pointerId);
+  });
+  const qMoved = (d, e) => Math.hypot(e.clientX - d.x, e.clientY - d.y) >= 7;
+  function qDragTo(d, e) {
+    const b = qBounds();
+    if (b.x) qPos.x = qClamp((d.left + e.clientX - d.x - 8) / b.x, 1);
+    if (b.y) qPos.y = qClamp((d.top + e.clientY - d.y - 8) / b.y, 1);
+    qPlace();
+  }
+  qChip.addEventListener("pointermove", e => {
+    const d = qDrag;
+    if (!d || e.pointerId !== d.id || (!d.moved && !qMoved(d, e))) return;
+    d.moved = true;
+    d.samples.push([e.timeStamp, e.clientX]);
+    d.samples = d.samples.filter(([t]) => e.timeStamp - t <= 120).slice(-12);
+    qDragTo(d, e);
+  });
+  function qEnd(e) {
+    const d = qDrag;
+    if (!d || e.pointerId !== d.id) return;
+    qDrag = null;
+    const released = e.type === "pointerup";
+    if (!d.moved && !(released && qMoved(d, e))) return;
+    qSuppressClick = performance.now() + 400;
+    if (!released) { qSave(); return; }
+    qDragTo(d, e);
+    const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    const r = qFloat.getBoundingClientRect();
+    const sample = d.samples.find(([t]) => e.timeStamp - t >= 12 && e.timeStamp - t <= 120);
+    const velocity = sample ? (e.clientX - sample[1]) / (e.timeStamp - sample[0]) : 0;
+    const side = dx < 0 ? "left" : "right";
+    const gap = dx < 0 ? r.left : innerWidth - r.right;
+    const edge = Math.abs(dx) >= 22 && Math.abs(dx) > Math.abs(dy) * 0.8 &&
+      (gap <= 16 || (Math.sign(velocity) === Math.sign(dx) && Math.abs(velocity) >= .55 && gap <= Math.min(160, innerWidth * .23)));
+    if (edge) qSetEdge(side, document.activeElement === qChip); else qSave();
+  }
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach(type => qChip.addEventListener(type, qEnd));
+  addEventListener("resize", qPlace);
+
   function renderTimers() {
-    // Overview chip + apps tile hint
-    const act = activeClocks(), chip = $("qClock");
-    chip.hidden = !act.length;
+    // Countdown first, followed by Pomodoro and the alarm.
+    const act = activeClocks(), chip = qChip;
+    renderSaverClock(act);
+    const show = !!act.length && $("tmSheet").hidden;
+    if (qFloat.hidden === show) { qFloat.hidden = !show; if (show) qPlace(); }
     if (act.length) {
       const c = act[0];
       $("qLabel").textContent = c.label + (act.length > 1 ? "  +" + (act.length - 1) : "");
       $("qTime").textContent = c.time;
       $("qArc").setAttribute("stroke-dashoffset", (263.9 * (1 - Math.min(1, Math.max(0, c.frac)))).toFixed(1));
       $("qArc").setAttribute("stroke", c.col);
-      chip.style.borderColor = c.col;
+      qFloat.style.setProperty("--q-accent", c.col);
+      qFloat.toggleAttribute("data-urgent", c.mode === "timer" && tm.timer.running && leftMs(tm.timer) <= 60000);
+      $("qWall").textContent = "Now " + $("appsTime").textContent;
+      qRestore.setAttribute("aria-label", "Restore " + c.label + ", " + c.time);
       chip.setAttribute("data-mode", c.mode);
       $("tmHint").textContent = c.label + " · " + c.time;
-    } else $("tmHint").textContent = "Pomodoro · Timer · Alarm";
+    } else $("tmHint").textContent = "Timer · Stopwatch · Alarms";
 
     if ($("tmSheet").hidden) return;
     const mode = tm.mode, sheet = $("tmSheet");
     [...sheet.querySelectorAll("[data-mode]")].forEach(b => b.classList.toggle("on", b.getAttribute("data-mode") === mode));
     $("pnPomo").hidden = mode !== "pomo"; $("pnTimer").hidden = mode !== "timer"; $("pnAlarm").hidden = mode !== "alarm";
-    sheet.classList.remove("m-break", "m-timer", "m-alarm");
+    $("pnStopwatch").hidden = mode !== "stopwatch";
+    sheet.classList.remove("m-break", "m-timer", "m-alarm", "m-stopwatch");
     let frac = 0, phase = "", time = "", sub = "";
     if (mode === "pomo") {
       const p = tm.pomo, l = leftMs(p);
@@ -1571,15 +1759,22 @@
       frac = t.total ? 1 - l / t.total : 0; phase = "Timer"; time = fmtT(l);
       sub = t.running ? "Ends " + new Date(t.endAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : (l < t.total ? "Paused" : "Pick a time");
       $("tGo").textContent = t.running ? "Pause" : (l < t.total && l > 0 ? "Resume" : "Start");
+    } else if (mode === "stopwatch") {
+      const w = tm.stopwatch, elapsed = swMs(w);
+      sheet.classList.add("m-stopwatch");
+      phase = "Stopwatch"; time = fmtSW(elapsed); frac = elapsed%60000/60000;
+      sub = w.started ? "Running" : w.elapsed ? "Paused" : "Ready";
+      $("swGo").textContent = w.started ? "Pause" : w.elapsed ? "Resume" : "Start";
+      $("swLap").disabled = !w.started || w.laps.length >= 100;
+      $("swReset").disabled = !w.started && !w.elapsed;
+      renderLaps(w);
     } else {
-      const a = tm.alarm;
+      const alarms = nextAlarms(), a = alarms[0];
       sheet.classList.add("m-alarm");
-      phase = "Alarm"; time = pad(a.h) + ":" + pad(a.m);
-      if (a.on) { const rem = a.at - Date.now(); frac = 1 - Math.min(1, rem / (24 * 3600000)); sub = "Rings in " + untilText(rem); }
-      else sub = "Off";
-      $("alH").textContent = pad(a.h); $("alM").textContent = pad(a.m);
-      $("alStatus").textContent = a.on ? "Set for " + new Date(a.at).toLocaleDateString("en-GB", { weekday: "long" }) + " · rings in " + untilText(a.at - Date.now()) : "Alarm off";
-      $("alGo").textContent = a.on ? "Cancel alarm" : "Set alarm";
+      phase = a ? "Next alarm" : "Alarms"; time = a ? alarmTime(a) : "--:--";
+      if (a) { const rem = Math.max(0,a.at-Date.now()); frac = 1-Math.min(1,rem/86400000); sub = alarms.length + " enabled · in " + untilText(rem); }
+      else sub = "None enabled";
+      renderAlarms();
     }
     $("tmArc").setAttribute("stroke-dashoffset", (282.74 * (1 - Math.min(1, Math.max(0, frac)))).toFixed(2));
     $("tmPhase").textContent = phase; $("tmTime").textContent = time; $("tmSub").textContent = sub;
@@ -1591,12 +1786,20 @@
     renderTimers();
   }
   $("tmTile").addEventListener("click", () => openTimers());
-  $("qClock").addEventListener("click", () => openTimers($("qClock").getAttribute("data-mode")));
-  $("tmClose").addEventListener("click", () => { $("tmSheet").hidden = true; });
+  qChip.addEventListener("click", e => {
+    if (e.detail && performance.now() < qSuppressClick) { e.preventDefault(); return; }
+    openTimers(qChip.getAttribute("data-mode"));
+    $("tmClose").focus({ preventScroll: true });
+  });
+  $("tmClose").addEventListener("click", () => {
+    $("tmSheet").hidden = true;
+    renderTimers();
+    if (!qFloat.hidden) (qPos.edge ? qRestore : qChip).focus({ preventScroll: true });
+  });
   $("tmSheet").addEventListener("click", e => {
     const b = e.target.closest("button");
     if (!b) return;
-    const p = tm.pomo, t = tm.timer, a = tm.alarm;
+    const p = tm.pomo, t = tm.timer, w = tm.stopwatch;
     if (b.hasAttribute("data-mode")) { tm.mode = b.getAttribute("data-mode"); saveTm(); }
     else if (b.id === "pmGo") startStop(p);
     else if (b.id === "pmSkip") { advancePomo(); }
@@ -1607,7 +1810,7 @@
       if (!p.running && ((k === "work" && p.phase === "work") || (k === "brk" && p.phase === "short"))) p.remain = phaseMs(p.phase);
       saveTm();
     }
-    else if (b.hasAttribute("data-min")) { t.running = false; t.total = t.remain = +b.getAttribute("data-min") * 60000; saveTm(); }
+    else if (b.hasAttribute("data-min")) { t.running = false; t.endAt = 0; t.total = t.remain = +b.getAttribute("data-min") * 60000; saveTm(); }
     else if (b.hasAttribute("data-adj")) {
       const d = +b.getAttribute("data-adj") * 60000;
       if (t.running) { t.endAt = Math.max(Date.now() + 1000, t.endAt + d); t.total = Math.max(t.total, t.endAt - Date.now()); }
@@ -1615,19 +1818,31 @@
       saveTm();
     }
     else if (b.id === "tGo") { if (!t.running && t.remain <= 0) t.remain = t.total; startStop(t); }
-    else if (b.id === "tReset") { t.running = false; t.remain = t.total; saveTm(); }
-    else if (b.hasAttribute("data-al")) {
-      const [k, d] = b.getAttribute("data-al").split(",");
-      if (k === "h") a.h = (a.h + +d + 24) % 24; else a.m = (a.m + +d + 60) % 60;
-      if (a.on) a.at = nextAlarmAt(a.h, a.m);
+    else if (b.id === "tReset") { t.running = false; t.endAt = 0; t.remain = t.total; saveTm(); }
+    else if (b.id === "swGo") {
+      if (w.started) { w.elapsed = swMs(w); w.started = 0; } else w.started = Date.now();
       saveTm();
     }
-    else if (b.id === "alGo") {
-      a.on = !a.on;
-      if (a.on) { a.at = nextAlarmAt(a.h, a.m); toast("Alarm set for " + pad(a.h) + ":" + pad(a.m)); }
+    else if (b.id === "swLap" && w.started && w.laps.length < 100) { w.laps.push(swMs(w)); saveTm(); }
+    else if (b.id === "swReset") { tm.stopwatch = newStopwatch(); saveTm(); }
+    else if (b.dataset.alAction) {
+      const a = tm.alarms.find(a => a.id === b.dataset.id);
+      if (!a) return;
+      if (b.dataset.alAction === "delete") tm.alarms = tm.alarms.filter(x => x !== a);
+      else { a.on = !a.on; if (a.on) a.at = nextAlarmAt(a.h,a.m); }
       saveTm();
     }
     renderTimers();
+  });
+  $("alForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const v = $("alInput").value;
+    if (!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(v)) return;
+    if (tm.alarms.length >= 50) { toast("Delete an alarm before adding another"); return; }
+    const [h,m] = v.split(":").map(Number), daily = $("alRepeat").value === "daily";
+    if (tm.alarms.some(a => a.h === h && a.m === m && a.daily === daily)) { toast("That alarm is already in your list"); return; }
+    tm.alarms.push({id:Date.now().toString(36)+"-"+(++alSerial), h,m,daily,on:true,at:nextAlarmAt(h,m)});
+    saveTm(); renderTimers(); toast("Alarm set for " + v);
   });
 
   /* Alert when something finishes */
@@ -1654,6 +1869,8 @@
     });
   }
   function ring(title, sub) {
+    closeSaver(false);
+    lastTouch = Date.now();
     wake();
     $("ringT").textContent = title; $("ringS").textContent = sub || "";
     $("ringOv").hidden = false;
@@ -1663,17 +1880,29 @@
   }
   $("ringOv").addEventListener("click", () => { $("ringOv").hidden = true; clearInterval(beepTimer); clearTimeout(beepStop); });
 
-  setInterval(() => {
-    const now = Date.now(), p = tm.pomo, t = tm.timer, a = tm.alarm;
+  function checkTimers() {
+    const now = Date.now(), p = tm.pomo, t = tm.timer;
     if (p.running && now >= p.endAt) {
       const was = p.phase;
       advancePomo();
       ring(was === "work" ? "Focus done" : "Break over", was === "work" ? "Time for a " + PH[p.phase].toLowerCase() : "Back to focus");
     }
-    if (t.running && now >= t.endAt) { t.running = false; t.remain = 0; saveTm(); ring("Time's up", fmtT(t.total) + " timer finished"); }
-    if (a.on && now >= a.at) { a.on = false; saveTm(); ring("Alarm", pad(a.h) + ":" + pad(a.m)); }
+    if (t.running && now >= t.endAt) { t.running = false; t.endAt = 0; t.remain = 0; saveTm(); ring("Time's up", fmtT(t.total) + " timer finished"); }
+    const due = nextAlarms().filter(a => now >= a.at);
+    if (due.length) {
+      due.forEach(a => { if (a.daily) a.at = nextAlarmAt(a.h,a.m,now); else a.on = false; });
+      saveTm();
+      ring(due.length > 1 ? due.length + " alarms" : "Alarm", due.map(alarmTime).join(" · "));
+    }
     renderTimers();
-  }, 250);
+  }
+  setInterval(checkTimers, 250);
+  setInterval(() => {
+    if (!document.hidden && tm.stopwatch.started && tm.mode === "stopwatch" && !$("tmSheet").hidden) {
+      $("tmTime").textContent = fmtSW(swMs(tm.stopwatch));
+    }
+  }, 100);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) checkTimers(); });
 
   /* Spotify */
   const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)))
@@ -2945,6 +3174,7 @@
   async function powerOff() {
     if (powered) return;
     powered = true;
+    closeSaver(false);
     stopSound(true);
     clearInterval(autoTimer); autoTimer = null; autoByIdle = false; sleepAt = 0; renderSleep();
     closeSheets(); if (viz.open) closeViz();
@@ -2969,6 +3199,64 @@
 
   /* ================= Settings app ================= */
   let lastTouch = Date.now();
+  const sv = $("svOverlay"), svExit = $("svExit"), svScenes = ["Aurora","Ember","Tide"];
+  let svScene = Number(LS("svScene")) || 0, svPointer = null, svReturn = null, svLastMinute = -1;
+  if (!Number.isInteger(svScene) || !svScenes[svScene]) svScene = 0;
+  const svDateFormat = new Intl.DateTimeFormat("en-GB",{weekday:"long",day:"numeric",month:"long"});
+  const svTimeFormat = new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit"});
+  function saverText(id, value) { const el = $(id); if (el.textContent !== value) el.textContent = value; }
+  function renderSaverClock(clocks) {
+    if ($("svOverlay").hidden) return;
+    const min = Math.floor(Date.now()/60000);
+    if (min !== svLastMinute) {
+      svLastMinute = min;
+      const d = new Date(); saverText("svTime",svTimeFormat.format(d)); saverText("svDate",svDateFormat.format(d));
+    }
+    const active = clocks[0];
+    $("svClock").hidden = !active;
+    if (active) saverText("svClock",active.label + " · " + active.time);
+  }
+  function showSaver(manual = false) {
+    if (powered || document.hidden || $("blackout").classList.contains("on") || panelOpen()) return;
+    svReturn = manual ? $("svTile") : null;
+    svPointer = null; svLastMinute = -1;
+    sv.dataset.scene = svScene; saverText("svScene",svScenes[svScene]);
+    sv.hidden = false;
+    document.body.classList.add("saver-open");
+    $("pager").inert = true; $("dots").inert = true;
+    renderSaverClock(activeClocks());
+    svExit.focus({preventScroll:true});
+  }
+  function closeSaver(restore = true) {
+    if (sv.hidden) return;
+    sv.hidden = true; svPointer = null;
+    document.body.classList.remove("saver-open");
+    $("pager").inert = false; $("dots").inert = false;
+    lastTouch = Date.now();
+    if (restore && svReturn) svReturn.focus({preventScroll:true});
+    svReturn = null;
+  }
+  $("svTile").addEventListener("click", () => showSaver(true));
+  $("svNext").addEventListener("click", () => {
+    svScene = (svScene+1)%svScenes.length;
+    sv.dataset.scene = svScene; saverText("svScene",svScenes[svScene]); SS("svScene",svScene);
+  });
+  svExit.addEventListener("click", () => closeSaver());
+  svExit.addEventListener("pointerdown", e => {
+    svPointer = {id:e.pointerId,x:e.clientX,y:e.clientY};
+    try { svExit.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  svExit.addEventListener("pointerup", e => {
+    const from = svPointer; svPointer = null;
+    if (from && from.id === e.pointerId && Math.hypot(e.clientX-from.x,e.clientY-from.y)>16) setTimeout(() => closeSaver(),0);
+  });
+  svExit.addEventListener("pointercancel", () => { svPointer = null; });
+  document.addEventListener("keydown", e => {
+    if (sv.hidden) return;
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeSaver(); }
+    else if (e.key === "Tab") { e.preventDefault(); (document.activeElement === svExit ? $("svNext") : svExit).focus(); }
+  },true);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) lastTouch = Date.now(); });
   ["pointerdown", "touchstart", "keydown"].forEach(ev => document.addEventListener(ev, () => {
     lastTouch = Date.now();
     if (autoByIdle && autoTimer) stopAuto();               // idle auto-scroll ends as soon as someone touches the screen
@@ -2986,7 +3274,10 @@
     applyAutoTheme();
     if (document.hidden || powered || $("blackout").classList.contains("on")) return;
     const idle = Date.now() - lastTouch;
-    if (cfg.idleOn && !autoTimer && !panelOpen() && idle >= cfg.idleS * 1000) { startAuto(true); toast("Auto-scroll on"); }
+    if (!panelOpen() && idle >= cfg.idleS * 1000) {
+      if (cfg.idleMode === "saver") showSaver();
+      else if (cfg.idleMode === "scroll" && !autoTimer) { startAuto(true); toast("Auto-scroll on"); }
+    }
     if (cfg.homeIdle && !autoTimer && !panelOpen() && idle >= 300000 && pageIndex() !== P_HOME && idle < 302000) goPage(P_HOME);
   }, 1000);
 
@@ -2998,11 +3289,13 @@
   ];
   function renderSettings() {
     if (!$("stSheet") || $("stSheet").hidden) return;
-    const on = { autoOn: !!(autoTimer && !autoByIdle), idleOn: cfg.idleOn, light: document.body.classList.contains("light"), themeAuto: cfg.themeAuto, secs: cfg.secs, homeIdle: cfg.homeIdle };
+    const on = { autoOn: !!(autoTimer && !autoByIdle), light: document.body.classList.contains("light"), themeAuto: cfg.themeAuto, secs: cfg.secs, homeIdle: cfg.homeIdle };
     document.querySelectorAll("#stSheet [data-sw]").forEach(b => { const k = b.getAttribute("data-sw"); b.classList.toggle("on", !!on[k]); b.setAttribute("aria-pressed", !!on[k]); });
     const ai = Math.max(0, AUTO_STEPS.indexOf(cfg.autoS)); $("stAuto").value = ai; $("stAutoV").textContent = durTxt(AUTO_STEPS[ai]);
     const ii = Math.max(0, IDLE_STEPS.indexOf(cfg.idleS)); $("stIdle").value = ii; $("stIdleV").textContent = durTxt(IDLE_STEPS[ii]);
-    $("stIdleRow").classList.toggle("dim", !cfg.idleOn);
+    $("stIdleMode").value = cfg.idleMode;
+    $("stIdle").disabled = cfg.idleMode === "off";
+    $("stIdleRow").classList.toggle("dim", cfg.idleMode === "off");
     document.querySelectorAll("#stPages [data-pg]").forEach(b => b.classList.toggle("on", cfg.pages.indexOf(+b.getAttribute("data-pg")) >= 0));
     $("stLogins").innerHTML = LOGINS.map(l => '<div class="st-row"><i class="st-dot' + (l.ok() ? " ok" : "") + '"></i><div class="tx"><div class="t1">' + l.name +
       '</div><div class="t2">' + (l.ok() ? "Connected" : "Not set") + " · " + l.sub + '</div></div><button class="st-btn red" type="button" data-reset="' + l.id + '">Reset</button></div>').join("");
@@ -3020,7 +3313,6 @@
         cfg[k] = !cfg[k]; saveCfg();
         if (k === "themeAuto") { if (cfg.themeAuto) applyAutoTheme(); else applyTheme(LS("theme") || "dark"); }
         if (k === "secs") $("ss").hidden = !cfg.secs;
-        if (k === "idleOn") lastTouch = Date.now();
       }
       renderSettings();
     } else if (pg) {
@@ -3030,13 +3322,18 @@
     } else if (rs) askReset(rs.getAttribute("data-reset"));
   });
   $("stAuto").addEventListener("input", e => { cfg.autoS = AUTO_STEPS[+e.target.value]; saveCfg(); $("stAutoV").textContent = durTxt(cfg.autoS); restartAuto(); });
+  $("stIdleMode").addEventListener("change", e => {
+    cfg.idleMode = e.target.value; saveCfg(); lastTouch = Date.now();
+    if (autoByIdle) stopAuto();
+    renderSettings();
+  });
   $("stIdle").addEventListener("input", e => { cfg.idleS = IDLE_STEPS[+e.target.value]; saveCfg(); $("stIdleV").textContent = durTxt(cfg.idleS); lastTouch = Date.now(); });
 
   // Confirm before any reset
   const RESETS = {
     all: ["Reset all logins?", "Spotify, the calendar passcode, the trains API key and the GitHub token will be removed from this Echo. You'll need to enter them again.", () => LOGINS.forEach(clearLogin)],
     streaks: ["Reset game streaks?", "Your Krillion, Wordle and Chainle streaks and your 2048, Bubble Pop, Snake and Pairs best scores go back to 0.", () => { ["krillion", "wordle", "chainle"].forEach(g => SS("game:" + g, null)); Object.keys(PLAY).forEach(g => SS("best:" + g, null)); renderGames(); }],
-    timers: ["Reset timers & alarm?", "Any running Pomodoro, timer, alarm or sleep timer will be stopped and cleared.", () => { tm = tmDefault(); saveTm(); renderTimers(); sleepAt = 0; renderSleep(); }],
+    timers: ["Reset clocks & alarms?", "Pomodoro, countdown, stopwatch, saved alarms and sleep timer will be cleared.", () => { tm = tmDefault(); saveTm(); renderTimers(); sleepAt = 0; renderSleep(); }],
     settings: ["Reset dashboard settings?", "Auto-scroll, theme and display settings go back to the defaults. Logins are kept.", () => { cfg = Object.assign({}, CFG_DEFAULT, { pages: [0, 1, 2, 3] }); saveCfg(); stopAuto(); setTheme("dark", true); $("ss").hidden = false; }],
     everything: ["Reset everything?", "This clears every login, setting, streak, timer and saved song on this Echo, then reloads the page. Your GitHub files aren't touched.", () => { localStorage.clear(); setTimeout(() => location.reload(), 600); }]
   };
