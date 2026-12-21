@@ -326,6 +326,9 @@
   .sn-ctl { display:flex; align-items:center; gap:1.6vw; font-size:2.2vh; color:var(--muted); }
   .sn-ctl input[type=range] { flex:1; height:5vh; accent-color:var(--accent); touch-action:pan-y; }
   .sn-ctl .seg button { font-size:2vh; padding:1vh 1.3vw; }
+  #focusQuick { display:inline-flex; align-items:center; justify-content:center; gap:.5em; }
+  #focusQuick[aria-pressed=true] { border-color:var(--accent); }
+  #focusQuickText { font-variant-numeric:tabular-nums; }
   /* Overview display control */
   .qbtn.display-quick { --c1:#fcb731; --c2:#ac4a09; }
   #displayDim { position:fixed; inset:0; z-index:36; background:#000; opacity:0; pointer-events:none; }
@@ -805,11 +808,6 @@
   .gx-simon-tools button { min-height:44px; }
   #home .quick { gap:clamp(5px,1.2vw,15px); }
   #home .quick .qbtn { width:min(13vh,10.5vw); height:min(13vh,10.5vw); flex-basis:min(13vh,10.5vw); }
-  #focusQuick { --c1:#13b895; --c2:#2843ad; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:2px; }
-  #focusQuick svg { width:50%; height:50%; flex:none; }
-  #focusQuick span { position:relative; font-size:clamp(10px,2.1vmin,19px); line-height:1; font-weight:700; font-variant-numeric:tabular-nums; }
-  #focusQuick[aria-pressed=true] { --c1:#207ed4; --c2:#5827a6; }
-  #focusQuick:focus-visible { outline:2px solid white; outline-offset:-4px; }
   #gmSheet .gm-scroll { flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; padding-bottom:10px; }
   #gmSheet .gm-grid { grid-auto-rows:minmax(158px,auto); overflow:visible; }
   .gm-section + .gm-section { margin-top:2.4vh; }
@@ -864,8 +862,6 @@
       </div>
     </div>
     <div class="quick">
-      <button class="qbtn focus-quick" id="focusQuick" type="button" aria-label="Start 25-minute Focus" aria-pressed="false" title="25-minute Focus with brown noise">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 1.5"/></svg><span id="focusQuickText" aria-hidden="true">25 min</span></button>
       <button class="qbtn spotify" type="button" aria-label="Spotify" onclick="openSpotify()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7 9.5c3.5-1 7-.7 10 1"/><path d="M7.5 12.5c3-.8 6-.5 8.5 1"/><path d="M8 15.3c2.4-.6 4.6-.4 6.6.7"/></svg></button>
       <button class="qbtn netflix" type="button" aria-label="Netflix" onclick="openNetflix()"><svg viewBox="0 0 24 24"><path d="M6.5 3.2h3.4v17.6l-3.4-.5z" fill="currentColor" stroke="none" opacity=".72"/><path d="M14.1 3.2h3.4v17.1l-3.4.5z" fill="currentColor" stroke="none" opacity=".72"/><path d="M6.5 3.2h3.4l7.6 17.1-3.4.5z" fill="currentColor" stroke="none"/></svg></button>
       <button class="qbtn chatgpt" type="button" aria-label="ChatGPT" onclick="openInBrowser('https://chatgpt.com/','ChatGPT')"><svg viewBox="0 0 24 24"><g fill="none"><rect x="9.1" y="2.6" width="5.8" height="11.6" rx="2.9" transform="rotate(0 12 12)"/><rect x="9.1" y="2.6" width="5.8" height="11.6" rx="2.9" transform="rotate(60 12 12)"/><rect x="9.1" y="2.6" width="5.8" height="11.6" rx="2.9" transform="rotate(120 12 12)"/><rect x="9.1" y="2.6" width="5.8" height="11.6" rx="2.9" transform="rotate(180 12 12)"/><rect x="9.1" y="2.6" width="5.8" height="11.6" rx="2.9" transform="rotate(240 12 12)"/><rect x="9.1" y="2.6" width="5.8" height="11.6" rx="2.9" transform="rotate(300 12 12)"/></g></svg></button>
@@ -1035,6 +1031,7 @@
         <div class="tm-row"><button class="tm-btn main" id="pmGo" type="button">Start</button><button class="tm-btn" id="pmSkip" type="button">Skip</button><button class="tm-btn" id="pmReset" type="button">Reset</button></div>
         <div class="tm-set"><span>Focus</span><button type="button" data-pm="work,-5">−</button><b id="pmWork">25</b><button type="button" data-pm="work,5">+</button><span>min</span></div>
         <div class="tm-set"><span>Break</span><button type="button" data-pm="brk,-1">−</button><b id="pmBrk">5</b><button type="button" data-pm="brk,1">+</button><span>min</span></div>
+        <div class="tm-row"><button class="tm-btn" id="focusQuick" type="button" aria-label="Start 25-minute Focus with brown noise" aria-pressed="false" title="25-minute Focus with brown noise"><span id="focusQuickAction">Focus with brown noise</span><span id="focusQuickText">25 min</span></button></div>
       </div>
       <div class="tm-panel" id="pnTimer" hidden>
         <div class="tm-presets" id="tPresets">
@@ -2038,7 +2035,7 @@
   qChip.addEventListener("click", e => {
     if (e.detail && performance.now() < qSuppressClick) { e.preventDefault(); return; }
     if (qChip.getAttribute("data-mode") === "focusQuick") {
-      $("tmSheet").hidden = true; goPage(P_HOME); $("focusQuick").focus({preventScroll:true}); return;
+      openTimers("pomo"); $("focusQuick").focus({preventScroll:true}); return;
     }
     openTimers(qChip.getAttribute("data-mode"));
     $("tmClose").focus({ preventScroll: true });
@@ -3599,7 +3596,7 @@
   });
   setInterval(() => { if (snd.stopAt && Date.now() >= snd.stopAt) stopSound(); else if (snd.kind) renderSounds(); }, 5000);
 
-  /* Overview Focus: an independent one-shot timer and its own brown noise. */
+  /* Clock Focus: an independent one-shot timer and its own brown noise. */
   const FOCUS_LENGTH = 25*60000;
   let focusEndsAt = Number(readPref("focusEndsAt")) || 0, focusNoise = null;
   if (!Number.isFinite(focusEndsAt) || focusEndsAt <= Date.now() || focusEndsAt-Date.now() > FOCUS_LENGTH) {
@@ -3612,7 +3609,8 @@
     const state=String(active);
     if (b.getAttribute("aria-pressed") !== state) {
       b.setAttribute("aria-pressed",state);
-      b.setAttribute("aria-label",active ? "End Focus session" : "Start 25-minute Focus");
+      b.setAttribute("aria-label",active ? "End Focus session" : "Start 25-minute Focus with brown noise");
+      $("focusQuickAction").textContent=active ? "End Focus" : "Focus with brown noise";
       b.title=active ? "End Focus" : "25-minute Focus with brown noise";
     }
   }
