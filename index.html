@@ -847,6 +847,8 @@
 #apps .tile.browser { --app-top:#358bfc; --app-bottom:#243fad; text-decoration:none; }
 #apps .tile.newsc { --app-top:#ff596d; --app-bottom:#a91b48; }
 #apps .tile:focus-visible { outline:2px solid white; outline-offset:-4px; }
+#apps #stTile { grid-column:2; grid-row:4; }
+#apps #pwTile { grid-column:3; grid-row:4; }
 </style>
 </head>
 <body>
@@ -941,15 +943,15 @@
       <button class="tile sounds" id="snTile" type="button">
         <span class="ic"><svg viewBox="0 0 24 24"><path d="M3 12h2M7 8v8M11 4v16M15 7v10M19 10v4M21 12h0"/></svg></span>
         <span class="name">Sounds</span><span class="hint" id="snHint">Rain · Ocean · Noise</span></button>
+      <a class="tile browser" id="browserTile" href="https://www.google.com/" target="_blank" rel="noopener noreferrer"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 7.5h14M5 16.5h14"/></svg></span><span class="name">Browser</span></a>
+      <button class="tile newsc" id="newsAppTile" type="button" aria-controls="nwSheet"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M7 8h10M7 15.5h5M14.5 12h2.5m-2.5 3.5H17"/><rect x="7" y="11" width="4.5" height="2" rx=".4"/></svg></span><span class="name">News</span></button>
+      <button class="tile screensaver" id="svTile" type="button"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M9 21h6M6 14c3-5 5 1 8-3 1-1 2-2 4-2"/></svg></span><span class="name">Screensaver</span><span class="hint">Full-screen ambient scenes</span></button>
       <button class="tile setts" id="stTile" type="button">
         <span class="ic"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></span>
         <span class="name">Settings</span><span class="hint" id="stHint">Dashboard &amp; logins</span></button>
-      <button class="tile screensaver" id="svTile" type="button"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M9 21h6M6 14c3-5 5 1 8-3 1-1 2-2 4-2"/></svg></span><span class="name">Screensaver</span><span class="hint">Full-screen ambient scenes</span></button>
       <button class="tile power" id="pwTile" type="button">
         <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.8 6.3a7.5 7.5 0 1 0 10.4 0"/></svg></span>
         <span class="name">Power</span><span class="hint" id="pwHint">Hold for sleep timer</span></button>
-      <a class="tile browser" id="browserTile" href="https://www.google.com/" target="_blank" rel="noopener noreferrer"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 7.5h14M5 16.5h14"/></svg></span><span class="name">Browser</span></a>
-  <button class="tile newsc" id="newsAppTile" type="button" aria-controls="nwSheet"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M7 8h10M7 15.5h5M14.5 12h2.5m-2.5 3.5H17"/><rect x="7" y="11" width="4.5" height="2" rx=".4"/></svg></span><span class="name">News</span></button>
     </main>
   </section>
 
